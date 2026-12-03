@@ -1,0 +1,110 @@
+/* ---------- Block: category-nav ---------- */
+.category-nav__list {
+    display: flex;
+    gap: var(--space-2);
+    padding-bottom: var(--space-1);
+    overflow-x: auto;
+    scrollbar-width: thin;
+}
+
+.category-nav__link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--touch-target);
+    padding: 0 var(--space-4);
+    border: var(--border-width) solid var(--color-border-input);
+    border-radius: var(--radius);
+    color: var(--color-text);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color var(--transition-fast);
+}
+
+/* Hover: texto cinza (o azul fica reservado para a categoria atual). */
+.category-nav__link:hover {
+    color: var(--color-text-muted);
+}
+
+/* Categoria atual: texto azul (mesmo padrão do cabeçalho; o traço embaixo é só do cabeçalho). */
+.category-nav__link--active {
+    color: var(--color-accent);
+}
+
+/* A categoria atual continua azul mesmo com o mouse em cima. */
+.category-nav__link--active:hover {
+    color: var(--color-accent);
+}
+
+.category-nav__icon {
+    flex-shrink: 0;
+}
+
+/* Desktop: barra lateral vertical, como a navegação do Twitter. */
+@media (min-width: 1200px) {
+    .category-nav__list {
+        flex-direction: column;
+        gap: var(--space-1);
+        overflow-x: visible;
+    }
+
+    .category-nav__link {
+        width: 100%;
+        border-color: transparent;
+    }
+}
+
+/* ---------- Block: feed-search ---------- */
+.feed-search {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding-left: var(--space-3);
+    border: var(--border-width) solid var(--color-border-input);
+    border-radius: var(--radius);
+    background-color: var(--color-surface);
+}
+
+.feed-search:focus-within {
+    outline: var(--focus-ring-width) solid var(--color-focus);
+    outline-offset: var(--focus-ring-offset);
+}
+
+.feed-search__icon {
+    flex-shrink: 0;
+    color: var(--color-text-muted);
+}
+
+.feed-search__input {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: var(--touch-target);
+    padding: 0;
+    border: 0;
+    background-color: transparent;
+}
+
+.feed-search__input:focus {
+    outline: none;
+}
+
+.feed-search__input::placeholder {
+    color: var(--color-text-muted);
+}
+
+.feed-search__submit {
+    min-height: var(--touch-target);
+    padding: 0 var(--space-4);
+    border: 0;
+    border-radius: var(--radius);
+    background-color: var(--color-primary);
+    color: var(--color-on-primary);
+    font-weight: var(--font-weight-bold);
+    cursor: pointer;
+}
+
+.feed-search__submit:hover {
+    background-color: var(--color-primary-hover);
+}

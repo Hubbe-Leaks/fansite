@@ -1,0 +1,94 @@
+.leak-scheduler {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: var(--space-5) var(--space-4);
+    border: var(--border-width) solid var(--color-divider);
+    border-radius: var(--radius);
+    background-color: var(--color-surface);
+}
+
+.leak-scheduler__row {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.leak-scheduler__field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.leak-scheduler__label {
+    font-weight: var(--font-weight-bold);
+}
+
+.leak-scheduler__textarea {
+    width: 100%;
+    padding: var(--space-3);
+    border: var(--border-width) solid var(--color-border-input);
+    border-radius: var(--radius);
+    background-color: var(--color-bg);
+    resize: vertical;
+}
+
+.leak-scheduler__select {
+    width: 100%;
+    min-height: var(--touch-target);
+    padding: 0 var(--select-arrow-space) 0 var(--space-3);
+    border: var(--border-width) solid var(--color-border-input);
+    border-radius: var(--radius);
+    background-color: var(--color-bg);
+}
+
+.leak-scheduler__toggle {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: var(--touch-target);
+    cursor: pointer;
+}
+
+.leak-scheduler__checkbox {
+    width: 22px;
+    height: 22px;
+    margin: 0;
+    flex-shrink: 0;
+    accent-color: var(--color-accent);
+}
+
+.leak-scheduler__hint {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+}
+
+.leak-scheduler__error {
+    color: var(--color-danger-text);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+}
+
+.leak-scheduler__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.leak-scheduler__success {
+    color: var(--color-success-text);
+    font-weight: var(--font-weight-bold);
+}
+
+@media (min-width: 768px) {
+    .leak-scheduler {
+        padding: var(--space-5);
+    }
+
+    .leak-scheduler__row {
+        flex-direction: row;
+    }
+}

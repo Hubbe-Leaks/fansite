@@ -1,0 +1,147 @@
+/* Layout estilo Twitter, sem calendário (ele tem página própria em /calendar).
+   Base — 414px: uma coluna (busca e timeline). As categorias ficam no menu hambúrguer. */
+.feed__container {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+        "sidebar"
+        "timeline";
+    gap: var(--space-4);
+    padding-top: var(--space-4);
+    padding-bottom: var(--space-8);
+    padding-left: 4%;
+    padding-right: 4%;
+}
+
+.feed__sidebar {
+    grid-area: sidebar;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-width: 0;
+}
+
+/* Categorias só no desktop; abaixo de 1200px ficam no menu hambúrguer. */
+.feed__categories {
+    display: none;
+}
+
+/* Coluna central: dois cards (publicar / postagens) com respiro entre eles. */
+.feed__timeline {
+    grid-area: timeline;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    min-width: 0;
+}
+
+.feed__panel {
+    display: flex;
+    flex-direction: column;
+    border: var(--border-width) solid var(--color-divider);
+    border-radius: var(--radius-flat);
+    background-color: var(--color-surface);
+}
+
+/* Sem borda inferior própria: a linha do último post (ou do estado vazio) fecha o card, sem linha dupla. */
+.feed__posts {
+    display: flex;
+    flex-direction: column;
+    border: var(--border-width) solid var(--color-divider);
+    border-bottom: 0;
+    border-radius: var(--radius-flat);
+    background-color: var(--color-surface);
+}
+
+.feed__heading {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding: var(--space-4);
+    border-bottom: 4px solid var(--color-secondary);
+    background-color: var(--color-banner-bg);
+    color: var(--color-banner-text);
+}
+
+.feed__title {
+    font-size: var(--font-size-lg);
+    line-height: var(--line-height-tight);
+}
+
+.feed__subtitle {
+    color: var(--color-banner-text);
+    font-size: var(--font-size-sm);
+}
+
+.feed__welcome {
+    padding: var(--space-3) var(--space-4);
+    background-color: var(--color-tertiary);
+    color: var(--color-on-tertiary);
+    font-weight: var(--font-weight-bold);
+}
+
+.feed__composer {
+    scroll-margin-top: calc(var(--header-height) + var(--space-4));
+}
+
+.feed__count {
+    padding: var(--space-3) var(--space-4);
+    border-bottom: var(--border-width) solid var(--color-divider);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+}
+
+.feed__list {
+    display: flex;
+    flex-direction: column;
+}
+
+.feed__empty {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-7) var(--space-4);
+    border-bottom: var(--border-width) solid var(--color-divider);
+    text-align: center;
+}
+
+.feed__empty-title {
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-bold);
+}
+
+.feed__empty-text {
+    color: var(--color-text-muted);
+}
+
+/* Tablet — 768px */
+@media (min-width: 768px) {
+    .feed__container {
+        padding-left: 6%;
+        padding-right: 6%;
+    }
+}
+
+/* Desktop — 2 colunas: busca e categorias | feed (o feed ocupa o espaço que era do calendário). */
+@media (min-width: 1200px) {
+    .feed__container {
+        width: var(--container-width);
+        grid-template-columns: 240px minmax(0, 1fr);
+        grid-template-areas: "sidebar timeline";
+        align-items: start;
+        gap: var(--space-5);
+        padding-left: 0;
+        padding-right: 0;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .feed__sidebar {
+        position: sticky;
+        top: calc(var(--header-height) + var(--space-4));
+    }
+
+    .feed__categories {
+        display: block;
+    }
+}

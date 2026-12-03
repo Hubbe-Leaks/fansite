@@ -1,0 +1,253 @@
+/* O grupo "some" do layout: botão e legenda viram itens da linha de ações do post/comentário.
+   Assim a curtida fica ao lado dos outros botões e só a legenda desce quando não couber. */
+.like-button-group {
+    display: contents;
+}
+
+.like-button-group__caption {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    align-self: center;
+    /* mesmo recuo interno dos botões, para alinhar com os ícones quando descer de linha */
+    padding: 0 var(--space-3);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+}
+
+.like-button-group__caption-icon {
+    flex-shrink: 0;
+}
+
+.like-button-group__caption-icon--blue-heart {
+    color: var(--color-accent);
+}
+
+.like-button-group__caption-icon--leak-magnifier {
+    color: var(--color-secondary-text);
+}
+
+.like-button-group__caption-icon--animated {
+    color: var(--color-success-text);
+}
+
+.like-button-group__caption-icon--founder {
+    color: var(--color-secondary-text);
+}
+
+.like-button-group__error {
+    color: var(--color-danger-text);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-bold);
+}
+
+/* Botão de curtir estilo timeline: só ícone + número, sem borda. */
+.like-button {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--touch-target);
+    min-width: var(--touch-target);
+    padding: 0 var(--space-3);
+    border: 0;
+    border-radius: var(--radius);
+    background-color: transparent;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+        background-color var(--transition-fast),
+        color var(--transition-fast),
+        transform var(--transition-fast);
+}
+
+.like-button:hover {
+    color: var(--color-accent);
+}
+
+.like-button:active {
+    transform: scale(0.96);
+}
+
+.like-button--active {
+    color: var(--color-accent);
+    font-weight: var(--font-weight-bold);
+}
+
+/* Última curtida foi uma super curtida: o coração ganha a cor do estilo. */
+.like-button--blue-heart {
+    color: var(--color-accent);
+}
+
+.like-button--leak-magnifier {
+    color: var(--color-secondary-text);
+}
+
+.like-button--animated {
+    color: var(--color-success-text);
+}
+
+.like-button--founder {
+    color: var(--color-secondary-text);
+}
+
+/* Âncora da explosão: as partículas saem do centro do coração. */
+.like-button__icon {
+    position: relative;
+    display: inline-flex;
+}
+
+/* ---------- Block: super-like ---------- */
+.super-like {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-height: var(--touch-target);
+    min-width: var(--touch-target);
+    padding: 0 var(--space-3);
+    border: 0;
+    border-radius: var(--radius);
+    background-color: transparent;
+    color: var(--color-text-muted);
+    font-family: inherit;
+    font-size: var(--font-size-sm);
+    cursor: pointer;
+    transition:
+        color var(--transition-fast),
+        transform var(--transition-fast);
+}
+
+.super-like:hover {
+    color: var(--color-secondary-text);
+}
+
+.super-like:active {
+    transform: scale(0.96);
+}
+
+/* Esmaecido pela cor, não por opacity: a opacidade apagaria o confete que ainda está subindo. */
+.super-like--spent {
+    color: var(--color-gray);
+    cursor: not-allowed;
+}
+
+.super-like--spent:hover {
+    color: var(--color-gray);
+}
+
+/* Âncora da explosão do botão Super. */
+.super-like__icon {
+    position: relative;
+    display: inline-flex;
+}
+
+.super-like__text {
+    font-weight: var(--font-weight-bold);
+}
+
+.super-like__count {
+    font-size: var(--font-size-xs);
+}
+
+/* ---------- Block: like-burst ---------- */
+.like-burst {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+}
+
+.like-burst--blue-heart {
+    color: var(--color-accent);
+}
+
+.like-burst--leak-magnifier {
+    color: var(--color-secondary);
+}
+
+.like-burst--founder {
+    color: var(--color-secondary);
+}
+
+.like-burst--animated {
+    color: var(--color-tertiary);
+}
+
+/* Fica acima dos textos vizinhos enquanto sobe. */
+.like-burst--up {
+    z-index: 2;
+}
+
+.like-burst__particle {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: inline-flex;
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(var(--burst-angle)) translateY(0) scale(0.4);
+    animation: like-burst 700ms cubic-bezier(0.2, 0.7, 0.3, 1) var(--burst-delay) forwards;
+}
+
+.like-burst__particle--up {
+    animation-duration: 1000ms;
+}
+
+.like-burst__confetti {
+    display: block;
+    width: 8px;
+    height: 11px;
+    border-radius: 2px;
+}
+
+.like-burst__confetti--primary {
+    background-color: var(--color-accent);
+}
+
+.like-burst__confetti--secondary {
+    background-color: var(--color-secondary);
+}
+
+.like-burst__confetti--tertiary {
+    background-color: var(--color-tertiary);
+}
+
+@keyframes like-burst {
+    0% {
+        opacity: 1;
+        transform: translate(-50%, -50%) rotate(var(--burst-angle)) translateY(0) scale(0.4);
+    }
+
+    75% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0;
+        transform: translate(-50%, -50%) rotate(var(--burst-angle)) translateY(calc(var(--burst-distance) * -1)) rotate(var(--burst-spin)) scale(1);
+    }
+}
+
+/* Versão sem movimento: a partícula já nasce no lugar final e só some. */
+@keyframes like-burst-fade {
+    0% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0;
+    }
+}
+
+/* Menos movimento: o confete aparece em volta e some devagar, sem voar nem girar. */
+@media (prefers-reduced-motion: reduce) {
+    .like-burst__particle {
+        transform: translate(-50%, -50%) rotate(var(--burst-angle)) translateY(calc(var(--burst-distance) * -1));
+        animation-name: like-burst-fade;
+        animation-duration: 1200ms;
+        animation-delay: 0ms;
+        animation-timing-function: ease-in;
+    }
+}

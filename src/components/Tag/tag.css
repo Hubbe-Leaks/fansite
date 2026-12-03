@@ -1,0 +1,56 @@
+/* Selos só com contorno: sem fundo, borda e texto na mesma cor.
+   As cores de texto usam os tokens "-text", que passam 4.5:1 nos dois temas. */
+.tag {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-1) var(--space-2);
+    border: var(--border-width) solid transparent;
+    border-radius: var(--radius);
+    background-color: transparent;
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-bold);
+    line-height: 1.3;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+}
+
+.tag__icon {
+    display: inline-flex;
+}
+
+.tag--leak {
+    border-color: var(--color-secondary-text);
+    color: var(--color-secondary-text);
+    text-transform: uppercase;
+}
+
+.tag--category {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+}
+
+.tag--rare {
+    border-color: var(--color-success-text);
+    color: var(--color-success-text);
+}
+
+.tag--pinned {
+    border-color: var(--color-border-input);
+    color: var(--color-text);
+}
+
+.tag--neutral {
+    border-color: var(--color-border-input);
+    color: var(--color-text-muted);
+}
+
+.tag--success {
+    border-color: var(--color-success-text);
+    color: var(--color-success-text);
+}
+
+.tag--danger {
+    border-color: var(--color-danger-text);
+    color: var(--color-danger-text);
+}

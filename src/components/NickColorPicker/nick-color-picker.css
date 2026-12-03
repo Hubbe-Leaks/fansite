@@ -1,0 +1,188 @@
+.nick-picker {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+}
+
+.nick-picker__modes {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-2);
+}
+
+/* Selo em linha própria, alinhado à esquerda com o título e a descrição do card. */
+.nick-picker__premium {
+    align-self: flex-start;
+    padding: 0 var(--space-2);
+    border: var(--border-width) solid var(--color-secondary-text);
+    border-radius: var(--radius);
+    color: var(--color-secondary-text);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-bold);
+    line-height: 1.6;
+    white-space: nowrap;
+}
+
+.nick-picker__lock {
+    flex-shrink: 0;
+    color: var(--color-text-muted);
+}
+
+.nick-picker__section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+.nick-picker__title {
+    padding: 0;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+}
+
+.nick-picker__pair {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+}
+
+.nick-picker__color {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+/* Seletor de cor circular e sem borda: só a cor escolhida, num círculo de 48px. */
+.nick-picker__color-input {
+    flex-shrink: 0;
+    width: var(--touch-target);
+    height: var(--touch-target);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-circle);
+    background-color: transparent;
+    cursor: pointer;
+    appearance: none;
+}
+
+/* Camadas internas do input de cor nativo (Chrome/Edge/Safari e Firefox). */
+.nick-picker__color-input::-webkit-color-swatch-wrapper {
+    padding: 0;
+}
+
+.nick-picker__color-input::-webkit-color-swatch {
+    border: 0;
+    border-radius: var(--radius-circle);
+}
+
+.nick-picker__color-input::-moz-color-swatch {
+    border: 0;
+    border-radius: var(--radius-circle);
+}
+
+.nick-picker__color-label {
+    display: flex;
+    flex-direction: column;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+    cursor: pointer;
+}
+
+.nick-picker__hex {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-regular);
+}
+
+.nick-picker__preview {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.nick-picker__preview-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-2);
+}
+
+/* As amostras usam as cores fixas de cada tema, independente do tema atual da página. */
+.nick-picker__sample {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding: var(--space-3) var(--space-4);
+    border: var(--border-width) solid var(--color-divider);
+    border-radius: var(--radius);
+}
+
+.nick-picker__sample--dark {
+    background-color: #1c1c1c;
+    color: #ffffff;
+}
+
+.nick-picker__sample--light {
+    background-color: #e3eefa;
+    color: #103b5d;
+}
+
+.nick-picker__sample-label {
+    font-size: var(--font-size-xs);
+}
+
+.nick-picker__sample-nick {
+    align-self: flex-start;
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-bold);
+}
+
+.nick-picker__hint {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+}
+
+.nick-picker__note {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+}
+
+.nick-picker__note-icon {
+    flex-shrink: 0;
+}
+
+.nick-picker__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.nick-picker__save {
+    flex-shrink: 0;
+}
+
+.nick-picker__status {
+    color: var(--color-success-text);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+}
+
+.nick-picker__status--error {
+    color: var(--color-danger-text);
+}
+
+@media (min-width: 768px) {
+    .nick-picker__modes {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .nick-picker__preview-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}

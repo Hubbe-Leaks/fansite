@@ -1,0 +1,128 @@
+"use server";
+
+// Personalização do perfil: cor do nick, curtida personalizada, foto e banner.
+// Valida aqui (feedback rápido) e no banco (trigger guard_profile_update), que é a garantia real.
+import { revalidatePath } from "next/cache";
+import { isLikeStyleUnlocked, LIKE_STYLE_OPTIONS, MAX_PROFILE_IMAGE_SIZE_MB, PROFILE_IMAGE_TYPES } from "@/lib/constants";
+import { isHexColor } from "@/lib/nickColor";
+import { services } from "@/lib/services";
+import type { LikeStyle, ProfileImageKind } from "@/types";
+
+export type NickChoice = { kind: "default" } | { kind: "custom"; from: string } | { kind: "gradient"; from: string; to: string };
+
+export interface SaveNickResult {
+    ok: boolean;
+    error?: string;
+}
+
+export async function saveNickColor(choice: NickChoice): Promise<SaveNickResult> {
+    const viewer = await services.auth.getViewer();
+    if (!viewer) {
+        return { ok: false, error: "Entre na sua conta para trocar a cor do nick." };
+    }
+    if (viewer.role !== "member") {
+        return { ok: false, error: "A equipe usa a cor e o selo próprios da equipe." };
+    }
+    if (choice.kind === "custom" && !viewer.rewards.solidColor) {
+        return { ok: false, error: "A cor livre ainda não foi desbloqueada." };
+    }
+    if (choice.kind === "gradient" && !viewer.rewards.gradientColor) {
+        return { ok: false, error: "O nick gradiente ainda não foi desbloqueado." };
+    }
+    if (choice.kind !== "default" && !isHexColor(choice.from)) {
+        return { ok: false, error: "Cor inválida. Use o formato #RRGGBB." };
+    }
+    if (choice.kind === "gradient" && !isHexColor(choice.to)) {
+        return { ok: false, error: "Cor final inválida. Use o formato #RRGGBB." };
+    }
+
+    const nickPaint =
+        choice.kind === "default" ? null : { from: choice.from.toLowerCase(), to: choice.kind === "gradient" ? choice.to.toLowerCase() : null };
+    await services.profiles.updateNickColor(viewer.id, choice.kind, nickPaint);
+
+    // Atualiza todas as telas (cabeçalho, feed, perfil) com a nova cor.
+    revalidatePath("/", "layout");
+    return { ok: true };
+}
+
+export async function saveLikeStyle(style: LikeStyle): Promise<SaveNickResult> {
+    const viewer = await services.auth.getViewer();
+    if (!viewer) {
+        return { ok: false, error: "Entre na sua conta para trocar a curtida." };
+    }
+    if (!LIKE_STYLE_OPTIONS.some((option) => option.value === style)) {
+        return { ok: false, error: "Estilo de curtida inválido." };
+    }
+    const profile = await services.profiles.getByNickname(viewer.nickname);
+    if (!isLikeStyleUnlocked(style, profile?.badges.length ?? 0)) {
+        return { ok: false, error: "Essa curtida ainda não foi desbloqueada." };
+    }
+    await services.profiles.updateLikeStyle(viewer.id, style);
+    revalidatePath("/", "layout");
+    return { ok: true };
+}
+
+/** Tamanho final de cada imagem: a foto é quadrada; o banner é 3:1. */
+const IMAGE_SIZES: Record<ProfileImageKind, { width: number; height: number }> = {
+    avatar: { width: 320, height: 320 },
+    banner: { width: 1500, height: 500 },
+};
+
+export interface SaveImageResult extends SaveNickResult {
+    url?: string | null;
+}
+
+/**
+ * Recebe a foto ou o banner, recorta no tamanho certo e converte para WebP.
+ * O sharp descarta os metadados (EXIF, localização) por padrão.
+ */
+export async function saveProfileImage(formData: FormData): Promise<SaveImageResult> {
+    const viewer = await services.auth.getViewer();
+    if (!viewer) {
+        return { ok: false, error: "Entre na sua conta para trocar a imagem." };
+    }
+    const kind = formData.get("kind");
+    const file = formData.get("image");
+    if (kind !== "avatar" && kind !== "banner") {
+        return { ok: false, error: "Tipo de imagem inválido." };
+    }
+    if (!(file instanceof File) || file.size === 0) {
+        return { ok: false, error: "Escolha uma imagem." };
+    }
+    if (!PROFILE_IMAGE_TYPES.includes(file.type)) {
+        return { ok: false, error: "Use uma imagem JPG, PNG ou WebP." };
+    }
+    if (file.size > MAX_PROFILE_IMAGE_SIZE_MB * 1024 * 1024) {
+        return { ok: false, error: `A imagem passa de ${MAX_PROFILE_IMAGE_SIZE_MB} MB. Escolha uma menor.` };
+    }
+
+    let image: Buffer;
+    try {
+        const sharp = (await import("sharp")).default;
+        const size = IMAGE_SIZES[kind];
+        image = await sharp(Buffer.from(await file.arrayBuffer()))
+            .rotate()
+            .resize(size.width, size.height, { fit: "cover", position: "attention" })
+            .webp({ quality: 80 })
+            .toBuffer();
+    } catch {
+        return { ok: false, error: "Não conseguimos ler essa imagem. Tente outro arquivo." };
+    }
+
+    const url = await services.profiles.updateProfileImage(viewer.id, kind, image);
+    revalidatePath("/", "layout");
+    return { ok: true, url };
+}
+
+export async function removeProfileImage(kind: ProfileImageKind): Promise<SaveImageResult> {
+    const viewer = await services.auth.getViewer();
+    if (!viewer) {
+        return { ok: false, error: "Entre na sua conta para remover a imagem." };
+    }
+    if (kind !== "avatar" && kind !== "banner") {
+        return { ok: false, error: "Tipo de imagem inválido." };
+    }
+    await services.profiles.updateProfileImage(viewer.id, kind, null);
+    revalidatePath("/", "layout");
+    return { ok: true, url: null };
+}

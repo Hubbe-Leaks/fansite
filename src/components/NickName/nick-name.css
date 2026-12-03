@@ -1,0 +1,69 @@
+/* Cores do nick. As fixas passam 4.5:1 nos dois temas; as escolhidas pelo usuário (custom/gradient)
+   chegam já ajustadas por tema em variáveis e são aplicadas com light-dark(). */
+.nick-name {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+.nick-name__text {
+    font-weight: var(--font-weight-bold);
+}
+
+.nick-name__text--default {
+    color: var(--color-text);
+}
+
+.nick-name__text--blue {
+    color: var(--color-accent);
+}
+
+.nick-name__text--mint {
+    color: var(--color-success-text);
+}
+
+.nick-name__text--special {
+    color: var(--color-nick-special);
+}
+
+.nick-name__text--staff {
+    color: var(--color-text);
+}
+
+/* Cor sólida escolhida pelo usuário (recompensa "Cor do nick livre"). */
+.nick-name__text--custom {
+    color: var(--nick-from-dark);
+    color: light-dark(var(--nick-from-light), var(--nick-from-dark));
+}
+
+/* Recompensa máxima: nick em gradiente. Cada ponta já tem 4.5:1 no tema atual. */
+.nick-name__text--gradient {
+    color: var(--nick-from-dark);
+    background-image: linear-gradient(
+        90deg,
+        light-dark(var(--nick-from-light), var(--nick-from-dark)),
+        light-dark(var(--nick-to-light), var(--nick-to-dark))
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* Alto contraste do sistema: sem gradiente, usa a cor de texto do sistema. */
+@media (forced-colors: active) {
+    .nick-name__text--gradient {
+        background-image: none;
+        -webkit-text-fill-color: CanvasText;
+    }
+}
+
+.nick-name__role {
+    padding: 0 var(--space-2);
+    border-radius: var(--radius);
+    background-color: var(--color-primary);
+    color: var(--color-on-primary);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-bold);
+    line-height: 1.6;
+}

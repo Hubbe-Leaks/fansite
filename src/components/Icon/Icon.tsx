@@ -1,0 +1,63 @@
+// Ícones SVG inline (traço 2px, 24x24). Decorativos por padrão: o nome acessível fica no controle.
+const PATHS = {
+    heart: "M12 20s-7-4.35-7-10a4 4 0 0 1 7-2.65A4 4 0 0 1 19 10c0 5.65-7 10-7 10z",
+    comment: "M4 5h16v11H8l-4 4z",
+    flag: "M5 21V4m0 0h11l-2 4 2 4H5",
+    search: "M11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14zm5-2 4 4",
+    image: "M4 5h16v14H4zM4 15l4-4 4 4 3-3 5 5M15 9.5a1.5 1.5 0 1 1 0-.01",
+    user: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 8a7 7 0 0 1 14 0",
+    mask: "M3 9c3-2 6-2 9 0 3-2 6-2 9 0v2c0 4-3 6-6 6-2 0-3-2-3-2s-1 2-3 2c-3 0-6-2-6-6zM7 11h2m6 0h2",
+    gem: "M6 4h12l3 5-9 11L3 9zM3 9h18M9 4l3 16 3-16",
+    rocket: "M12 3c4 2 6 6 5 11l-5 3-5-3C6 9 8 5 12 3zm0 6v.01M8 16l-3 5 4-2m6-3 3 5-4-2",
+    sparkle: "M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 3v4m-2-2h4M5 17v4m-2-2h4",
+    star: "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z",
+    people: "M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-6 9a6 6 0 0 1 12 0M16 11a3 3 0 1 0-1-5.8M17 14a6 6 0 0 1 4 6",
+    calendar: "M4 6h16v14H4zM4 10h16M8 3v4m8-4v4",
+    reply: "M9 7 4 12l5 5M4 12h11a5 5 0 0 1 5 5v1",
+    close: "M6 6l12 12M18 6 6 18",
+    check: "M5 12l5 5 9-10",
+    info: "M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18zm0-5v-5m0-3v-.01",
+    pin: "M9 4h6l-1 6 3 3H7l3-3zM12 13v8",
+    chevron: "M9 6l6 6-6 6",
+    lock: "M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3",
+    clock: "M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18zm0-13v4l3 2",
+    sun: "M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4",
+    moon: "M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z",
+    home: "M4 11 12 4l8 7v9h-5v-6H9v6H4z",
+    edit: "M4 20h4L19 9l-4-4L4 16zM14 6l4 4",
+    more: "M5 12h.01M12 12h.01M19 12h.01",
+    menu: "M4 7h16M4 12h16M4 17h16",
+    // Redes sociais (traço simplificado)
+    instagram: "M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zm5 13a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm5.5-9.5v.01",
+    tiktok: "M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5M14 3c.5 2.5 2.5 4.5 5 4.5",
+    discord: "M8 7c2.6-.8 5.4-.8 8 0l2 2c1 2.5 1.5 5 1.3 7.5-1.6 1.2-3.3 2-5 2.5L13.5 17h-3L9.7 19c-1.7-.5-3.4-1.3-5-2.5C4.5 14 5 11.5 6 9zM9.5 13.5v.01M14.5 13.5v.01",
+} as const;
+
+export type IconName = keyof typeof PATHS;
+
+interface IconProps {
+    name: IconName;
+    size?: number;
+    className?: string;
+    filled?: boolean;
+}
+
+export function Icon({ name, size = 20, className, filled = false }: IconProps) {
+    return (
+        <svg
+            className={className}
+            width={size}
+            height={size}
+            viewBox="0 0 24 24"
+            fill={filled ? "currentColor" : "none"}
+            stroke="currentColor"
+            strokeWidth={2}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+            focusable="false"
+        >
+            <path d={PATHS[name]} />
+        </svg>
+    );
+}

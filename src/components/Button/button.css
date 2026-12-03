@@ -1,0 +1,143 @@
+/* Block: button — base compartilhada pelas 3 variantes. */
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: var(--touch-target);
+    min-width: var(--touch-target);
+    padding: var(--space-3) var(--space-5);
+    border: var(--border-width-strong) solid transparent;
+    border-radius: var(--radius);
+    background-color: transparent;
+    font-family: inherit;
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-tight);
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+        background-color var(--transition-fast),
+        color var(--transition-fast),
+        border-color var(--transition-fast),
+        transform var(--transition-fast);
+}
+
+.button:active {
+    transform: translateY(1px);
+}
+
+.button:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-text);
+    outline-offset: var(--focus-ring-offset);
+}
+
+/* Desativado: continua focável (aria-disabled) para a legenda ser anunciada. */
+.button[aria-disabled="true"] {
+    cursor: not-allowed;
+    opacity: 0.45;
+}
+
+.button[aria-disabled="true"]:active {
+    transform: none;
+}
+
+/* Modifier: primary — ação principal da tela (fundo Laranja, texto marinho). */
+.button--primary {
+    background-color: var(--color-secondary);
+    border-color: var(--color-secondary);
+    color: var(--color-on-secondary);
+}
+
+.button--primary:hover {
+    background-color: var(--color-secondary-hover);
+    border-color: var(--color-secondary-hover);
+}
+
+.button--primary[aria-disabled="true"]:hover {
+    background-color: var(--color-secondary);
+    border-color: var(--color-secondary);
+}
+
+/* Modifier: secondary — ação alternativa (contorno azul; preenche de azul royal no hover). */
+.button--secondary {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+}
+
+.button--secondary:hover {
+    background-color: var(--color-primary);
+    color: var(--color-on-primary);
+}
+
+.button--secondary[aria-disabled="true"]:hover {
+    background-color: transparent;
+    color: var(--color-accent);
+}
+
+/* Modifier: tertiary — ação discreta (só texto, sublinhado na interação). */
+.button--tertiary {
+    padding-left: var(--space-3);
+    padding-right: var(--space-3);
+    color: var(--color-text);
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 4px;
+}
+
+.button--tertiary:hover {
+    text-decoration-color: currentColor;
+    background-color: var(--color-surface);
+}
+
+.button--tertiary:focus-visible {
+    text-decoration-color: currentColor;
+}
+
+/* Modifier: danger — ações destrutivas (reprovar, excluir). */
+.button--danger {
+    background-color: var(--color-danger);
+    border-color: var(--color-danger-text);
+    color: var(--color-black);
+}
+
+/* Modifier: small — usado em ações secundárias de cards (mantém 48px de altura de toque). */
+.button--small {
+    padding: var(--space-2) var(--space-4);
+    font-size: var(--font-size-sm);
+}
+
+/* Modifier: full — ocupa toda a largura do contêiner. */
+.button--full {
+    width: 100%;
+}
+
+/* Modifier: loading — mostra o indicador e impede novos cliques. */
+.button--loading {
+    cursor: progress;
+}
+
+/* Element: spinner */
+.button__spinner {
+    width: 1em;
+    height: 1em;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: var(--radius-pill);
+    animation: button-spin 700ms linear infinite;
+}
+
+/* Element: icon */
+.button__icon {
+    display: inline-flex;
+    width: 1.25em;
+    height: 1.25em;
+    flex-shrink: 0;
+}
+
+@keyframes button-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}

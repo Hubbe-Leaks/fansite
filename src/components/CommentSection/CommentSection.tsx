@@ -1,0 +1,468 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useId, useRef, useState, useTransition, type FormEvent, type KeyboardEvent } from "react";
+import { addComment, reportComment, toggleCommentLike } from "@/app/actions/interactions";
+import { Avatar } from "@/components/Avatar/Avatar";
+import { Icon } from "@/components/Icon/Icon";
+import { LikeButton } from "@/components/LikeButton/LikeButton";
+import { NickName } from "@/components/NickName/NickName";
+import { formatDateTime, formatNumber, formatRelative } from "@/lib/format";
+import type { Comment, Viewer } from "@/types";
+import "./comment-section.css";
+
+type SortMode = "relevant" | "recent";
+
+/** Quantas respostas aparecem antes do "Ver respostas anteriores". */
+const VISIBLE_REPLIES = 2;
+
+interface CommentSectionProps {
+    postId: string;
+    /** Autor da publicação, para o selo "Autor" (nulo em publicações anônimas). */
+    postAuthorId: string | null;
+    initialComments: Comment[];
+    viewer: Viewer | null;
+    loginHref: string;
+    /** Título visível (página do post) ou só para leitores de tela (feed). */
+    showTitle?: boolean;
+    autoFocus?: boolean;
+    onCountChange?: (delta: number) => void;
+}
+
+export function CommentSection({
+    postId,
+    postAuthorId,
+    initialComments,
+    viewer,
+    loginHref,
+    showTitle = true,
+    autoFocus = false,
+    onCountChange,
+}: CommentSectionProps) {
+    const titleId = useId();
+    const [comments, setComments] = useState(initialComments);
+    const [sort, setSort] = useState<SortMode>("relevant");
+    const total = comments.reduce((sum, comment) => sum + 1 + comment.replies.length, 0);
+
+    const sorted = [...comments].sort((a, b) =>
+        sort === "recent" ? b.createdAt.localeCompare(a.createdAt) : b.likeCount + b.replies.length - (a.likeCount + a.replies.length),
+    );
+
+    function appendComment(comment: Comment) {
+        setComments((current) =>
+            comment.parentId
+                ? current.map((item) => (item.id === comment.parentId ? { ...item, replies: [...item.replies, comment] } : item))
+                : [comment, ...current],
+        );
+        onCountChange?.(1);
+    }
+
+    return (
+        <section className="comment-section" aria-labelledby={titleId}>
+            <h2 id={titleId} className={showTitle ? "comment-section__title" : "visually-hidden"}>
+                Comentários ({total})
+            </h2>
+
+            {viewer ? (
+                <CommentComposer postId={postId} parentId={null} viewer={viewer} autoFocus={autoFocus} onCreated={appendComment} />
+            ) : (
+                <div className="comment-section__login">
+                    <Avatar nickname={null} />
+                    <Link className="comment-section__login-link" href={loginHref}>
+                        Entre para comentar, curtir e responder
+                    </Link>
+                </div>
+            )}
+
+            {comments.length > 1 && (
+                <label className="comment-section__sort">
+                    <span className="visually-hidden">Ordenar comentários</span>
+                    <select className="comment-section__sort-select" value={sort} onChange={(event) => setSort(event.target.value as SortMode)}>
+                        <option value="relevant">Mais relevantes</option>
+                        <option value="recent">Mais recentes</option>
+                    </select>
+                </label>
+            )}
+
+            {comments.length === 0 ? (
+                <p className="comment-section__empty">Ninguém comentou ainda. Comece a conversa!</p>
+            ) : (
+                <ul className="comment-section__list">
+                    {sorted.map((comment) => (
+                        <li key={comment.id}>
+                            <CommentThread comment={comment} postId={postId} postAuthorId={postAuthorId} viewer={viewer} onReply={appendComment} />
+                        </li>
+                    ))}
+                </ul>
+            )}
+        </section>
+    );
+}
+
+interface ThreadProps {
+    comment: Comment;
+    postId: string;
+    postAuthorId: string | null;
+    viewer: Viewer | null;
+    onReply: (comment: Comment) => void;
+}
+
+/**
+ * Comentário de primeiro nível + suas respostas (um nível).
+ * A linha sai de baixo do avatar do comentário e entra no avatar de cada resposta com uma curva;
+ * ela termina na última resposta (ou no campo de resposta), sem encostar no próximo comentário.
+ */
+function CommentThread({ comment, postId, postAuthorId, viewer, onReply }: ThreadProps) {
+    const [isReplying, setIsReplying] = useState(false);
+    const [showAllReplies, setShowAllReplies] = useState(false);
+    const hiddenCount = Math.max(0, comment.replies.length - VISIBLE_REPLIES);
+    const visibleReplies = showAllReplies ? comment.replies : comment.replies.slice(-VISIBLE_REPLIES);
+    const hasReplyArea = comment.replies.length > 0 || isReplying;
+
+    return (
+        <div className="comment-thread">
+            <CommentItem
+                comment={comment}
+                postAuthorId={postAuthorId}
+                viewer={viewer}
+                replyCount={comment.replies.length}
+                isReplying={isReplying}
+                hasThread={hasReplyArea}
+                onReplyClick={() => setIsReplying((value) => !value)}
+            />
+
+            {hasReplyArea && (
+                <div className="comment-thread__replies">
+                    {hiddenCount > 0 && !showAllReplies && (
+                        <div className="comment-thread__row">
+                            <button type="button" className="comment-thread__more" onClick={() => setShowAllReplies(true)}>
+                                Ver respostas anteriores ({hiddenCount})
+                            </button>
+                        </div>
+                    )}
+                    {visibleReplies.length > 0 && (
+                        <ul className="comment-thread__list" aria-label={`Respostas a @${comment.author.nickname}`}>
+                            {visibleReplies.map((reply, index) => {
+                                const isLast = index === visibleReplies.length - 1 && !isReplying;
+                                return (
+                                    <li
+                                        key={reply.id}
+                                        className={`comment-thread__row comment-thread__row--branch${isLast ? " comment-thread__row--last" : ""}`}
+                                    >
+                                        <CommentItem comment={reply} postAuthorId={postAuthorId} viewer={viewer} isReply />
+                                    </li>
+                                );
+                            })}
+                        </ul>
+                    )}
+                    {isReplying && viewer && (
+                        <div className="comment-thread__row comment-thread__row--branch comment-thread__row--last">
+                            <CommentComposer
+                                postId={postId}
+                                parentId={comment.id}
+                                viewer={viewer}
+                                replyingTo={comment.author.nickname}
+                                autoFocus
+                                onCancel={() => setIsReplying(false)}
+                                onCreated={(created) => {
+                                    onReply(created);
+                                    setShowAllReplies(true);
+                                    setIsReplying(false);
+                                }}
+                            />
+                        </div>
+                    )}
+                </div>
+            )}
+        </div>
+    );
+}
+
+interface ItemProps {
+    comment: Comment;
+    postAuthorId: string | null;
+    viewer: Viewer | null;
+    isReply?: boolean;
+    replyCount?: number;
+    isReplying?: boolean;
+    /** Tem respostas (ou campo de resposta) abaixo: desenha a linha saindo do avatar. */
+    hasThread?: boolean;
+    onReplyClick?: () => void;
+}
+
+function CommentItem({
+    comment,
+    postAuthorId,
+    viewer,
+    isReply = false,
+    replyCount = 0,
+    isReplying = false,
+    hasThread = false,
+    onReplyClick,
+}: ItemProps) {
+    if (comment.isHidden) {
+        return <p className="comment__hidden">Comentário escondido até a revisão da equipe.</p>;
+    }
+
+    const time = formatRelative(comment.createdAt);
+    const isPostAuthor = postAuthorId !== null && comment.author.id === postAuthorId;
+
+    return (
+        <article className={`comment${isReply ? " comment--reply" : ""}`}>
+            <div className="comment__side">
+                <Link className="comment__avatar" href={`/profile/${encodeURIComponent(comment.author.nickname)}`} tabIndex={-1} aria-hidden="true">
+                    <Avatar nickname={comment.author.nickname} color={comment.author.nickColor} paint={comment.author.nickPaint} imageUrl={comment.author.avatarUrl} />
+                </Link>
+                {hasThread && <span className="comment__rail" aria-hidden="true" />}
+            </div>
+            <div className="comment__main">
+                <header className="comment__header">
+                    <div className="comment__byline">
+                        <Link className="comment__author" href={`/profile/${encodeURIComponent(comment.author.nickname)}`}>
+                            <NickName nickname={comment.author.nickname} color={comment.author.nickColor} paint={comment.author.nickPaint} role={comment.author.role} />
+                        </Link>
+                        {isPostAuthor && <span className="comment__badge">Autor</span>}
+                    </div>
+                    <div className="comment__meta">
+                        <time className="comment__time" dateTime={comment.createdAt} title={formatDateTime(comment.createdAt)} suppressHydrationWarning>
+                            <span aria-hidden="true">{time.short}</span>
+                            <span className="visually-hidden">{time.long}</span>
+                        </time>
+                        {viewer && <CommentMenu commentId={comment.id} authorNickname={comment.author.nickname} />}
+                    </div>
+                </header>
+
+                <p className="comment__body">{comment.body}</p>
+
+                <div className="comment__actions">
+                    <LikeButton
+                        count={comment.likeCount}
+                        liked={comment.viewerHasLiked}
+                        isLoggedIn={viewer !== null}
+                        onToggle={toggleCommentLike.bind(null, comment.id)}
+                        label={`Curtir comentário de @${comment.author.nickname}`}
+                    />
+                    {!isReply &&
+                        (viewer ? (
+                            <button type="button" className="comment__action" onClick={onReplyClick} aria-expanded={isReplying}>
+                                <Icon name="comment" size={18} />
+                                <span>
+                                    {replyCount > 0 ? formatNumber(replyCount) : "Responder"}
+                                    {replyCount > 0 && <span className="visually-hidden"> respostas. Responder</span>}
+                                </span>
+                            </button>
+                        ) : (
+                            replyCount > 0 && (
+                                <span className="comment__action comment__action--static">
+                                    <Icon name="comment" size={18} />
+                                    {formatNumber(replyCount)}
+                                    <span className="visually-hidden"> respostas</span>
+                                </span>
+                            )
+                        ))}
+                </div>
+            </div>
+        </article>
+    );
+}
+
+/** Menu "⋯" do comentário (hoje só com Denunciar). Fecha com Esc ou clique fora. */
+function CommentMenu({ commentId, authorNickname }: { commentId: string; authorNickname: string }) {
+    const menuId = useId();
+    const [isOpen, setIsOpen] = useState(false);
+    const [status, setStatus] = useState<"idle" | "sent" | "error">("idle");
+    const [isPending, startTransition] = useTransition();
+    const rootRef = useRef<HTMLDivElement>(null);
+    const buttonRef = useRef<HTMLButtonElement>(null);
+
+    useEffect(() => {
+        if (!isOpen) {
+            return;
+        }
+        rootRef.current?.querySelector<HTMLElement>(".comment-menu__item")?.focus();
+        function handleKey(event: globalThis.KeyboardEvent) {
+            if (event.key === "Escape") {
+                setIsOpen(false);
+                buttonRef.current?.focus();
+            }
+        }
+        function handleClick(event: MouseEvent) {
+            if (rootRef.current && !rootRef.current.contains(event.target as Node)) {
+                setIsOpen(false);
+            }
+        }
+        document.addEventListener("keydown", handleKey);
+        document.addEventListener("mousedown", handleClick);
+        return () => {
+            document.removeEventListener("keydown", handleKey);
+            document.removeEventListener("mousedown", handleClick);
+        };
+    }, [isOpen]);
+
+    function report() {
+        startTransition(async () => {
+            const result = await reportComment(commentId);
+            setStatus(result.ok ? "sent" : "error");
+            setIsOpen(false);
+            buttonRef.current?.focus();
+        });
+    }
+
+    return (
+        <div className="comment-menu" ref={rootRef}>
+            <button
+                ref={buttonRef}
+                type="button"
+                className="comment-menu__toggle"
+                aria-expanded={isOpen}
+                aria-controls={menuId}
+                aria-label={`Mais opções do comentário de @${authorNickname}`}
+                onClick={() => setIsOpen((value) => !value)}
+            >
+                <Icon name="more" size={20} />
+            </button>
+            <div id={menuId} className="comment-menu__panel" hidden={!isOpen}>
+                {status === "sent" ? (
+                    <p className="comment-menu__note">Denúncia enviada.</p>
+                ) : (
+                    <button type="button" className="comment-menu__item" onClick={report} disabled={isPending}>
+                        <Icon name="flag" size={16} />
+                        Denunciar comentário
+                    </button>
+                )}
+            </div>
+            <span className="visually-hidden" role="status">
+                {status === "sent" ? "Denúncia enviada. Obrigado!" : status === "error" ? "Não foi possível denunciar agora." : ""}
+            </span>
+        </div>
+    );
+}
+
+interface ComposerProps {
+    postId: string;
+    parentId: string | null;
+    viewer: Viewer;
+    replyingTo?: string;
+    autoFocus?: boolean;
+    onCancel?: () => void;
+    onCreated: (comment: Comment) => void;
+}
+
+/** Campo "Adicionar comentário…" em formato de pílula; o botão Publicar aparece quando há texto. */
+function CommentComposer({ postId, parentId, viewer, replyingTo, autoFocus = false, onCancel, onCreated }: ComposerProps) {
+    const id = useId();
+    const [body, setBody] = useState("");
+    const [error, setError] = useState<string | null>(null);
+    const [isPending, startTransition] = useTransition();
+    const textareaRef = useRef<HTMLTextAreaElement>(null);
+    const hasText = body.trim().length > 0;
+
+    useEffect(() => {
+        if (autoFocus) {
+            textareaRef.current?.focus();
+        }
+    }, [autoFocus]);
+
+    // Cresce conforme o texto (até um limite), como no LinkedIn.
+    function autoResize() {
+        const el = textareaRef.current;
+        if (el) {
+            el.style.height = "auto";
+            el.style.height = `${Math.min(el.scrollHeight, 200)}px`;
+        }
+    }
+
+    function submit(event?: FormEvent<HTMLFormElement>) {
+        event?.preventDefault();
+        const text = body.trim();
+        if (!text) {
+            setError("Escreva algo antes de publicar.");
+            return;
+        }
+        startTransition(async () => {
+            const result = await addComment(postId, text, parentId);
+            if (!result.ok) {
+                setError(result.error ?? "Não foi possível comentar agora.");
+                return;
+            }
+            onCreated({
+                id: crypto.randomUUID(),
+                postId,
+                parentId,
+                author: { id: viewer.id, nickname: viewer.nickname, nickColor: viewer.nickColor, nickPaint: viewer.nickPaint, role: viewer.role },
+                body: text,
+                createdAt: new Date().toISOString(),
+                likeCount: 0,
+                viewerHasLiked: false,
+                isHidden: false,
+                replies: [],
+            });
+            setBody("");
+            setError(null);
+            requestAnimationFrame(autoResize);
+        });
+    }
+
+    function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+        // Ctrl/Cmd + Enter publica; Esc cancela a resposta.
+        if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+            event.preventDefault();
+            submit();
+        }
+        if (event.key === "Escape" && onCancel) {
+            onCancel();
+        }
+    }
+
+    // O rótulo completo vai para leitores de tela; o placeholder é curto para caber numa linha no celular.
+    const label = replyingTo ? `Responder a @${replyingTo}` : "Adicionar comentário";
+    const placeholder = replyingTo ? "Sua resposta…" : "Adicionar comentário…";
+
+    return (
+        <form className={`comment-composer${parentId ? " comment-composer--reply" : ""}`} onSubmit={submit} noValidate>
+            <Avatar nickname={viewer.nickname} color={viewer.nickColor} paint={viewer.nickPaint} imageUrl={viewer.avatarUrl} />
+            <div className="comment-composer__main">
+                <div className={`comment-composer__field${error ? " comment-composer__field--invalid" : ""}`}>
+                    <label className="visually-hidden" htmlFor={`${id}-body`}>
+                        {label}
+                    </label>
+                    <textarea
+                        ref={textareaRef}
+                        id={`${id}-body`}
+                        className="comment-composer__input"
+                        rows={1}
+                        maxLength={1000}
+                        placeholder={placeholder}
+                        value={body}
+                        onChange={(event) => {
+                            setBody(event.target.value);
+                            autoResize();
+                        }}
+                        onKeyDown={handleKeyDown}
+                        aria-invalid={error ? true : undefined}
+                        aria-describedby={error ? `${id}-error` : undefined}
+                    />
+                </div>
+                {error && (
+                    <p id={`${id}-error`} className="comment-composer__error" role="alert">
+                        {error}
+                    </p>
+                )}
+                {(hasText || onCancel) && (
+                    <div className="comment-composer__actions">
+                        {onCancel && (
+                            <button type="button" className="comment-composer__cancel" onClick={onCancel}>
+                                Cancelar
+                            </button>
+                        )}
+                        {hasText && (
+                            <button type="submit" className="comment-composer__submit" disabled={isPending} aria-busy={isPending || undefined}>
+                                {isPending ? "Publicando…" : replyingTo ? "Responder" : "Publicar"}
+                            </button>
+                        )}
+                    </div>
+                )}
+            </div>
+        </form>
+    );
+}

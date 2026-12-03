@@ -1,0 +1,96 @@
+/* ---------- Block: settings-panel ---------- */
+/* Base — 414px */
+.settings-panel__container {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    padding-top: var(--space-6);
+    padding-bottom: var(--space-8);
+    padding-left: 4%;
+    padding-right: 4%;
+}
+
+.settings-panel__intro {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.settings-panel__title {
+    font-size: var(--font-size-lg);
+}
+
+.settings-panel__note {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+}
+
+.settings-panel__note-icon {
+    flex-shrink: 0;
+    color: var(--color-accent);
+}
+
+.settings-panel__link {
+    color: var(--color-accent);
+    font-weight: var(--font-weight-bold);
+    text-decoration: underline;
+}
+
+.settings-panel__link:hover {
+    color: var(--color-text);
+}
+
+.settings-panel__form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.settings-panel__submit {
+    align-self: flex-start;
+}
+
+.settings-panel__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+}
+
+.settings-panel__hint {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+}
+
+.settings-panel__feedback {
+    color: var(--color-success-text);
+    font-weight: var(--font-weight-bold);
+}
+
+.settings-panel__warning {
+    color: var(--color-danger-text);
+    font-weight: var(--font-weight-bold);
+}
+
+/* Tablet — 768px */
+@media (min-width: 768px) {
+    .settings-panel__container {
+        padding-left: 6%;
+        padding-right: 6%;
+    }
+}
+
+/* Desktop */
+@media (min-width: 1200px) {
+    .settings-panel__container {
+        display: grid;
+        grid-template-columns: minmax(0, 760px);
+        width: var(--container-width);
+        padding-left: 0;
+        padding-right: 0;
+        margin-left: auto;
+        margin-right: auto;
+    }
+}

@@ -1,0 +1,78 @@
+.avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: var(--timeline-avatar);
+    height: var(--timeline-avatar);
+    overflow: hidden;
+    border-radius: var(--radius-circle);
+    background-color: var(--color-surface-raised);
+    color: var(--color-text);
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-bold);
+    line-height: 1;
+}
+
+.avatar--large {
+    width: 96px;
+    height: 96px;
+    font-size: var(--font-size-lg);
+}
+
+.avatar--blue {
+    background-color: var(--color-primary);
+    color: var(--color-on-primary);
+}
+
+.avatar--mint {
+    background-color: var(--color-tertiary);
+    color: var(--color-on-tertiary);
+}
+
+.avatar--special {
+    background-color: var(--color-nick-special);
+    color: var(--color-inverse-text);
+}
+
+.avatar--staff {
+    background-color: var(--color-inverse-bg);
+    color: var(--color-inverse-text);
+}
+
+.avatar--custom {
+    background-color: var(--avatar-from);
+    color: var(--avatar-text);
+}
+
+.avatar--gradient {
+    background-image: linear-gradient(135deg, var(--avatar-from), var(--avatar-to));
+    color: var(--avatar-text);
+}
+
+.avatar--anonymous {
+    border: var(--border-width) dashed var(--color-border-input);
+    background-color: transparent;
+    color: var(--color-text-muted);
+}
+
+.avatar--official {
+    padding: 4px;
+    background-color: var(--color-surface);
+}
+
+.avatar--photo {
+    background-color: var(--color-surface-raised);
+}
+
+.avatar__photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.avatar__image {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}

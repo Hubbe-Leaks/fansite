@@ -1,0 +1,526 @@
+.post-composer {
+    display: flex;
+    flex-direction: column;
+}
+
+/* Caixa de publicação no topo da timeline (canto reto, como as linhas do feed).
+   Três etapas separadas por divisórias: Escreva → Como aparecer → Revise e publique. */
+.post-composer__form {
+    display: flex;
+    flex-direction: column;
+    border-radius: var(--radius-flat);
+    background-color: transparent;
+}
+
+.post-composer__step {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border-bottom: var(--border-width) solid var(--color-divider);
+}
+
+.post-composer__form[hidden] {
+    display: none;
+}
+
+/* ---------- Estado recolhido (padrão): só um campo e atalhos ---------- */
+.post-composer__collapsed {
+    display: grid;
+    grid-template-columns: var(--timeline-avatar) minmax(0, 1fr);
+    gap: var(--space-3);
+    padding: var(--space-4);
+}
+
+.post-composer__collapsed-main {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+}
+
+.post-composer__trigger {
+    width: 100%;
+    min-height: var(--touch-target);
+    padding: 0 var(--space-4);
+    border: var(--border-width) solid var(--color-border-input);
+    border-radius: var(--radius);
+    background-color: var(--color-bg);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+    text-align: left;
+    cursor: text;
+    transition:
+        border-color var(--transition-fast),
+        background-color var(--transition-fast);
+}
+
+.post-composer__trigger:hover {
+    border-color: var(--color-accent);
+    background-color: var(--color-surface-raised);
+}
+
+.post-composer__quick-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+.post-composer__quick {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--touch-target);
+    padding: 0 var(--space-3);
+    border: 0;
+    border-radius: var(--radius);
+    background-color: transparent;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+    cursor: pointer;
+    transition:
+        background-color var(--transition-fast),
+        color var(--transition-fast);
+}
+
+.post-composer__quick:hover {
+    background-color: var(--color-surface-raised);
+    color: var(--color-accent);
+}
+
+/* Barra do formulário aberto: título + Recolher. */
+.post-composer__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+    border-bottom: var(--border-width) solid var(--color-divider);
+}
+
+.post-composer__bar-title {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+}
+
+/* A última etapa encosta na borda do card: sem linha dupla. */
+.post-composer__step:last-child {
+    border-bottom: 0;
+}
+
+.post-composer__step-header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.post-composer__step-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border: var(--border-width-strong) solid var(--color-border-input);
+    border-radius: var(--radius-pill);
+    color: var(--color-text);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+}
+
+.post-composer__step-number--done {
+    border-color: var(--color-primary);
+    background-color: var(--color-primary);
+    color: var(--color-on-primary);
+}
+
+.post-composer__step-title {
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-bold);
+}
+
+/* A legenda do fieldset vira o cabeçalho da etapa 2. */
+.post-composer__legend {
+    float: left;
+    width: 100%;
+    padding: 0;
+}
+
+.post-composer__reply {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.post-composer__reply-cancel {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target);
+    font-size: var(--font-size-sm);
+}
+
+.post-composer__field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.post-composer__row {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+.post-composer__label {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+}
+
+.post-composer__textarea {
+    width: 100%;
+    min-height: 110px;
+    padding: var(--space-3);
+    border: var(--border-width) solid var(--color-border-input);
+    border-radius: var(--radius);
+    background-color: var(--color-bg);
+    font-size: var(--font-size-sm);
+    resize: vertical;
+}
+
+.post-composer__textarea::placeholder {
+    color: var(--color-text-muted);
+}
+
+.post-composer__textarea:focus-visible {
+    border-color: var(--color-focus);
+}
+
+.post-composer__textarea--invalid {
+    border-color: var(--color-danger-text);
+}
+
+.post-composer__select {
+    width: 100%;
+    min-height: var(--touch-target);
+    padding: 0 var(--select-arrow-space) 0 var(--space-3);
+    border: var(--border-width) solid var(--color-border-input);
+    border-radius: var(--radius);
+    background-color: var(--color-bg);
+    color: var(--color-text);
+}
+
+.post-composer__select--invalid {
+    border-color: var(--color-danger-text);
+}
+
+.post-composer__upload {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: var(--touch-target);
+    padding: 0 var(--space-4);
+    border: var(--border-width-strong) dashed var(--color-border-input);
+    border-radius: var(--radius);
+    color: var(--color-accent);
+    font-weight: var(--font-weight-bold);
+    cursor: pointer;
+}
+
+.post-composer__upload:hover {
+    border-color: var(--color-accent);
+    background-color: var(--color-surface);
+}
+
+/* Foco do input escondido (dentro do rótulo) aparece no rótulo visível. */
+.post-composer__upload:focus-within {
+    outline: var(--focus-ring-width) solid var(--color-focus);
+    outline-offset: var(--focus-ring-offset);
+}
+
+.post-composer__thumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+}
+
+.post-composer__thumb {
+    position: relative;
+}
+
+.post-composer__thumb-image {
+    width: 72px;
+    height: 72px;
+    object-fit: cover;
+    border-radius: var(--radius-flat);
+}
+
+.post-composer__thumb-remove {
+    position: absolute;
+    top: -10px;
+    right: -10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: var(--border-width-strong) solid var(--color-bg);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-inverse-bg);
+    color: var(--color-inverse-text);
+    cursor: pointer;
+}
+
+.post-composer__mode-options {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-3);
+}
+
+.post-composer__notice {
+    display: flex;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border-left: 4px solid var(--color-success-text);
+    border-radius: var(--radius);
+    background-color: var(--color-surface);
+}
+
+.post-composer__notice-icon {
+    flex-shrink: 0;
+    color: var(--color-success-text);
+}
+
+.post-composer__notice-text {
+    font-size: var(--font-size-sm);
+}
+
+.post-composer__preview {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.post-composer__preview-title {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+}
+
+.post-composer__preview-card {
+    display: grid;
+    grid-template-columns: var(--timeline-avatar) minmax(0, 1fr);
+    gap: var(--space-3);
+    padding: var(--space-3);
+    border: var(--border-width) dashed var(--color-border-input);
+    border-radius: var(--radius);
+    background-color: var(--color-surface);
+}
+
+.post-composer__preview-content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+}
+
+.post-composer__preview-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.post-composer__preview-anonymous {
+    font-weight: var(--font-weight-bold);
+}
+
+.post-composer__preview-body {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.post-composer__placeholder {
+    padding: var(--space-4);
+    border: var(--border-width) dashed var(--color-border-input);
+    border-radius: var(--radius);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+    text-align: center;
+}
+
+/* Aviso da moderação em uma linha, logo acima do botão Publicar (alinhados à direita). */
+.post-composer__actions {
+    align-items: flex-start;
+    gap: var(--space-2);
+    flex-direction: column;
+    display: flex;
+}
+
+.post-composer__review-note {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+    text-align: right;
+}
+
+.post-composer__hint {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+}
+
+.post-composer__error {
+    color: var(--color-danger-text);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+}
+
+.post-composer__form-error {
+    padding: var(--space-3);
+    border-radius: var(--radius);
+    background-color: var(--color-danger);
+    color: var(--color-black);
+    font-weight: var(--font-weight-bold);
+}
+
+.post-composer__success {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    background-color: var(--color-tertiary);
+    color: var(--color-on-tertiary);
+}
+
+.post-composer__success:focus-visible {
+    outline-color: var(--color-black);
+}
+
+.post-composer__success-content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    flex: 1 1 auto;
+}
+
+.post-composer__success-title {
+    font-weight: var(--font-weight-bold);
+}
+
+.post-composer__success-text {
+    font-size: var(--font-size-sm);
+}
+
+.post-composer__success-link {
+    color: var(--color-black);
+    font-weight: var(--font-weight-bold);
+}
+
+.post-composer__code {
+    font-size: var(--font-size-md);
+    letter-spacing: 0.08em;
+}
+
+.post-composer__dismiss {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--touch-target);
+    height: var(--touch-target);
+    border: 0;
+    border-radius: var(--radius);
+    background-color: transparent;
+    color: var(--color-black);
+    cursor: pointer;
+}
+
+.post-composer__dismiss:focus-visible {
+    outline-color: var(--color-black);
+}
+
+@media (min-width: 768px) {
+    .post-composer__step {
+        padding: var(--space-5);
+    }
+
+    .post-composer__row {
+        flex-direction: row;
+    }
+
+    .post-composer__mode-options {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    /* Deslogado: só a opção Anônimo, ocupando a linha toda. */
+    .post-composer__mode-options--single {
+        grid-template-columns: 1fr;
+    }
+
+    .post-composer__review-note {
+        white-space: nowrap;
+    }
+}
+
+/* ---------- Block: publish-mode (opção de como publicar) ----------
+   Estado neutro: só contorno Cinza, nenhuma marcada (regra do projeto). */
+.publish-mode {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 72px;
+    padding: var(--space-3);
+    border: var(--border-width-strong) solid var(--color-gray);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition:
+        border-color var(--transition-fast),
+        background-color var(--transition-fast);
+}
+
+.publish-mode:hover {
+    border-color: var(--color-border-input);
+    background-color: var(--color-surface);
+}
+
+.publish-mode:focus-within {
+    outline: var(--focus-ring-width) solid var(--color-focus);
+    outline-offset: var(--focus-ring-offset);
+}
+
+.publish-mode--checked {
+    border-color: var(--color-accent);
+    background-color: var(--color-surface);
+}
+
+.publish-mode--checked:hover {
+    border-color: var(--color-accent);
+}
+
+.publish-mode__input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    flex-shrink: 0;
+    accent-color: var(--color-accent);
+}
+
+.publish-mode__text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.publish-mode__title {
+    font-weight: var(--font-weight-bold);
+    overflow-wrap: anywhere;
+}
+
+.publish-mode__description {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+}

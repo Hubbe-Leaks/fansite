@@ -1,0 +1,100 @@
+/* ---------- Block: auth-form ---------- */
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.auth-form__notice {
+    padding: var(--space-3) var(--space-4);
+    border-left: 4px solid var(--color-accent);
+    border-radius: var(--radius);
+    background-color: var(--color-bg);
+    font-size: var(--font-size-sm);
+}
+
+.auth-form__checks {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+.auth-form__error {
+    padding: var(--space-3);
+    border-radius: var(--radius);
+    background-color: var(--color-danger);
+    color: var(--color-black);
+    font-weight: var(--font-weight-bold);
+}
+
+.auth-form__hint {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+}
+
+.auth-form__switch {
+    text-align: center;
+}
+
+/* Divisor "ou" entre entrar e criar conta. */
+.auth-form__divider {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.auth-form__divider::before,
+.auth-form__divider::after {
+    content: "";
+    flex: 1 1 auto;
+    height: var(--border-width);
+    background-color: var(--color-divider);
+}
+
+.auth-form__divider-text {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+    text-transform: uppercase;
+}
+
+.auth-form__alternative {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+.auth-form__alternative-text {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+    text-align: center;
+}
+
+/* ---------- Block: check-field ---------- */
+.check-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+}
+
+.check-field__label {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    min-height: var(--touch-target);
+    cursor: pointer;
+}
+
+.check-field__input {
+    width: 22px;
+    height: 22px;
+    margin: 2px 0 0;
+    flex-shrink: 0;
+    accent-color: var(--color-accent);
+}
+
+.check-field__error {
+    color: var(--color-danger-text);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+}

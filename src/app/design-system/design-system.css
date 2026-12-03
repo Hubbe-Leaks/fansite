@@ -1,0 +1,254 @@
+/* ---------- ds-intro ---------- */
+.ds-intro__container {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding-top: var(--space-7);
+    padding-bottom: var(--space-5);
+    padding-left: 4%;
+    padding-right: 4%;
+}
+
+.ds-intro__title {
+    font-size: var(--font-size-lg);
+    line-height: var(--line-height-tight);
+}
+
+.ds-intro__text {
+    color: var(--color-text-muted);
+}
+
+/* ---------- ds-palette ---------- */
+.ds-palette__container {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    padding-top: var(--space-5);
+    padding-bottom: var(--space-5);
+    padding-left: 4%;
+    padding-right: 4%;
+}
+
+.ds-palette__title {
+    font-size: var(--font-size-md);
+}
+
+.ds-palette__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: var(--space-4);
+}
+
+.ds-palette__item {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: var(--border-width) solid var(--color-divider);
+    border-radius: var(--radius);
+    background-color: var(--color-surface);
+}
+
+.ds-palette__swatch {
+    display: block;
+    height: 96px;
+}
+
+.ds-palette__swatch--primary {
+    background-color: var(--color-primary);
+}
+
+.ds-palette__swatch--primary-hover {
+    background-color: var(--color-primary-hover);
+}
+
+.ds-palette__swatch--page-black {
+    background-color: var(--color-page-black);
+}
+
+.ds-palette__swatch--navy {
+    background-color: var(--color-navy);
+}
+
+.ds-palette__swatch--secondary {
+    background-color: var(--color-secondary);
+}
+
+.ds-palette__swatch--tertiary {
+    background-color: var(--color-tertiary);
+}
+
+.ds-palette__swatch--gray {
+    background-color: var(--color-gray);
+}
+
+.ds-palette__swatch--gray-light {
+    background-color: var(--color-gray-light);
+}
+
+.ds-palette__swatch--black {
+    background-color: var(--color-black);
+    border-bottom: var(--border-width) solid var(--color-divider);
+}
+
+.ds-palette__swatch--white {
+    background-color: var(--color-white);
+}
+
+.ds-palette__info {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding: var(--space-3);
+}
+
+.ds-palette__name {
+    font-size: var(--font-size-md);
+}
+
+.ds-palette__meta {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+}
+
+.ds-palette__token {
+    color: var(--color-tertiary);
+    font-size: var(--font-size-xs);
+}
+
+.ds-palette__note {
+    color: var(--color-text-muted);
+}
+
+/* ---------- ds-type ---------- */
+.ds-type__container {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    padding-top: var(--space-5);
+    padding-bottom: var(--space-5);
+    padding-left: 4%;
+    padding-right: 4%;
+}
+
+.ds-type__title {
+    font-size: var(--font-size-md);
+}
+
+.ds-type__samples {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+.ds-type__sample {
+    font-size: var(--font-size-sm);
+}
+
+.ds-type__sample--lg {
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-bold);
+}
+
+.ds-type__sample--md {
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-bold);
+}
+
+.ds-type__sample--xs {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+}
+
+/* ---------- ds-buttons ---------- */
+.ds-buttons__container {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    padding-top: var(--space-5);
+    padding-bottom: var(--space-8);
+    padding-left: 4%;
+    padding-right: 4%;
+}
+
+.ds-buttons__title {
+    font-size: var(--font-size-md);
+}
+
+.ds-buttons__group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+.ds-buttons__subtitle {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-md);
+}
+
+.ds-buttons__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.ds-buttons__note {
+    color: var(--color-text-muted);
+}
+
+/* ---------- Responsivo dos containers ---------- */
+@media (min-width: 768px) {
+    .ds-intro__container {
+        padding-left: 6%;
+        padding-right: 6%;
+    }
+
+    .ds-palette__container {
+        padding-left: 6%;
+        padding-right: 6%;
+    }
+
+    .ds-type__container {
+        padding-left: 6%;
+        padding-right: 6%;
+    }
+
+    .ds-buttons__container {
+        padding-left: 6%;
+        padding-right: 6%;
+    }
+}
+
+@media (min-width: 1200px) {
+    .ds-intro__container {
+        width: var(--container-width);
+        padding-left: 0;
+        padding-right: 0;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .ds-palette__container {
+        width: var(--container-width);
+        padding-left: 0;
+        padding-right: 0;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .ds-type__container {
+        width: var(--container-width);
+        padding-left: 0;
+        padding-right: 0;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .ds-buttons__container {
+        width: var(--container-width);
+        padding-left: 0;
+        padding-right: 0;
+        margin-left: auto;
+        margin-right: auto;
+    }
+}

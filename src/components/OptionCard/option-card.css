@@ -1,0 +1,53 @@
+/* ---------- Block: option-card ---------- */
+.option-card {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 56px;
+    padding: var(--space-2) var(--space-4);
+    border: var(--border-width-strong) solid var(--color-gray);
+    border-radius: var(--radius);
+    background-color: var(--color-bg);
+    cursor: pointer;
+}
+
+.option-card:hover {
+    border-color: var(--color-border-input);
+}
+
+.option-card:focus-within {
+    outline: var(--focus-ring-width) solid var(--color-focus);
+    outline-offset: var(--focus-ring-offset);
+}
+
+.option-card--checked {
+    border-color: var(--color-accent);
+}
+
+.option-card--locked {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.option-card__input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    flex-shrink: 0;
+    accent-color: var(--color-accent);
+}
+
+.option-card__content {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.option-card__label {
+    font-weight: var(--font-weight-bold);
+}
+
+.option-card__meta {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+}

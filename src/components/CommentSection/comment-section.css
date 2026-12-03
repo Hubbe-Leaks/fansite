@@ -1,0 +1,444 @@
+/* ---------- Block: comment-section (estilo LinkedIn) ---------- */
+.comment-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.comment-section__title {
+    font-size: var(--font-size-md);
+    scroll-margin-top: calc(var(--header-height) + var(--space-8));
+}
+
+.comment-section__login {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.comment-section__login-link {
+    display: flex;
+    align-items: center;
+    flex: 1 1 auto;
+    min-height: var(--touch-target);
+    padding: 0 var(--space-4);
+    border: var(--border-width) solid var(--color-border-input);
+    border-radius: var(--radius-pill);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+    text-decoration: none;
+}
+
+.comment-section__login-link:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+}
+
+.comment-section__sort {
+    align-self: flex-start;
+}
+
+.comment-section__sort-select {
+    min-height: var(--touch-target);
+    padding: 0 var(--select-arrow-space) 0 var(--space-2);
+    border: 0;
+    border-radius: var(--radius);
+    background-color: transparent;
+    color: var(--color-text);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+    cursor: pointer;
+}
+
+.comment-section__sort-select:hover {
+    background-color: var(--color-surface-raised);
+}
+
+.comment-section__empty {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+}
+
+.comment-section__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+/* ---------- Block: comment-thread (comentário + respostas) ----------
+   Geometria do conector (avatar de 40px):
+   - a linha vertical fica no centro do avatar do comentário principal (x = 19px, 2px de largura);
+   - cada resposta tem um "cotovelo" curvo que sai da linha e entra no avatar dela (y = 32px);
+   - a linha termina no cotovelo da última linha, sem encostar no próximo comentário.
+   O espaço vertical entre as linhas é padding (não gap), para a linha não ter falhas. */
+.comment-thread {
+    display: flex;
+    flex-direction: column;
+}
+
+.comment-thread__replies {
+    display: flex;
+    flex-direction: column;
+}
+
+.comment-thread__row {
+    position: relative;
+    padding-top: var(--space-3);
+    padding-left: 52px;
+}
+
+/* Trecho vertical da linha atravessando a linha inteira. */
+.comment-thread__row::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 19px;
+    width: var(--border-width-strong);
+    background-color: var(--color-divider);
+}
+
+/* Na última linha o trecho vertical acaba no cotovelo. */
+.comment-thread__row--last::before {
+    display: none;
+}
+
+/* Cotovelo curvo que liga a linha ao avatar da resposta. */
+.comment-thread__row--branch::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 19px;
+    width: 29px;
+    height: 32px;
+    border-bottom: var(--border-width-strong) solid var(--color-divider);
+    border-left: var(--border-width-strong) solid var(--color-divider);
+    border-bottom-left-radius: 12px;
+}
+
+.comment-thread__more {
+    align-self: flex-start;
+    min-height: var(--touch-target);
+    padding: 0 var(--space-2);
+    border: 0;
+    border-radius: var(--radius);
+    background-color: transparent;
+    color: var(--color-text);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+    cursor: pointer;
+}
+
+.comment-thread__more:hover {
+    background-color: var(--color-surface-raised);
+    text-decoration: underline;
+}
+
+.comment-thread__list {
+    display: flex;
+    flex-direction: column;
+}
+
+/* ---------- Block: comment ---------- */
+.comment {
+    display: grid;
+    grid-template-columns: var(--timeline-avatar) minmax(0, 1fr);
+    gap: var(--space-3);
+}
+
+/* Coluna do avatar: no comentário com respostas, a linha sai de baixo do avatar. */
+.comment__side {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-1);
+}
+
+.comment__avatar {
+    display: flex;
+    border-radius: var(--radius-circle);
+}
+
+.comment__rail {
+    flex: 1 1 auto;
+    width: var(--border-width-strong);
+    background-color: var(--color-divider);
+}
+
+.comment__main {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+}
+
+.comment__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-2);
+}
+
+.comment__byline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-2);
+    min-width: 0;
+}
+
+.comment__author {
+    text-decoration: none;
+}
+
+.comment__author:hover {
+    text-decoration: underline;
+}
+
+/* Selo "Autor": cinza discreto, como no LinkedIn. */
+.comment__badge {
+    padding: 0 var(--space-2);
+    border-radius: var(--radius);
+    background-color: var(--color-surface-raised);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-bold);
+    line-height: 1.7;
+}
+
+.comment__meta {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    gap: var(--space-1);
+}
+
+.comment__time {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+    white-space: nowrap;
+}
+
+.comment__body {
+    font-size: var(--font-size-sm);
+    line-height: var(--line-height-base);
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.comment__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-2);
+}
+
+.comment__action {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--touch-target);
+    padding: 0 var(--space-3);
+    border: 0;
+    border-radius: var(--radius);
+    background-color: transparent;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+    cursor: pointer;
+    transition:
+        background-color var(--transition-fast),
+        color var(--transition-fast);
+}
+
+.comment__action:hover {
+    color: var(--color-accent);
+}
+
+.comment__action--static {
+    cursor: default;
+}
+
+.comment__action--static:hover {
+    background-color: transparent;
+    color: var(--color-text-muted);
+}
+
+.comment__hidden {
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius);
+    background-color: var(--color-surface-raised);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+    font-style: italic;
+}
+
+/* ---------- Block: comment-menu (⋯) ---------- */
+.comment-menu {
+    position: relative;
+}
+
+.comment-menu__toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--touch-target);
+    height: var(--touch-target);
+    /* Área de toque de 48px sem empurrar o texto do comentário para baixo. */
+    margin-top: -12px;
+    margin-bottom: -12px;
+    border: 0;
+    border-radius: var(--radius-circle);
+    background-color: transparent;
+    color: var(--color-text-muted);
+    cursor: pointer;
+}
+
+.comment-menu__toggle:hover {
+    background-color: var(--color-surface-raised);
+    color: var(--color-text);
+}
+
+.comment-menu__panel {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    z-index: 20;
+    min-width: 200px;
+    padding: var(--space-1);
+    border: var(--border-width) solid var(--color-divider);
+    border-radius: var(--radius);
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-raised);
+}
+
+.comment-menu__panel[hidden] {
+    display: none;
+}
+
+.comment-menu__item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    width: 100%;
+    min-height: var(--touch-target);
+    padding: 0 var(--space-3);
+    border: 0;
+    border-radius: var(--radius);
+    background-color: transparent;
+    color: var(--color-text);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+    text-align: left;
+    cursor: pointer;
+}
+
+.comment-menu__item:hover {
+    background-color: var(--color-surface-raised);
+}
+
+.comment-menu__note {
+    padding: var(--space-2) var(--space-3);
+    color: var(--color-success-text);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+}
+
+/* ---------- Block: comment-composer ("Adicionar comentário…") ---------- */
+.comment-composer {
+    display: grid;
+    grid-template-columns: var(--timeline-avatar) minmax(0, 1fr);
+    align-items: flex-start;
+    gap: var(--space-3);
+}
+
+.comment-composer__main {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+}
+
+.comment-composer__field {
+    display: flex;
+    border: var(--border-width) solid var(--color-border-input);
+    border-radius: 24px;
+    background-color: var(--color-surface);
+    transition: border-color var(--transition-fast);
+}
+
+.comment-composer__field:focus-within {
+    border-color: var(--color-accent);
+    outline: var(--focus-ring-width) solid var(--color-focus);
+    outline-offset: var(--focus-ring-offset);
+}
+
+.comment-composer__field--invalid {
+    border-color: var(--color-danger-text);
+}
+
+.comment-composer__input {
+    width: 100%;
+    min-height: 44px;
+    padding: 11px var(--space-4);
+    border: 0;
+    background-color: transparent;
+    font-size: var(--font-size-sm);
+    line-height: 1.5;
+    resize: none;
+}
+
+.comment-composer__input:focus {
+    outline: none;
+}
+
+.comment-composer__input::placeholder {
+    color: var(--color-text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.comment-composer__error {
+    color: var(--color-danger-text);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+}
+
+.comment-composer__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--space-2);
+}
+
+.comment-composer__submit {
+    min-height: var(--touch-target);
+    padding: 0 var(--space-4);
+    border: 0;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-secondary);
+    color: var(--color-on-secondary);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+    cursor: pointer;
+}
+
+.comment-composer__submit:hover {
+    background-color: var(--color-secondary-hover);
+}
+
+.comment-composer__cancel {
+    min-height: var(--touch-target);
+    padding: 0 var(--space-3);
+    border: 0;
+    border-radius: var(--radius-pill);
+    background-color: transparent;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+    cursor: pointer;
+}
+
+.comment-composer__cancel:hover {
+    background-color: var(--color-surface-raised);
+    color: var(--color-text);
+}

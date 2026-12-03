@@ -1,0 +1,64 @@
+/* Base — 414px. O painel é pensado primeiro para o celular. */
+.panel__container {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    padding-top: var(--space-5);
+    padding-bottom: var(--space-8);
+    padding-left: 4%;
+    padding-right: 4%;
+}
+
+.panel__header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+.panel__eyebrow {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.panel__content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+}
+
+.panel__title {
+    font-size: var(--font-size-lg);
+    line-height: var(--line-height-tight);
+}
+
+.panel__description {
+    color: var(--color-text-muted);
+}
+
+.panel__intro {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+/* Tablet — 768px */
+@media (min-width: 768px) {
+    .panel__container {
+        padding-left: 6%;
+        padding-right: 6%;
+    }
+}
+
+/* Desktop */
+@media (min-width: 1200px) {
+    .panel__container {
+        width: var(--container-width);
+        padding-left: 0;
+        padding-right: 0;
+        margin-left: auto;
+        margin-right: auto;
+    }
+}

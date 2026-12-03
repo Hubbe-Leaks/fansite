@@ -1,0 +1,196 @@
+import "server-only";
+import { cookies } from "next/headers";
+import {
+    mockAuthors,
+    mockBadges,
+    mockCalendarDates,
+    mockComments,
+    mockEmails,
+    mockLog,
+    mockPosts,
+    mockProfiles,
+    mockQueue,
+    mockReports,
+} from "@/lib/mock/data";
+import { dayKey } from "@/lib/calendar";
+import { saveMockMedia } from "@/lib/mock/media";
+import { SUPER_LIKES_PER_DAY } from "@/lib/constants";
+import type { Viewer } from "@/types";
+import type { Services } from "./types";
+
+export const MOCK_SESSION_COOKIE = "leaks_mock_session";
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+function normalize(text: string): string {
+    return text
+        .normalize("NFD")
+        .replace(/[̀-ͯ]/g, "")
+        .toLowerCase();
+}
+
+// MOCK: super curtidas dadas hoje, por pessoa (o dia vira no horário de Brasília).
+const superLikeStore = globalThis as typeof globalThis & { __leaksSuperLikes?: Map<string, { day: string; postIds: string[] }> };
+const superLikes = (superLikeStore.__leaksSuperLikes ??= new Map());
+
+function today(): string {
+    return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
+}
+
+function superLikesUsedToday(userId: string): string[] {
+    const entry = superLikes.get(userId);
+    return entry && entry.day === today() ? entry.postIds : [];
+}
+
+function isTeaserActive(teaserUntil: string | null): boolean {
+    return teaserUntil !== null && new Date(teaserUntil).getTime() > Date.now();
+}
+
+export const mockServices: Services = {
+    posts: {
+        async listFeed({ category, search }) {
+            const term = search ? normalize(search) : "";
+            const filtered = mockPosts
+                .filter((post) => !category || post.category === category)
+                .filter((post) => !term || normalize(`${post.title ?? ""} ${post.body}`).includes(term))
+                .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+
+            return {
+                pinned: filtered.filter((post) => post.isPinned),
+                posts: filtered.filter((post) => !post.isPinned),
+            };
+        },
+        async getBySlug(slug) {
+            return mockPosts.find((post) => post.slug === slug) ?? null;
+        },
+        async listUpdates(postId) {
+            return mockPosts.filter((post) => post.replyTo?.id === postId);
+        },
+        async listByAuthor(authorId) {
+            return mockPosts.filter((post) => post.author?.id === authorId);
+        },
+        async listComments(postId) {
+            return mockComments.filter((comment) => comment.postId === postId);
+        },
+        async superLike(postId, viewer) {
+            const used = superLikesUsedToday(viewer.id);
+            if (used.includes(postId)) {
+                throw new Error("Você já deu uma super curtida nesta publicação hoje.");
+            }
+            if (used.length >= SUPER_LIKES_PER_DAY) {
+                throw new Error(`Suas ${SUPER_LIKES_PER_DAY} super curtidas de hoje acabaram. Amanhã tem mais.`);
+            }
+            const post = mockPosts.find((item) => item.id === postId);
+            if (!post) {
+                throw new Error("Publicação não encontrada.");
+            }
+            post.lastLike = { nickname: viewer.nickname, style: viewer.likeStyle };
+            superLikes.set(viewer.id, { day: today(), postIds: [...used, postId] });
+            return { remaining: SUPER_LIKES_PER_DAY - used.length - 1 };
+        },
+    },
+    calendar: {
+        async listUpcoming() {
+            // Datas de posts em teaser só aparecem depois da revelação.
+            const teaserSlugs = new Set(mockPosts.filter((post) => isTeaserActive(post.teaserUntil)).map((post) => post.slug));
+            return mockCalendarDates.filter((date) => !teaserSlugs.has(date.postSlug) && new Date(date.date).getTime() >= Date.now() - DAY_MS);
+        },
+        async listByMonth(year, month) {
+            const prefix = `${year}-${String(month).padStart(2, "0")}-`;
+            const teaserSlugs = new Set(mockPosts.filter((post) => isTeaserActive(post.teaserUntil)).map((post) => post.slug));
+            return mockCalendarDates
+                .filter((date) => dayKey(date.date).startsWith(prefix) && !teaserSlugs.has(date.postSlug))
+                .sort((a, b) => a.date.localeCompare(b.date));
+        },
+    },
+    profiles: {
+        async getByNickname(nickname) {
+            return mockProfiles.find((profile) => normalize(profile.nickname) === normalize(nickname)) ?? null;
+        },
+        async listAllBadges() {
+            return mockBadges;
+        },
+        async updateNickColor(userId, color, paint) {
+            // O autor e o perfil são objetos separados no mock: atualiza os dois.
+            const author = Object.values(mockAuthors).find((item) => item.id === userId);
+            const profile = mockProfiles.find((item) => item.id === userId);
+            for (const target of [author, profile]) {
+                if (target) {
+                    target.nickColor = color;
+                    target.nickPaint = paint;
+                }
+            }
+        },
+        async updateLikeStyle(userId, style) {
+            const profile = mockProfiles.find((item) => item.id === userId);
+            if (profile) {
+                profile.likeStyle = style;
+            }
+        },
+        async updateProfileImage(userId, kind, image) {
+            const url = image ? saveMockMedia(image) : null;
+            const profile = mockProfiles.find((item) => item.id === userId);
+            if (kind === "banner") {
+                if (profile) {
+                    profile.bannerUrl = url;
+                }
+                return url;
+            }
+            const author = Object.values(mockAuthors).find((item) => item.id === userId);
+            for (const target of [author, profile]) {
+                if (target) {
+                    target.avatarUrl = url;
+                }
+            }
+            return url;
+        },
+    },
+    moderation: {
+        async listQueue() {
+            return mockQueue;
+        },
+        async listReports() {
+            return mockReports;
+        },
+        async listLog() {
+            return mockLog;
+        },
+    },
+    auth: {
+        async getViewer(): Promise<Viewer | null> {
+            const store = await cookies();
+            const key = store.get(MOCK_SESSION_COOKIE)?.value;
+            const author = key ? Object.values(mockAuthors).find((item) => item.id === key) : undefined;
+            if (!author) {
+                return null;
+            }
+            const profile = mockProfiles.find((item) => item.id === author.id);
+            return {
+                id: author.id,
+                nickname: author.nickname,
+                email: mockEmails[author.id] ?? `${author.id.replace("u-", "")}@leaks.com`,
+                nickColor: author.nickColor,
+                nickPaint: author.nickPaint ?? null,
+                avatarUrl: author.avatarUrl ?? null,
+                rewards: profile?.rewards ?? { solidColor: false, gradientColor: false },
+                likeStyle: profile?.likeStyle ?? "default",
+                superLikesLeft: Math.max(0, SUPER_LIKES_PER_DAY - superLikesUsedToday(author.id).length),
+                role: author.role,
+            };
+        },
+    },
+    tracking: {
+        async getStatus(code) {
+            const normalized = code.trim().toUpperCase();
+            if (normalized === "HL-7Q2K") {
+                return { code: normalized, status: "approved", postSlug: "treta-no-quarto-da-piscina" };
+            }
+            if (normalized === "HL-R3J8") {
+                return { code: normalized, status: "rejected", reason: "personal_data" };
+            }
+            if (/^HL-[A-Z0-9]{4}$/.test(normalized)) {
+                return { code: normalized, status: "pending" };
+            }
+            return { code: normalized, status: "not_found" };
+        },
+    },
+};

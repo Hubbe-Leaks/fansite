@@ -1,0 +1,24 @@
+.audit-log {
+    overflow-x: auto;
+    border: var(--border-width) solid var(--color-divider);
+    border-radius: var(--radius);
+}
+
+.audit-log__table {
+    width: 100%;
+    min-width: 560px;
+    border-collapse: collapse;
+    font-size: var(--font-size-sm);
+}
+
+.audit-log__th {
+    padding: var(--space-3);
+    background-color: var(--color-surface);
+    text-align: left;
+}
+
+.audit-log__td {
+    padding: var(--space-3);
+    border-top: var(--border-width) solid var(--color-divider);
+    vertical-align: top;
+}

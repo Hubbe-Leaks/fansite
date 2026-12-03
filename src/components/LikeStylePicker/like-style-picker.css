@@ -1,0 +1,69 @@
+/* ---------- Block: like-style-picker ---------- */
+.like-style-picker {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.like-style-picker__options {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-2);
+}
+
+.like-style-picker__icon {
+    flex-shrink: 0;
+}
+
+.like-style-picker__icon--default {
+    color: var(--color-text-muted);
+}
+
+.like-style-picker__icon--blue-heart {
+    color: var(--color-accent);
+}
+
+.like-style-picker__icon--leak-magnifier {
+    color: var(--color-secondary-text);
+}
+
+.like-style-picker__icon--animated {
+    color: var(--color-success-text);
+}
+
+.like-style-picker__icon--founder {
+    color: var(--color-secondary-text);
+}
+
+.like-style-picker__lock {
+    flex-shrink: 0;
+    color: var(--color-text-muted);
+}
+
+.like-style-picker__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.like-style-picker__save {
+    flex-shrink: 0;
+}
+
+.like-style-picker__status {
+    color: var(--color-success-text);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+}
+
+.like-style-picker__status--error {
+    color: var(--color-danger-text);
+}
+
+/* Tablet — 768px */
+@media (min-width: 768px) {
+    .like-style-picker__options {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}

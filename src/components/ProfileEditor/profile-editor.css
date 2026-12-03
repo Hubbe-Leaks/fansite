@@ -1,0 +1,37 @@
+/* ---------- Block: profile-editor ---------- */
+.profile-editor {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+}
+
+.profile-editor__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.profile-editor__panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+/* [hidden] precisa vencer o display: flex acima. */
+.profile-editor__panel[hidden] {
+    display: none;
+}
+
+.profile-editor__title {
+    font-size: var(--font-size-md);
+}
+
+.profile-editor__title:focus {
+    outline: none;
+}
+
+.profile-editor__title:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus);
+    outline-offset: var(--focus-ring-offset);
+}

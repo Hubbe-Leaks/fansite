@@ -1,0 +1,83 @@
+Ready for review
+Select text to add comments on the plan
+Leaks — Front-end do MVP (Next.js) + guia do backend (Supabase)
+Contexto
+O projeto fansite/ está vazio. Só existem claude.md (regras: BEM, section/__container, CSS sem seletor combinado, gap em vez de margin, PageSpeed ≥ 90, WCAG/Nielsen, código em inglês e textos em pt-BR), Leaks_Projeto_Completo.pdf (especificação, identidade visual e questionário) e ../logo/ (LeaksLogo.png 1672×941, IconLeaks.png 1024², IconCircle.png 512²). Objetivo: criar primeiro os tokens da marca e os botões. Depois, todas as telas do MVP com dados mock atrás de uma camada de serviços pronta para o Supabase. Por fim, um guia do backend com o SQL pronto, para a usuária implementar.
+
+Decisões da usuária: tokens primary = Azul, secondary = Laranja, tertiary = Menta. Botões: primário cheio, secundário com contorno e terciário só texto. Escopo: MVP inteiro com mock.
+
+Stack
+Next.js (App Router) + TypeScript, npm create next-app sem Tailwind, sem ESLint extra, pasta src/.
+CSS puro com BEM: arquivos .css globais importados por componente (o App Router permite). Não usar CSS Modules, porque eles mudam os nomes das classes BEM.
+Fonte Ubuntu via next/font/google (400 e 700, display: swap, self-hosted em WOFF2), exposta como --font-ubuntu.
+sharp como devDependency, para um script que converte a logo em WebP e gera o favicon.
+Depois, só no backend: @supabase/ssr, @supabase/supabase-js, Turnstile.
+Passo 0 — Tokens e botões (primeiro de tudo)
+src/styles/tokens.css (:root):
+
+Marca: --color-primary: #21B4F3 (Azul), --color-secondary: #FD9D00 (Laranja, só para LEAK e destaque, no máximo 1 por tela), --color-tertiary: #3DDC97 (Menta), --color-gray: #4C5562, --color-black: #1E1E1E, --color-white: #FFFFFF.
+On-colors: --color-on-primary/secondary/tertiary: var(--color-black). O PDF diz que texto sobre Azul, Laranja ou Menta é sempre Preto.
+Semânticos: --color-bg (Preto), --color-surface (Preto um pouco mais claro, ex. #2A2D33, para cards), --color-text (Branco), --color-border (Cinza, decorativo), --color-focus (Azul), --color-danger, --color-success (Menta).
+Ajuste WCAG: o Cinza #4C5562 sobre o Preto dá cerca de 2,2:1. Isso reprova o contraste de texto (4,5:1) e o de componentes (3:1). Criar --color-gray-light: #9AA3AF (≈ 6:1) para texto secundário e bordas de inputs sobre o Preto. O Cinza original fica para divisórias decorativas e para o estado neutro do seletor de publicação, com borda de 2px.
+Medidas: --radius: 10px (todos os componentes), espaçamentos --space-1…8 em rem, tipografia --font-size-xs…3xl, --font-weight-regular: 400, --font-weight-bold: 700, --touch-target: 48px, transições só em transform/opacity/color.
+src/components/Button/Button.tsx + button.css:
+
+Classes: .button + .button--primary (fundo Azul, texto Preto), .button--secondary (contorno de 2px Azul, texto Azul, fundo transparente), .button--tertiary (texto Branco, sublinhado no hover/foco). Modificadores extras: .button--small, .button--full, .button--loading.
+Altura mínima de 48px, border-radius: var(--radius), foco com :focus-visible e outline Azul de 2px com offset. Desativado usa aria-disabled + opacidade e continua focável, para a legenda "Escolha como publicar" ser lida.
+Renderiza <button> ou <Link> (prop href), sempre com nome acessível.
+Página /design-system (noindex) mostra a paleta, os contrastes e os 3 botões em todos os estados, para validação visual.
+
+Estrutura de pastas
+src/
+  app/            layout.tsx (font, header, footer), page.tsx (feed), globals
+    post/[slug]/  login/  signup/  profile/[nickname]/  settings/
+    track/        (consulta do código HL-XXXX)
+    panel/        (fila) panel/leaks  panel/reports  panel/log
+    privacy/  rules/  anonymity/  design-system/
+  components/<Name>/<Name>.tsx + <name>.css
+  styles/         tokens.css, base.css (reset, body, utilitário .visually-hidden)
+  lib/services/   interfaces + mock (postService, authService, calendarService, moderationService…)
+  lib/mock/       dados falsos
+  types/          Post, Profile, Comment, Badge, CalendarDate, Role…
+public/brand/     logo-*.webp, icon-*.webp, favicon
+scripts/optimize-brand.mjs  (sharp: WebP 414/768/1140 e ícones 32/64/192/512)
+supabase/migrations/0001_init.sql
+docs/backend.md
+Todas as seções seguem <section class="x"><div class="x__container"> com padding de 4%, 6% e 1140px, conforme o claude.md.
+
+Telas e componentes do MVP (mock)
+Layout: SiteHeader (logo WebP com fetchpriority="high", navegação, entrar/perfil, link "pular para o conteúdo") e SiteFooter com "Leaks é um fansite feito por fãs e não faz parte do Hubbe Hotel."
+Feed /: destaques fixados, abas de filtro por categoria (Evento, Polêmica, Bug, Mobi ou raro, Quarto destaque, Outro), busca e PostCard com autor ou "Anônimo", horário, categoria, imagens, curtida e o selo LEAK. O LeakCalendar fica na lateral no desktop e recolhível (<details>) no topo no mobile, com ícones por tipo de data (raro, lançamento, evento, reunião).
+PostComposer, o fluxo crítico do PDF:
+Textarea, até 5 imagens com preview e PublishModeChoice: dois radio sem nenhum marcado, num fieldset com legend.
+Botão desativado com a legenda "Escolha como publicar". Enter e Ctrl+Enter não enviam.
+O texto do botão repete a escolha. A prévia mostra "Vai aparecer assim". O aviso do modo Anônimo usa role="status".
+O estado reseta depois de enviar. Quem está deslogado vê só a opção Anônimo e o link "Entre para publicar com seu perfil".
+O serviço anônimo usa fetch(..., { credentials: "omit" }) numa rota separada e mostra o código de acompanhamento.
+Resposta que marca: QuotedPost no topo do post e "Ver atualização" no post original.
+Post /post/[slug]: comentários com 1 nível de resposta, curtir, denunciar, "Última curtida: apelido" e teaser com contagem regressiva (desfoque via filter).
+Contas: /login e /signup (apelido, aviso de fansite, idade mínima), /profile/[nickname] (cor do nick, fileira de insígnias, contadores) e /settings.
+Painel /panel (com mock de papel editor/admin): fila Nova → Em análise → Aprovada/Reprovada, com ações de aprovar, aprovar com ajustes e reprovar com motivo da lista. Também criar e agendar post LEAK, denúncias e registro de ações. Pensado para uso no celular.
+Páginas estáticas: privacidade (LGPD), regras e "Como garantimos o anonimato".
+Acessibilidade e SEO: metadata (title e description) em toda rota, h1 único, alt em imagens, aria-live para os estados, alvos de toque ≥ 48px, prefers-reduced-motion, imagens com width/height e loading="lazy" abaixo da dobra.
+Backend — docs/backend.md + supabase/migrations/0001_init.sql
+Um guia passo a passo para a usuária implementar:
+
+Criar o projeto no Supabase e preencher o .env.local (NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY, TURNSTILE_SECRET_KEY).
+Schema SQL (nomes em inglês): profiles, posts (author_id nullable, reply_to_id, status, is_leak, scheduled_at, teaser_until, tracking_code, approved_at), post_images, comments, likes, post_last_like, badges, user_badges, rewards, user_rewards, calendar_dates, comment_reports, sanctions, moderation_log, mais o enum role (member/editor/admin).
+RLS por papel: leitura pública só de aprovados; o editor modera; ninguém lê autor de anônimo, porque o dado não existe.
+Storage: bucket post-images, com upload só pelo servidor.
+Rota anônima: app/api/anonymous-posts/route.ts. Usa a service role, ignora cookies, verifica o Turnstile, aplica limite por token de dispositivo (hash e sem IP) e passa as imagens pelo sharp (sem EXIF, WebP, nome aleatório). Grava author_id = null e devolve o código HL-XXXX. Desligar e anonimizar logs na Vercel.
+Publicação com perfil por Server Action com sessão (@supabase/ssr).
+Funções e triggers em Postgres para insígnias, recompensas e regras contra farm. pg_cron publica os posts LEAK agendados e apaga os reprovados depois de 30 dias.
+Busca com unaccent + pg_trgm.
+Como trocar o mock pelo Supabase: implementar as mesmas interfaces de lib/services.
+Arquivos críticos
+src/styles/tokens.css, src/components/Button/*, src/components/PostComposer/*, src/lib/services/*, src/app/layout.tsx, supabase/migrations/0001_init.sql, docs/backend.md.
+
+Verificação
+npm run build sem erros de tipo; npm run dev e navegação por todas as rotas.
+/design-system: conferir os 3 botões (hover, foco por teclado, desativado) e os contrastes.
+Composer: o botão continua bloqueado sem escolha e com Enter; o texto muda conforme a escolha; o estado reseta; a versão deslogada mostra só Anônimo.
+Teclado: Tab por todo o site, foco visível e skip link funcionando.
+Lighthouse (Chrome DevTools) em mobile e desktop: meta ≥ 90 em Performance, Acessibilidade, Boas práticas e SEO. Testar a responsividade em 414, 768 e 1200px, sem scroll horizontal.
