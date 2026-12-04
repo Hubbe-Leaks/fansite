@@ -37,7 +37,15 @@
     color: light-dark(var(--nick-from-light), var(--nick-from-dark));
 }
 
-/* Recompensa máxima: nick em gradiente. Cada ponta já tem 4.5:1 no tema atual. */
+/* Nível 2: cor sólida + brilho pequeno na mesma cor (cor já ajustada para o tema). */
+.nick-name__text--glow {
+    color: var(--nick-from-dark);
+    color: light-dark(var(--nick-from-light), var(--nick-from-dark));
+    text-shadow: 0 0 6px color-mix(in srgb, light-dark(var(--nick-from-light), var(--nick-from-dark)) 65%, transparent);
+}
+
+/* Nível 3 (recompensa máxima): gradiente + brilho com as duas cores. Cada ponta já tem 4.5:1 no tema atual.
+   O texto é transparente (o gradiente aparece pelo background-clip), então o brilho vem de drop-shadow. */
 .nick-name__text--gradient {
     color: var(--nick-from-dark);
     background-image: linear-gradient(
@@ -48,13 +56,20 @@
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
+    filter: drop-shadow(-1px 0 4px color-mix(in srgb, light-dark(var(--nick-from-light), var(--nick-from-dark)) 55%, transparent))
+        drop-shadow(1px 0 4px color-mix(in srgb, light-dark(var(--nick-to-light), var(--nick-to-dark)) 55%, transparent));
 }
 
 /* Alto contraste do sistema: sem gradiente, usa a cor de texto do sistema. */
 @media (forced-colors: active) {
+    .nick-name__text--glow {
+        text-shadow: none;
+    }
+
     .nick-name__text--gradient {
         background-image: none;
         -webkit-text-fill-color: CanvasText;
+        filter: none;
     }
 }
 

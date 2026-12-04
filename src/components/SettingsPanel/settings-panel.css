@@ -37,6 +37,7 @@
     color: var(--color-accent);
     font-weight: var(--font-weight-bold);
     text-decoration: underline;
+    transition: color var(--transition-hover);
 }
 
 .settings-panel__link:hover {

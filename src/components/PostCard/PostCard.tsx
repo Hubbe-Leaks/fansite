@@ -7,7 +7,7 @@ import { NickName } from "@/components/NickName/NickName";
 import { QuotedPost } from "@/components/QuotedPost/QuotedPost";
 import { Tag } from "@/components/Tag/Tag";
 import { CATEGORY_LABELS } from "@/lib/constants";
-import { formatDateTime, formatRelative } from "@/lib/format";
+import { formatDateTime, formatRelative, toExcerpt } from "@/lib/format";
 import type { Post, Viewer } from "@/types";
 import { PostActions } from "./PostActions";
 import "./post-card.css";
@@ -28,8 +28,10 @@ export function PostCard({ post, viewer, headingLevel = "h2", isDetail = false, 
     const Heading = headingLevel;
     const isTeaser = post.teaserUntil !== null && new Date(post.teaserUntil).getTime() > Date.now();
     const authorLabel = post.author ? `@${post.author.nickname}` : "Anônimo";
-    const heading = post.title ?? (isDetail ? `Publicação de ${authorLabel}` : null);
-    const href = `/post/${post.slug}`;
+    const heading = post.title;
+    // Na página do post o h1 é obrigatório: sem título, usa o começo do texto (só para leitor de tela e buscadores,
+    // já que o texto completo aparece logo abaixo).
+    const hiddenHeading = !heading && isDetail ? (isTeaser ? `Leak em contagem regressiva de ${authorLabel}` : toExcerpt(post.body, 70)) : null;
     const time = formatRelative(post.publishedAt);
     const images = post.images.slice(0, 4);
     const extraImages = post.images.length - images.length;
@@ -84,16 +86,10 @@ export function PostCard({ post, viewer, headingLevel = "h2", isDetail = false, 
                 {post.replyTo && <QuotedPost quote={post.replyTo} />}
 
                 <div className="post-card__content">
+                    {hiddenHeading && <Heading className="visually-hidden">{hiddenHeading}</Heading>}
                     {heading && (
-                        <Heading className={`post-card__title${isDetail ? " post-card__title--detail" : ""}`}>
-                            {isDetail ? (
-                                heading
-                            ) : (
-                                <Link className="post-card__title-link" href={href}>
-                                    {heading}
-                                </Link>
-                            )}
-                        </Heading>
+                        // Título é só texto: a publicação é lida inteira no próprio feed, sem abrir outra página.
+                        <Heading className={`post-card__title${isDetail ? " post-card__title--detail" : ""}`}>{heading}</Heading>
                     )}
 
                     {isTeaser ? (

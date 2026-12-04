@@ -3,7 +3,9 @@ import { ContentBlock, ContentPage } from "@/components/ContentPage/ContentPage"
 
 export const metadata: Metadata = {
     title: "Regras da comunidade",
-    description: "O que pode e o que não pode no Leaks, e como funciona a escada de punições.",
+    description:
+        "Regras da comunidade Leaks: o que pode e o que não pode publicar sobre o Hubbe Hotel, como funcionam as denúncias e a escada de punições.",
+    alternates: { canonical: "/rules" },
 };
 
 export default function RulesPage() {

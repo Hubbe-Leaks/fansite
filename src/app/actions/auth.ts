@@ -49,13 +49,14 @@ export async function login(_state: AuthFormState, formData: FormData): Promise<
     }
 
     // Mock — contas de exemplo (qualquer senha com 8+ caracteres):
-    // admin@ → Admin (Leaks) · editor@ → Editora · solido@ → cor sólida livre · gradiente@ → nick gradiente
+    // admin@ → Admin (Leaks) · editor@ → Editora · solido@ → cor sólida · brilho@ → nick brilhante · gradiente@ → nick gradiente
     // qualquer outro e-mail → membro comum (Rafa.Raros).
     const prefix = email.split("@")[0].toLowerCase();
     const byPrefix: Record<string, (typeof mockAuthors)[string]> = {
         admin: mockAuthors.leaks,
         editor: mockAuthors.duda,
         solido: mockAuthors.mari,
+        brilho: mockAuthors.nina,
         gradiente: mockAuthors.lenda,
     };
     const author = byPrefix[prefix] ?? mockAuthors.rafa;

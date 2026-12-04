@@ -179,7 +179,7 @@
 
 @media (min-width: 768px) {
     .nick-picker__modes {
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(2, 1fr);
     }
 
     .nick-picker__preview-grid {

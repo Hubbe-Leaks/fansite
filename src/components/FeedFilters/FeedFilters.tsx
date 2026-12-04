@@ -68,24 +68,24 @@ interface FeedSearchProps {
 /** Busca do feed. Funciona sem JavaScript (formulário GET). */
 export function FeedSearch({ activeCategory, search }: FeedSearchProps) {
     return (
+        // Busca no estilo campo único: Enter envia (no celular, o teclado mostra a tecla "Buscar" por ser type="search").
         <form className="feed-search" role="search" action="/" method="get">
-            <label className="visually-hidden" htmlFor="feed-search">
-                Buscar publicações
+            {/* O ícone fica dentro do label: clicar nele também foca o campo. */}
+            <label className="feed-search__label" htmlFor="feed-search">
+                <Icon name="search" size={22} className="feed-search__icon" />
+                <span className="visually-hidden">Buscar publicações</span>
             </label>
-            <Icon name="search" className="feed-search__icon" />
             <input
                 id="feed-search"
                 className="feed-search__input"
                 type="search"
                 name="q"
                 defaultValue={search}
-                placeholder="Buscar no Leaks"
+                placeholder="Buscar"
+                enterKeyHint="search"
                 autoComplete="off"
             />
             {activeCategory && <input type="hidden" name="category" value={activeCategory} />}
-            <button className="feed-search__submit" type="submit">
-                Buscar
-            </button>
         </form>
     );
 }

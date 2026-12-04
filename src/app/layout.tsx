@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { SiteFooter } from "@/components/SiteFooter/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader/SiteHeader";
 import { SITE_DESCRIPTION, SITE_NAME } from "@/lib/constants";
+import { siteUrl } from "@/lib/seo";
 import { services } from "@/lib/services";
 import { parseTheme, THEME_COOKIE } from "@/lib/theme";
 import "@/styles/tokens.css";
@@ -17,19 +18,29 @@ const ubuntu = Ubuntu({
     variable: "--font-ubuntu",
 });
 
+// Padrões de SEO do site. Cada página define o próprio título, descrição e endereço canônico.
 export const metadata: Metadata = {
-    metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
+    metadataBase: new URL(siteUrl()),
     title: {
         default: `${SITE_NAME} — o que rola no Hubbe Hotel antes de todo mundo`,
         template: `%s · ${SITE_NAME}`,
     },
     description: SITE_DESCRIPTION,
     applicationName: SITE_NAME,
+    keywords: ["Hubbe Hotel", "Hubbe", "notícias Hubbe", "raros Hubbe", "eventos Hubbe", "leaks", "fansite"],
+    category: "games",
+    formatDetection: { telephone: false, email: false, address: false },
+    robots: {
+        index: true,
+        follow: true,
+        googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
+    },
     openGraph: {
         siteName: SITE_NAME,
         locale: "pt_BR",
         type: "website",
     },
+    twitter: { card: "summary_large_image" },
 };
 
 export async function generateViewport(): Promise<Viewport> {

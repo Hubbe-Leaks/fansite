@@ -12,6 +12,7 @@ export const metadata: Metadata = {
     title: "Acompanhar publicação anônima",
     description: "Consulte com o seu código se a publicação anônima foi aprovada.",
     robots: { index: false, follow: true },
+    alternates: { canonical: "/track" },
 };
 
 interface TrackPageProps {

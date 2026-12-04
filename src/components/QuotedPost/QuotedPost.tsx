@@ -14,7 +14,7 @@ export function QuotedPost({ quote, isStatic = false }: QuotedPostProps) {
     const content = (
         <>
             <span className="quoted-post__label">
-                <Icon name="reply" size={16} />
+                <Icon name="reply" size={14} />
                 Respondendo a {quote.authorLabel}
             </span>
             <span className="quoted-post__excerpt">{quote.excerpt}</span>

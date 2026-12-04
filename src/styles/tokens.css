@@ -49,6 +49,7 @@
     --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23C2C2C2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
     /* Faixa de título do feed: cinza no escuro, azul no claro. */
     --color-banner-bg: var(--color-surface-raised);
+    --color-header-bg: var(--color-bg);
     --color-banner-text: var(--color-white);
 
     color-scheme: dark;
@@ -92,6 +93,8 @@
     --select-arrow-space: 44px;  /* espaço reservado à direita do select para a seta */
     --transition-fast: 150ms ease;
     --transition-base: 250ms ease;
+    /* Hover: só cor, fundo, borda e sublinhado mudam (sem movimento), então vale também com "reduzir movimento". */
+    --transition-hover: 220ms ease-out;
 
     /* ---------- Layout ---------- */
     --container-width: 1140px;
@@ -121,7 +124,9 @@
     --color-inverse-text: var(--color-white);
     --color-overlay: rgb(255 255 255 / 85%);
     --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%234A6280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
-    --color-banner-bg: var(--color-primary);
+    /* Cards de destaque em azul-marinho: o azul #1268AF fica só para botões e ações. */
+    --color-header-bg: var(--color-white);         /* cabeçalho branco no tema claro */
+    --color-banner-bg: var(--color-navy);          /* branco sobre #103B5D: 11.63:1 */
     --color-banner-text: var(--color-white);
     --shadow-raised: 0 8px 24px rgb(16 59 93 / 15%);
 

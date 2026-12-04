@@ -2,7 +2,7 @@
 // Uma mesma cor não passa nos dois temas (escura demais no preto ou clara demais no branco),
 // então guardamos a cor escolhida e derivamos uma versão para cada tema, mantendo o matiz.
 import type { CSSProperties } from "react";
-import type { NickPaint } from "@/types";
+import type { NickColor, NickPaint } from "@/types";
 
 export const MIN_CONTRAST = 4.5;
 
@@ -63,6 +63,11 @@ export interface ThemedColor {
 
 export function themed(hex: string): ThemedColor {
     return { original: hex, dark: adaptTo(hex, WORST_DARK_BG), light: adaptTo(hex, WORST_LIGHT_BG) };
+}
+
+/** Níveis que usam cores escolhidas pela pessoa (NickPaint). */
+export function isPaintedNick(color: NickColor | undefined): color is "custom" | "glow" | "gradient" {
+    return color === "custom" || color === "glow" || color === "gradient";
 }
 
 /** Variáveis CSS que o nick usa (lidas com light-dark() conforme o tema). */

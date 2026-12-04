@@ -171,7 +171,7 @@ export const mockServices: Services = {
                 nickColor: author.nickColor,
                 nickPaint: author.nickPaint ?? null,
                 avatarUrl: author.avatarUrl ?? null,
-                rewards: profile?.rewards ?? { solidColor: false, gradientColor: false },
+                rewards: profile?.rewards ?? { solidColor: false, glowColor: false, gradientColor: false },
                 likeStyle: profile?.likeStyle ?? "default",
                 superLikesLeft: Math.max(0, SUPER_LIKES_PER_DAY - superLikesUsedToday(author.id).length),
                 role: author.role,

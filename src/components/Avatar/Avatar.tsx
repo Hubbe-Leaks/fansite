@@ -1,6 +1,6 @@
 import { Icon } from "@/components/Icon/Icon";
 import { OFFICIAL_ACCOUNT } from "@/lib/constants";
-import { avatarPaintStyle } from "@/lib/nickColor";
+import { avatarPaintStyle, isPaintedNick } from "@/lib/nickColor";
 import type { NickColor, NickPaint } from "@/types";
 import "./avatar.css";
 
@@ -54,8 +54,9 @@ export function Avatar({ nickname, color = "default", paint, imageUrl, size = "d
         );
     }
 
-    const isPainted = (color === "custom" || color === "gradient") && Boolean(paint);
-    const variant = isPainted ? color : color === "custom" || color === "gradient" ? "default" : color;
+    const isPainted = isPaintedNick(color) && Boolean(paint);
+    // O avatar do nível brilhante usa a mesma pintura da cor sólida.
+    const variant = isPainted ? (color === "glow" ? "custom" : color) : isPaintedNick(color) ? "default" : color;
 
     return (
         <span className={`avatar avatar--${variant}${sizeClass}`} style={isPainted ? avatarPaintStyle(paint) : undefined} aria-hidden="true">

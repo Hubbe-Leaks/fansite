@@ -47,7 +47,7 @@
     border: var(--border-width) solid var(--color-border-input);
     border-radius: var(--radius);
     color: var(--color-text);
-    transition: background-color var(--transition-fast);
+    transition: background-color var(--transition-hover);
 }
 
 .calendar-page__nav-button:hover {
@@ -77,12 +77,17 @@
     border-radius: var(--radius);
     color: var(--color-accent);
     font-weight: var(--font-weight-bold);
-    text-decoration: none;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 3px;
+    transition:
+        background-color var(--transition-hover),
+        text-decoration-color var(--transition-hover);
 }
 
 .calendar-page__today:hover {
     background-color: var(--color-surface-raised);
-    text-decoration: underline;
+    text-decoration-color: currentColor;
 }
 
 /* Quadradinho do tipo (legenda e agenda) */
@@ -190,13 +195,17 @@
     color: var(--color-text);
     font-size: var(--font-size-xs);
     font-weight: var(--font-weight-bold);
-    text-decoration: none;
-    transition: background-color var(--transition-fast);
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 3px;
+    transition:
+        background-color var(--transition-hover),
+        text-decoration-color var(--transition-hover);
 }
 
 .calendar-page__event:hover {
     background-color: var(--color-divider);
-    text-decoration: underline;
+    text-decoration-color: currentColor;
 }
 
 .calendar-page__event--rare {
@@ -268,7 +277,7 @@
     border-bottom: var(--border-width) solid var(--color-divider);
     color: var(--color-text);
     text-decoration: none;
-    transition: background-color var(--transition-fast);
+    transition: background-color var(--transition-hover);
 }
 
 .calendar-page__agenda-item:hover {
@@ -393,8 +402,9 @@
     font-weight: var(--font-weight-bold);
     text-decoration: none;
     transition:
-        background-color var(--transition-fast),
-        border-color var(--transition-fast);
+        background-color var(--transition-hover),
+        border-color var(--transition-hover),
+        color var(--transition-hover);
 }
 
 .calendar-filter__chip:hover {

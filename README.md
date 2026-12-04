@@ -22,10 +22,11 @@ Senha de exemplo: `leaks123`.
 | `admin@leaks.com` | **@Leaks** — Admin | Painel da equipe; cor e selo próprios da equipe |
 | `editor@leaks.com` | **@DudaEditora** — Editora | Painel da equipe |
 | `solido@leaks.com` | **@Mari.Cores** — Membro | Recompensa "Cor do nick livre" desbloqueada (nick rosa) |
+| `brilho@leaks.com` | **@Nina.Brilho** — Membro | Nível 2 "Nick brilhante" desbloqueado (azul com brilho) |
 | `gradiente@leaks.com` | **@LendaDoHotel** — Membro | Recompensa máxima "Nick gradiente" desbloqueada (laranja → roxo) |
 | qualquer outro | **@Rafa.Raros** — Membro | Membro comum |
 
-A cor do nick é escolhida em **Configurações → Cor do nick** (avatar no cabeçalho → Configurações).
+A cor do nick é escolhida no **perfil → Editar perfil → Cor do nick** (avatar no cabeçalho → Ver perfil).
 No mock a escolha fica na memória do servidor: reiniciar o `npm start` volta às cores originais.
 
 Códigos de acompanhamento de exemplo em `/track`: `HL-7Q2K` (aprovada), `HL-R3J8` (reprovada).

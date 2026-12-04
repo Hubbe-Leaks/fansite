@@ -3,11 +3,13 @@ import { notFound } from "next/navigation";
 import { Avatar } from "@/components/Avatar/Avatar";
 import { BadgeList } from "@/components/BadgeList/BadgeList";
 import { Icon } from "@/components/Icon/Icon";
+import { JsonLd } from "@/components/JsonLd/JsonLd";
 import { NickName } from "@/components/NickName/NickName";
 import { PostCard } from "@/components/PostCard/PostCard";
 import { ProfileEditor } from "@/components/ProfileEditor/ProfileEditor";
 import { Tag } from "@/components/Tag/Tag";
 import { formatDate, formatNumber } from "@/lib/format";
+import { absoluteUrl } from "@/lib/seo";
 import { services } from "@/lib/services";
 import "./profile.css";
 
@@ -16,12 +18,34 @@ interface ProfilePageProps {
     searchParams: Promise<{ edit?: string }>;
 }
 
-export async function generateMetadata({ params }: ProfilePageProps): Promise<Metadata> {
-    const { nickname } = await params;
+export async function generateMetadata({ params, searchParams }: ProfilePageProps): Promise<Metadata> {
+    const [{ nickname }, { edit }] = await Promise.all([params, searchParams]);
     const profile = await services.profiles.getByNickname(decodeURIComponent(nickname));
-    return profile
-        ? { title: `@${profile.nickname}`, description: `Perfil de @${profile.nickname} no Leaks: insígnias e publicações.` }
-        : { title: "Perfil não encontrado" };
+    if (!profile) {
+        return { title: "Perfil não encontrado" };
+    }
+    const title = `@${profile.nickname}`;
+    const badges = profile.badges.length;
+    const description = `Perfil de @${profile.nickname} no Leaks, a comunidade de notícias do Hubbe Hotel: ${badges} ${
+        badges === 1 ? "insígnia" : "insígnias"
+    }, ${formatNumber(profile.commentCount)} comentários e as publicações com perfil.`;
+    const url = `/profile/${encodeURIComponent(profile.nickname)}`;
+    return {
+        title,
+        description,
+        alternates: { canonical: url },
+        // A tela de edição (?edit=1) é a mesma página; perfil suspenso não aparece na busca.
+        robots: edit || profile.isSuspended ? { index: false, follow: true } : undefined,
+        openGraph: {
+            title,
+            description,
+            url,
+            type: "profile",
+            username: profile.nickname,
+            images: profile.avatarUrl ? [{ url: profile.avatarUrl, width: 320, height: 320, alt: "" }] : undefined,
+        },
+        twitter: { card: profile.avatarUrl ? "summary" : "summary_large_image" },
+    };
 }
 
 export default async function ProfilePage({ params, searchParams }: ProfilePageProps) {
@@ -36,6 +60,26 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
 
     return (
         <section className="profile">
+            <JsonLd
+                data={{
+                    "@context": "https://schema.org",
+                    "@type": "ProfilePage",
+                    url: absoluteUrl(`/profile/${encodeURIComponent(profile.nickname)}`),
+                    dateCreated: profile.joinedAt,
+                    mainEntity: {
+                        "@type": "Person",
+                        name: `@${profile.nickname}`,
+                        alternateName: profile.hubbe?.nickname,
+                        identifier: profile.id,
+                        image: profile.avatarUrl ? absoluteUrl(profile.avatarUrl) : undefined,
+                        interactionStatistic: [
+                            { "@type": "InteractionCounter", interactionType: "https://schema.org/CommentAction", userInteractionCount: profile.commentCount },
+                            { "@type": "InteractionCounter", interactionType: "https://schema.org/LikeAction", userInteractionCount: profile.likeCount },
+                        ],
+                        agentInteractionStatistic: { "@type": "InteractionCounter", interactionType: "https://schema.org/WriteAction", userInteractionCount: posts.length },
+                    },
+                }}
+            />
             <div className="profile__container">
                 <header className="profile__header">
                     <div className="profile__cover">

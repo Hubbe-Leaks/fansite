@@ -4,7 +4,9 @@ import { ContentBlock, ContentPage } from "@/components/ContentPage/ContentPage"
 
 export const metadata: Metadata = {
     title: "Política de Privacidade",
-    description: "O que o Leaks guarda, por quanto tempo e como pedir cópia ou exclusão dos seus dados (LGPD).",
+    description:
+        "Política de Privacidade do Leaks: o que guardamos, por quanto tempo e como pedir cópia ou exclusão dos seus dados, conforme a LGPD.",
+    alternates: { canonical: "/privacy" },
 };
 
 export default function PrivacyPage() {

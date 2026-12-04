@@ -2,7 +2,7 @@ import type { BadgeTier, CalendarDateType, LikeStyle, PostCategory, RejectionRea
 
 export const SITE_NAME = "Leaks";
 export const SITE_DESCRIPTION =
-    "O fansite de notícias do Hubbe Hotel: flagras, fofocas e leaks publicados pela comunidade, com perfil ou anônimos.";
+    "Notícias do Hubbe Hotel feitas pela comunidade: raros, eventos, polêmicas e leaks antes de todo mundo. Publique com perfil ou anônimo.";
 /** Perfil oficial verificado que publica os posts LEAK. */
 export const OFFICIAL_ACCOUNT = "Leaks";
 export const FANSITE_DISCLAIMER = "Leaks é um fansite feito por fãs e não faz parte do Hubbe Hotel.";
@@ -18,6 +18,7 @@ export const SOCIAL_LINKS: { network: "discord" | "instagram" | "tiktok"; label:
 /** Recompensas de cor do nick. Nada é pago: tudo é desbloqueado participando. */
 export const NICK_REWARDS = {
     solid: { label: "Cor do nick livre", requirement: "conquiste 3 insígnias Bronze" },
+    glow: { label: "Nick brilhante", requirement: "conquiste 2 insígnias Prata ou Ouro" },
     gradient: { label: "Nick gradiente", requirement: "conquiste 2 insígnias Ouro" },
 } as const;
 

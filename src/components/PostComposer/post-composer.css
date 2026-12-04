@@ -51,8 +51,8 @@
     text-align: left;
     cursor: text;
     transition:
-        border-color var(--transition-fast),
-        background-color var(--transition-fast);
+        border-color var(--transition-hover),
+        background-color var(--transition-hover);
 }
 
 .post-composer__trigger:hover {
@@ -80,8 +80,8 @@
     font-weight: var(--font-weight-bold);
     cursor: pointer;
     transition:
-        background-color var(--transition-fast),
-        color var(--transition-fast);
+        background-color var(--transition-hover),
+        color var(--transition-hover);
 }
 
 .post-composer__quick:hover {
@@ -230,6 +230,9 @@
     color: var(--color-accent);
     font-weight: var(--font-weight-bold);
     cursor: pointer;
+    transition:
+        border-color var(--transition-hover),
+        background-color var(--transition-hover);
 }
 
 .post-composer__upload:hover {
@@ -477,8 +480,8 @@
     border-radius: var(--radius);
     cursor: pointer;
     transition:
-        border-color var(--transition-fast),
-        background-color var(--transition-fast);
+        border-color var(--transition-hover),
+        background-color var(--transition-hover);
 }
 
 .publish-mode:hover {

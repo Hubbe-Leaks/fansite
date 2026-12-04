@@ -28,6 +28,7 @@ export const mockAuthors: Record<string, PublicAuthor> = {
     lucas: { id: "u-lucas", nickname: "lucas_bug", nickColor: "default", role: "member" },
     // Exemplos das recompensas de cor: cor sólida livre e nick gradiente (recompensa máxima).
     mari: { id: "u-mari", nickname: "Mari.Cores", nickColor: "custom", nickPaint: { from: "#ff6b9a", to: null }, role: "member" },
+    nina: { id: "u-nina", nickname: "Nina.Brilho", nickColor: "glow", nickPaint: { from: "#21b4f3", to: null }, role: "member" },
     lenda: { id: "u-lenda", nickname: "LendaDoHotel", nickColor: "gradient", nickPaint: { from: "#f7a21b", to: "#b45cff" }, role: "member" },
 };
 
@@ -201,6 +202,26 @@ mockPosts.push({
     viewerHasLiked: false,
 });
 
+mockPosts.push({
+    id: "p-9",
+    slug: "evento-baile-de-mascaras-confirmado",
+    title: "Baile de máscaras volta neste fim de semana",
+    body: "A staff confirmou no quarto de eventos: o baile de máscaras volta no sábado, com prêmio para a fantasia mais criativa.",
+    category: "event",
+    images: [],
+    author: mockAuthors.nina,
+    isLeak: false,
+    isPinned: false,
+    publishedAt: daysFromNow(0, 5),
+    teaserUntil: null,
+    replyTo: null,
+    updateCount: 0,
+    likeCount: 34,
+    commentCount: 0,
+    lastLike: null,
+    viewerHasLiked: false,
+});
+
 export const mockComments: Comment[] = [
     {
         id: "c-8",
@@ -304,7 +325,7 @@ export const mockBadges: Badge[] = [
     { id: "b-veteran", name: "Veterano", description: "1 ano de conta", tier: "gold" },
 ];
 
-const NO_REWARDS = { solidColor: false, gradientColor: false };
+const NO_REWARDS = { solidColor: false, glowColor: false, gradientColor: false };
 
 /** Perfis espelham os autores: a cor do nick vem do mesmo objeto, então trocar em um troca no outro. */
 function profileOf(
@@ -330,6 +351,7 @@ export const mockEmails: Record<string, string> = {
     "u-duda": "editor@leaks.com",
     "u-mari": "solido@leaks.com",
     "u-lenda": "gradiente@leaks.com",
+    "u-nina": "brilho@leaks.com",
     "u-rafa": "rafa@leaks.com",
 };
 
@@ -355,7 +377,7 @@ export const mockProfiles: Profile[] = [
         isSuspended: false,
     }),
     profileOf(mockAuthors.rafa, {
-        rewards: { solidColor: true, gradientColor: false },
+        rewards: { solidColor: true, glowColor: false, gradientColor: false },
         joinedAt: daysFromNow(-120),
         commentCount: 342,
         likeCount: 1204,
@@ -383,7 +405,7 @@ export const mockProfiles: Profile[] = [
     }),
     // Cor sólida livre desbloqueada (3+ insígnias Bronze).
     profileOf(mockAuthors.mari, {
-        rewards: { solidColor: true, gradientColor: false },
+        rewards: { solidColor: true, glowColor: false, gradientColor: false },
         joinedAt: daysFromNow(-90),
         commentCount: 76,
         likeCount: 530,
@@ -391,9 +413,19 @@ export const mockProfiles: Profile[] = [
         hubbe: null,
         isSuspended: false,
     }),
+    // Nick brilhante desbloqueado (2+ insígnias Prata ou Ouro).
+    profileOf(mockAuthors.nina, {
+        rewards: { solidColor: true, glowColor: true, gradientColor: false },
+        joinedAt: daysFromNow(-150),
+        commentCount: 210,
+        likeCount: 860,
+        badges: badgesById("b-newcomer", "b-first-word", "b-reporter", "b-gossip", "b-popular", "b-hotel-heart"),
+        hubbe: null,
+        isSuspended: false,
+    }),
     // Nick gradiente desbloqueado (2+ insígnias Ouro) — recompensa máxima.
     profileOf(mockAuthors.lenda, {
-        rewards: { solidColor: true, gradientColor: true },
+        rewards: { solidColor: true, glowColor: true, gradientColor: true },
         joinedAt: daysFromNow(-420),
         commentCount: 812,
         likeCount: 2310,

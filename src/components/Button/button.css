@@ -18,10 +18,11 @@
     text-decoration: none;
     cursor: pointer;
     transition:
-        background-color var(--transition-fast),
-        color var(--transition-fast),
-        border-color var(--transition-fast),
-        transform var(--transition-fast);
+        background-color var(--transition-hover),
+        color var(--transition-hover),
+        border-color var(--transition-hover),
+        transform var(--transition-fast),
+        text-decoration-color var(--transition-hover);
 }
 
 .button:active {

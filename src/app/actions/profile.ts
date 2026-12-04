@@ -8,7 +8,11 @@ import { isHexColor } from "@/lib/nickColor";
 import { services } from "@/lib/services";
 import type { LikeStyle, ProfileImageKind } from "@/types";
 
-export type NickChoice = { kind: "default" } | { kind: "custom"; from: string } | { kind: "gradient"; from: string; to: string };
+export type NickChoice =
+    | { kind: "default" }
+    | { kind: "custom"; from: string }
+    | { kind: "glow"; from: string }
+    | { kind: "gradient"; from: string; to: string };
 
 export interface SaveNickResult {
     ok: boolean;
@@ -25,6 +29,9 @@ export async function saveNickColor(choice: NickChoice): Promise<SaveNickResult>
     }
     if (choice.kind === "custom" && !viewer.rewards.solidColor) {
         return { ok: false, error: "A cor livre ainda não foi desbloqueada." };
+    }
+    if (choice.kind === "glow" && !viewer.rewards.glowColor) {
+        return { ok: false, error: "O nick brilhante ainda não foi desbloqueado." };
     }
     if (choice.kind === "gradient" && !viewer.rewards.gradientColor) {
         return { ok: false, error: "O nick gradiente ainda não foi desbloqueado." };

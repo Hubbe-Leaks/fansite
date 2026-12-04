@@ -46,11 +46,14 @@
 }
 
 .post-card__author-link {
-    text-decoration: none;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 3px;
+    transition: text-decoration-color var(--transition-hover);
 }
 
 .post-card__author-link:hover {
-    text-decoration: underline;
+    text-decoration-color: currentColor;
 }
 
 .post-card__anonymous {
@@ -92,15 +95,6 @@
 
 .post-card__title--detail {
     font-size: var(--font-size-lg);
-}
-
-.post-card__title-link {
-    color: var(--color-text);
-    text-decoration: none;
-}
-
-.post-card__title-link:hover {
-    text-decoration: underline;
 }
 
 .post-card__body {
@@ -195,8 +189,8 @@
     text-decoration: none;
     cursor: pointer;
     transition:
-        background-color var(--transition-fast),
-        color var(--transition-fast);
+        background-color var(--transition-hover),
+        color var(--transition-hover);
 }
 
 .post-card__action--active {
@@ -218,12 +212,17 @@
     color: var(--color-accent);
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-bold);
-    text-decoration: none;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 3px;
+    transition:
+        background-color var(--transition-hover),
+        text-decoration-color var(--transition-hover);
 }
 
 .post-card__update:hover {
     background-color: var(--color-surface-raised);
-    text-decoration: underline;
+    text-decoration-color: currentColor;
 }
 
 /* Conversa expandida dentro do card (estilo LinkedIn). */

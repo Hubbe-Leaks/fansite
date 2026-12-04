@@ -1,9 +1,15 @@
 import type { MetadataRoute } from "next";
+import { siteUrl } from "@/lib/seo";
 
 export default function robots(): MetadataRoute.Robots {
-    const base = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
     return {
-        rules: { userAgent: "*", allow: "/", disallow: ["/panel", "/settings", "/track", "/api", "/design-system"] },
-        sitemap: `${base}/sitemap.xml`,
+        rules: {
+            userAgent: "*",
+            allow: "/",
+            // Áreas privadas e utilitárias. Login, busca e filtros usam noindex/canonical no próprio HTML.
+            disallow: ["/panel", "/settings", "/api", "/design-system"],
+        },
+        sitemap: `${siteUrl()}/sitemap.xml`,
+        host: siteUrl(),
     };
 }

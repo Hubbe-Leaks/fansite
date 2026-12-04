@@ -15,10 +15,12 @@ export type BadgeTier = "bronze" | "silver" | "gold";
 export type CalendarDateType = "rare" | "launch" | "event" | "meeting";
 
 /**
- * "custom" = cor sólida escolhida pelo usuário (recompensa "Cor do nick livre");
- * "gradient" = duas cores (recompensa máxima "Nick gradiente"). As cores ficam em NickPaint.
+ * Três níveis de nick colorido (as cores escolhidas ficam em NickPaint):
+ * 1. "custom"   = cor sólida ("Cor do nick livre");
+ * 2. "glow"     = cor sólida com brilho na mesma cor ("Nick brilhante");
+ * 3. "gradient" = duas cores em degradê, com brilho ("Nick gradiente", recompensa máxima).
  */
-export type NickColor = "default" | "blue" | "mint" | "special" | "staff" | "custom" | "gradient";
+export type NickColor = "default" | "blue" | "mint" | "special" | "staff" | "custom" | "glow" | "gradient";
 
 /** Cores escolhidas (hex #RRGGBB). `to` só existe no gradiente. */
 export interface NickPaint {
@@ -29,6 +31,7 @@ export interface NickPaint {
 /** Recompensas de cor desbloqueadas pela conta. */
 export interface NickRewards {
     solidColor: boolean;
+    glowColor: boolean;
     gradientColor: boolean;
 }
 

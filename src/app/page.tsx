@@ -1,8 +1,11 @@
+import type { Metadata } from "next";
 import { CategoryNav, FeedSearch } from "@/components/FeedFilters/FeedFilters";
+import { JsonLd } from "@/components/JsonLd/JsonLd";
 import { PostCard } from "@/components/PostCard/PostCard";
 import { PostComposer } from "@/components/PostComposer/PostComposer";
-import { CATEGORIES, CATEGORY_LABELS } from "@/lib/constants";
+import { CATEGORIES, SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE } from "@/lib/constants";
 import { toExcerpt } from "@/lib/format";
+import { absoluteUrl, CATEGORY_SEO } from "@/lib/seo";
 import { services } from "@/lib/services";
 import type { PostCategory, QuotedPostSummary } from "@/types";
 import "./home.css";
@@ -11,10 +14,44 @@ interface HomeProps {
     searchParams: Promise<{ category?: string; q?: string; replyTo?: string; welcome?: string }>;
 }
 
-export default async function HomePage({ searchParams }: HomeProps) {
-    const params = await searchParams;
+function parseFilters(params: Awaited<HomeProps["searchParams"]>) {
     const category = CATEGORIES.includes(params.category as PostCategory) ? (params.category as PostCategory) : undefined;
     const search = params.q?.trim() || undefined;
+    return { category, search };
+}
+
+/**
+ * Início usa o título padrão do site; cada categoria tem título, descrição e endereço próprios.
+ * Busca não é indexada (resultado muda o tempo todo e gera páginas quase iguais).
+ */
+export async function generateMetadata({ searchParams }: HomeProps): Promise<Metadata> {
+    const { category, search } = parseFilters(await searchParams);
+    if (search) {
+        return {
+            title: `Busca: “${search}”`,
+            robots: { index: false, follow: true },
+            alternates: { canonical: category ? `/?category=${category}` : "/" },
+        };
+    }
+    if (category) {
+        const seo = CATEGORY_SEO[category];
+        const url = `/?category=${category}`;
+        return {
+            title: seo.title,
+            description: seo.description,
+            alternates: { canonical: url },
+            openGraph: { title: seo.title, description: seo.description, url },
+        };
+    }
+    return {
+        alternates: { canonical: "/" },
+        openGraph: { url: "/", description: SITE_DESCRIPTION },
+    };
+}
+
+export default async function HomePage({ searchParams }: HomeProps) {
+    const params = await searchParams;
+    const { category, search } = parseFilters(params);
 
     const [viewer, feed, replyTarget] = await Promise.all([
         services.auth.getViewer(),
@@ -33,10 +70,29 @@ export default async function HomePage({ searchParams }: HomeProps) {
 
     const posts = [...feed.pinned, ...feed.posts];
     const isFiltered = Boolean(category || search);
-    const title = category ? CATEGORY_LABELS[category] : "Início";
+    const title = search ? `Resultados para “${search}”` : category ? CATEGORY_SEO[category].title : "Novidades do Hubbe Hotel";
 
     return (
         <section className="feed">
+            {!isFiltered && (
+                <JsonLd
+                    data={{
+                        "@context": "https://schema.org",
+                        "@type": "WebSite",
+                        name: SITE_NAME,
+                        alternateName: "Leaks — notícias do Hubbe Hotel",
+                        url: absoluteUrl("/"),
+                        description: SITE_DESCRIPTION,
+                        inLanguage: "pt-BR",
+                        publisher: { "@type": "Organization", name: SITE_NAME, url: absoluteUrl("/"), logo: absoluteUrl("/brand/logo-320.webp") },
+                        potentialAction: {
+                            "@type": "SearchAction",
+                            target: { "@type": "EntryPoint", urlTemplate: `${absoluteUrl("/")}?q={search_term_string}` },
+                            "query-input": "required name=search_term_string",
+                        },
+                    }}
+                />
+            )}
             <div className="feed__container">
                 {/* Coluna esquerda: busca + categorias. No celular/tablet só a busca aparece (categorias ficam no hambúrguer). */}
                 <div className="feed__sidebar">
@@ -51,7 +107,7 @@ export default async function HomePage({ searchParams }: HomeProps) {
                     <div className="feed__panel">
                         <div className="feed__heading">
                             <h1 className="feed__title">{title}</h1>
-                            <p className="feed__subtitle">O que rola no Hubbe Hotel, antes de todo mundo.</p>
+                            <p className="feed__subtitle">{SITE_TAGLINE}</p>
                         </div>
 
                         {params.welcome && (

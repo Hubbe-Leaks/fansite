@@ -4,7 +4,9 @@ import { ContentBlock, ContentPage } from "@/components/ContentPage/ContentPage"
 
 export const metadata: Metadata = {
     title: "Como garantimos o anonimato",
-    description: "Por que nem os admins do Leaks sabem quem fez uma publicação anônima.",
+    description:
+        "Como funcionam as publicações anônimas no Leaks: sem cookies de login, sem IP e sem metadados nas imagens. Nem os admins sabem quem publicou.",
+    alternates: { canonical: "/anonymity" },
 };
 
 export default function AnonymityPage() {

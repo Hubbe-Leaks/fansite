@@ -19,8 +19,8 @@ create type post_status as enum ('new', 'in_review', 'approved', 'rejected');
 create type rejection_reason as enum ('personal_data', 'offense', 'spam', 'off_topic', 'illegible_image');
 create type badge_tier as enum ('bronze', 'silver', 'gold');
 create type calendar_type as enum ('rare', 'launch', 'event', 'meeting');
--- custom = cor sólida escolhida (recompensa "Cor do nick livre"); gradient = duas cores (recompensa máxima).
-create type nick_color as enum ('default', 'blue', 'mint', 'special', 'staff', 'custom', 'gradient');
+-- Níveis de nick colorido: custom = cor sólida; glow = cor sólida com brilho; gradient = duas cores com brilho (máxima).
+create type nick_color as enum ('default', 'blue', 'mint', 'special', 'staff', 'custom', 'glow', 'gradient');
 create type like_style as enum ('default', 'blue_heart', 'leak_magnifier', 'animated', 'founder');
 create type sanction_type as enum ('notice', 'warning', 'suspension', 'ban');
 
@@ -50,9 +50,9 @@ create table profiles (
     last_seen_on date,
     created_at timestamptz not null default now(),
     constraint nick_paint_matches_kind check (
-        (nick_color = 'custom' and nick_color_from is not null and nick_color_to is null)
+        (nick_color in ('custom', 'glow') and nick_color_from is not null and nick_color_to is null)
         or (nick_color = 'gradient' and nick_color_from is not null and nick_color_to is not null)
-        or (nick_color not in ('custom', 'gradient') and nick_color_from is null and nick_color_to is null)
+        or (nick_color not in ('custom', 'glow', 'gradient') and nick_color_from is null and nick_color_to is null)
     )
 );
 create unique index profiles_nickname_key on profiles (lower(nickname));
@@ -345,10 +345,11 @@ insert into badges (id, name, description, tier) values
 
 insert into rewards (id, name, kind, value) values
     ('color_custom', 'Cor do nick livre', 'nick_color', 'custom'),
+    ('color_glow', 'Nick brilhante', 'nick_color', 'glow'),
     ('color_gradient', 'Nick gradiente (recompensa máxima)', 'nick_color', 'gradient'),
     ('like_blue_heart', 'Curtida Coração azul', 'like_style', 'blue_heart'),
     ('like_leak_magnifier', 'Curtida Lupa LEAK', 'like_style', 'leak_magnifier'),
-    ('like_animated', 'Curtida animada', 'like_style', 'animated'),
+    ('like_animated', 'Curtida Confete', 'like_style', 'animated'),
     ('like_founder', 'Curtida Fundador', 'like_style', 'founder');
 
 create function grant_badge(p_user uuid, p_badge text) returns void
@@ -409,8 +410,10 @@ begin
     into bronze, silver_or_gold, gold
     from user_badges ub join badges b on b.id = ub.badge_id where ub.user_id = p_user and ub.revoked_at is null;
 
-    -- Cor do nick livre: 3 insígnias Bronze. Nick gradiente (recompensa máxima): 2 insígnias Ouro.
+    -- Nível 1, cor do nick livre: 3 insígnias Bronze. Nível 2, nick brilhante: 2 Prata ou Ouro.
+    -- Nível 3, nick gradiente (recompensa máxima): 2 insígnias Ouro.
     if bronze >= 3 then insert into user_rewards values (p_user, 'color_custom') on conflict do nothing; end if;
+    if silver_or_gold >= 2 then insert into user_rewards values (p_user, 'color_glow') on conflict do nothing; end if;
     if gold >= 2 then insert into user_rewards values (p_user, 'color_gradient') on conflict do nothing; end if;
     if exists (select 1 from user_badges where user_id = p_user and badge_id = 'nervous_finger') then
         insert into user_rewards values (p_user, 'like_blue_heart') on conflict do nothing;
