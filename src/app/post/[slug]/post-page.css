@@ -52,6 +52,7 @@
 }
 
 .post-page__updates-title {
+    font-family: var(--font-family-heading);
     font-size: var(--font-size-md);
 }
 

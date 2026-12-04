@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { AuthCard } from "@/components/AuthCard/AuthCard";
-import { LoginForm } from "@/components/AuthForms/AuthForms";
+import { LoginForm, type TestAccountsHint } from "@/components/AuthForms/AuthForms";
+import { isSupabaseEnabled } from "@/lib/supabase/env";
 
 export const metadata: Metadata = {
     title: "Entrar",
@@ -27,7 +28,22 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
                     crie o cadastro de novo para receber outro link.
                 </p>
             )}
-            <LoginForm redirectTo={safeRedirect} />
+            <LoginForm redirectTo={safeRedirect} testAccounts={testAccountsHint()} />
         </AuthCard>
     );
+}
+
+/**
+ * Qual dica de contas de teste mostrar. No site publicado (Vercel), nenhuma: lá as contas de teste não existem.
+ * No PC: as do seed.sql (senha leaks123) quando o banco é o Supabase local, ou as do modo de exemplo.
+ */
+function testAccountsHint(): TestAccountsHint {
+    if (process.env.VERCEL) {
+        return null;
+    }
+    if (isSupabaseEnabled()) {
+        const url = process.env.SUPABASE_URL ?? "";
+        return url.includes("127.0.0.1") || url.includes("localhost") ? "seed" : null;
+    }
+    return "mock";
 }

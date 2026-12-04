@@ -62,6 +62,7 @@
 }
 
 .post-card__deleted {
+    font-family: var(--font-family-italic);
     color: var(--color-text-muted);
     font-style: italic;
 }
@@ -89,6 +90,7 @@
 }
 
 .post-card__title {
+    font-family: var(--font-family-heading);
     font-size: var(--font-size-md);
     line-height: var(--line-height-tight);
 }
@@ -168,11 +170,12 @@
     font-weight: var(--font-weight-bold);
 }
 
+/* Celular: ações mais juntas para caberem na mesma linha (cada uma já tem 48 px de área de toque). */
 .post-card__footer {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-1) var(--space-4);
+    gap: var(--space-1);
 }
 
 .post-card__action {
@@ -244,6 +247,10 @@
 }
 
 @media (min-width: 768px) {
+    .post-card__footer {
+        column-gap: var(--space-4);
+    }
+
     .post-card {
         padding-left: var(--space-5);
         padding-right: var(--space-5);

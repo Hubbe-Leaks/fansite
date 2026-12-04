@@ -64,6 +64,7 @@
 }
 
 .feed__title {
+    font-family: var(--font-family-heading);
     font-size: var(--font-size-lg);
     line-height: var(--line-height-tight);
 }
@@ -106,6 +107,7 @@
 }
 
 .feed__empty-title {
+    font-family: var(--font-family-heading);
     font-size: var(--font-size-md);
     font-weight: var(--font-weight-bold);
 }

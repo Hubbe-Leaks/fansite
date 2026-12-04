@@ -82,3 +82,11 @@
     font-weight: var(--font-weight-bold);
     line-height: 1.6;
 }
+
+/* "Equipe Leaks" (admin): laranja da marca com texto branco.
+   EXCEÇÃO CONSCIENTE À WCAG (pedido da usuária em 2026-12-04): o contraste é ~2:1, abaixo dos 4.5:1.
+   Vale SÓ para este selo; não replicar em outros componentes. */
+.nick-name__role--admin {
+    background-color: var(--color-secondary);
+    color: var(--color-white);
+}

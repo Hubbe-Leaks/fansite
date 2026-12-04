@@ -212,9 +212,17 @@ export interface AppNotification {
     id: string;
     kind: "post_approved" | "post_rejected" | "other";
     postSlug: string | null;
+    /** Título (ou começo do texto) da publicação do aviso. */
+    postTitle: string | null;
     reason: RejectionReason | null;
     createdAt: string;
     isRead: boolean;
+}
+
+/** Aviso aberto em detalhe, com a publicação a que ele se refere (só a própria pessoa vê). */
+export interface NotificationDetail {
+    notification: AppNotification;
+    post: { title: string | null; body: string; category: PostCategory; submittedAt: string } | null;
 }
 
 export interface TrackingStatus {

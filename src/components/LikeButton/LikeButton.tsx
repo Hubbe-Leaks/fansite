@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, useTransition, type Ref } from "react";
+import { useEffect, useRef, useState, useTransition, type ReactNode, type Ref } from "react";
 import type { SuperLikeResult } from "@/app/actions/interactions";
 import { Icon } from "@/components/Icon/Icon";
 import { SUPER_LIKE_LOOKS, SUPER_LIKES_PER_DAY } from "@/lib/constants";
@@ -25,6 +25,8 @@ interface LikeButtonProps {
     label?: string;
     /** Super curtida (só em posts e só para quem escolheu um estilo no perfil). */
     superLike?: { style: SuperStyle; initialRemaining: number; onSuper: () => Promise<SuperLikeResult> } | null;
+    /** Ações entre o coração e o Super (ex.: Compartilhar). Ficam aqui para a ordem do Tab seguir a ordem visual. */
+    actionsBeforeSuper?: ReactNode;
 }
 
 interface LikeState {
@@ -44,6 +46,7 @@ export function LikeButton({
     viewerNickname,
     label = "Curtir",
     superLike = null,
+    actionsBeforeSuper = null,
 }: LikeButtonProps) {
     const [isPending, startTransition] = useTransition();
     const [state, setState] = useState<LikeState>({ count, liked, lastLike });
@@ -80,13 +83,24 @@ export function LikeButton({
     const styleClass = hasSuperLast ? ` like-button--${lastStyle.replace("_", "-")}` : "";
     const replay = hasSuperLast ? () => setBurstKey((key) => key + 1) : undefined;
 
+    // Super curtida = selo em destaque (cor do estilo, ícone e negrito); curtida comum = linha discreta.
     const caption = state.lastLike ? (
-        <span className="like-button-group__caption">
-            {hasSuperLast && <Icon name={SUPER_LIKE_LOOKS[lastStyle].icon} size={14} filled={SUPER_LIKE_LOOKS[lastStyle].icon !== "search"} className={`like-button-group__caption-icon like-button-group__caption-icon--${lastStyle.replace("_", "-")}`} />}
-            {hasSuperLast
-                ? `@${state.lastLike.nickname} deu uma super curtida (${SUPER_LIKE_LOOKS[lastStyle].label}).`
-                : `@${state.lastLike.nickname} passou por aqui.`}
-        </span>
+        hasSuperLast ? (
+            <span className={`super-caption super-caption--${lastStyle.replace("_", "-")}`}>
+                <Icon
+                    name={SUPER_LIKE_LOOKS[lastStyle].icon}
+                    size={16}
+                    filled={SUPER_LIKE_LOOKS[lastStyle].icon !== "search"}
+                    className="super-caption__icon"
+                />
+                <span className="super-caption__text">
+                    <strong className="super-caption__label">Super curtida</strong> de @{state.lastLike.nickname}
+                </span>
+                <span className="super-caption__style">{SUPER_LIKE_LOOKS[lastStyle].label}</span>
+            </span>
+        ) : (
+            <span className="like-button-group__caption">@{state.lastLike.nickname} passou por aqui.</span>
+        )
     ) : null;
 
     if (!isLoggedIn) {
@@ -105,6 +119,7 @@ export function LikeButton({
                     </span>
                     <span>{formatNumber(count)}</span>
                 </Link>
+                {actionsBeforeSuper}
                 {caption}
             </span>
         );
@@ -166,7 +181,10 @@ export function LikeButton({
         });
     }
 
-    const classes = ["like-button", state.liked && "like-button--active", styleClass.trim()].filter(Boolean).join(" ");
+    // Curtido (normal ou super) = coração vermelho preenchido, sempre. A cor do estilo da super curtida só tinge
+    // o coração de quem ainda não curtiu; o destaque da super curtida fica no selo ao lado.
+    const showSuperColor = hasSuperLast && !state.liked;
+    const classes = ["like-button", state.liked && "like-button--active", showSuperColor && styleClass.trim()].filter(Boolean).join(" ");
     const superLook = superLike ? SUPER_LIKE_LOOKS[superLike.style] : null;
 
     return (
@@ -187,6 +205,7 @@ export function LikeButton({
                 </span>
                 <span aria-hidden="true">{formatNumber(state.count)}</span>
             </button>
+            {actionsBeforeSuper}
             {superLike && superLook && (
                 <button
                     type="button"

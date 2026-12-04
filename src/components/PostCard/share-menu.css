@@ -1,0 +1,124 @@
+/* ---------- Block: share-menu ("Compartilhar" do post) ---------- */
+.share-menu {
+    position: relative;
+    display: inline-flex;
+    flex-direction: column;
+}
+
+/* Mesmo visual das outras ações do post (comentários, curtir). */
+.share-menu__toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--touch-target);
+    min-width: var(--touch-target);
+    padding: 0 var(--space-3);
+    border: 0;
+    border-radius: var(--radius);
+    background-color: transparent;
+    color: var(--color-text-muted);
+    font-family: inherit;
+    font-size: var(--font-size-sm);
+    cursor: pointer;
+    transition: color var(--transition-hover);
+}
+
+.share-menu__toggle:hover {
+    color: var(--color-text);
+}
+
+.share-menu__toggle--open {
+    color: var(--color-accent);
+    font-weight: var(--font-weight-bold);
+}
+
+/* No celular só o ícone (o nome acessível continua sendo "Compartilhar"). */
+.share-menu__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.share-menu__panel {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    width: max-content;
+    max-width: min(300px, 80vw);
+    padding: var(--space-1);
+    border: var(--border-width) solid var(--color-divider);
+    border-radius: var(--radius);
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-raised);
+}
+
+.share-menu__panel[hidden] {
+    display: none;
+}
+
+.share-menu__item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    width: 100%;
+    min-height: var(--touch-target);
+    padding: var(--space-2) var(--space-3);
+    border: 0;
+    border-radius: var(--radius);
+    background-color: transparent;
+    color: var(--color-text);
+    font-family: inherit;
+    font-size: var(--font-size-sm);
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color var(--transition-hover);
+}
+
+.share-menu__item:hover {
+    background-color: var(--color-surface-raised);
+}
+
+.share-menu__item-icon {
+    flex-shrink: 0;
+    color: var(--color-accent);
+}
+
+.share-menu__item-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.share-menu__item-title {
+    font-weight: var(--font-weight-bold);
+}
+
+.share-menu__item-description {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+}
+
+.share-menu__status {
+    color: var(--color-success-text);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-bold);
+}
+
+/* Tablet — 768px: com espaço, mostra o texto "Compartilhar" ao lado do ícone. */
+@media (min-width: 768px) {
+    .share-menu__label {
+        position: static;
+        width: auto;
+        height: auto;
+        overflow: visible;
+        clip-path: none;
+    }
+}

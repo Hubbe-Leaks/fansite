@@ -9,12 +9,12 @@
     justify-content: center;
     width: var(--touch-target);
     height: var(--touch-target);
-    border: var(--border-width) solid var(--color-border-input);
+    border: 0;
     border-radius: var(--radius);
     background-color: transparent;
     color: var(--color-text);
     cursor: pointer;
-    transition: background-color var(--transition-hover);
+    transition: background-color var(--transition-hover), color var(--transition-hover);
 }
 
 .mobile-menu__toggle:hover {
@@ -22,7 +22,7 @@
 }
 
 .mobile-menu__toggle--open {
-    border-color: var(--color-accent);
+    color: var(--color-accent);
     background-color: var(--color-surface-raised);
 }
 
@@ -53,6 +53,7 @@
 }
 
 .mobile-menu__title {
+    font-family: var(--font-family-heading);
     color: var(--color-text-muted);
     font-size: var(--font-size-xs);
     font-weight: var(--font-weight-bold);

@@ -5,6 +5,7 @@
 }
 
 .like-button-group__caption {
+    order: 2;
     display: inline-flex;
     align-items: center;
     gap: var(--space-1);
@@ -15,27 +16,61 @@
     font-size: var(--font-size-xs);
 }
 
-.like-button-group__caption-icon {
+/* ---------- Block: super-caption (quem deu a super curtida) ---------- */
+/* Destaque bem diferente da curtida comum: selo com a cor do estilo, ícone, "Super curtida" em negrito. */
+.super-caption {
+    --super-color: var(--color-accent);
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    align-self: center;
+    gap: var(--space-1) var(--space-2);
+    /* Depois das ações (comentar, curtir, compartilhar, Super), para elas ficarem juntas na mesma linha. */
+    order: 2;
+    padding: var(--space-1) var(--space-3);
+    border: var(--border-width) solid var(--super-color);
+    border-radius: var(--radius);
+    background-color: color-mix(in srgb, var(--super-color) 14%, transparent);
+    color: var(--color-text);
+    font-size: var(--font-size-xs);
+}
+
+.super-caption--blue-heart {
+    --super-color: var(--color-accent);
+}
+
+.super-caption--leak-magnifier {
+    --super-color: var(--color-secondary-text);
+}
+
+.super-caption--animated {
+    --super-color: var(--color-success-text);
+}
+
+.super-caption--founder {
+    --super-color: var(--color-secondary-text);
+}
+
+.super-caption__icon {
     flex-shrink: 0;
+    color: var(--super-color);
 }
 
-.like-button-group__caption-icon--blue-heart {
-    color: var(--color-accent);
+.super-caption__label {
+    color: var(--super-color);
+    font-weight: var(--font-weight-bold);
 }
 
-.like-button-group__caption-icon--leak-magnifier {
-    color: var(--color-secondary-text);
-}
-
-.like-button-group__caption-icon--animated {
-    color: var(--color-success-text);
-}
-
-.like-button-group__caption-icon--founder {
-    color: var(--color-secondary-text);
+.super-caption__style {
+    padding: 0 var(--space-2);
+    border-radius: var(--radius-pill);
+    background-color: var(--super-color);
+    color: var(--color-surface);
+    font-weight: var(--font-weight-bold);
 }
 
 .like-button-group__error {
+    order: 2;
     color: var(--color-danger-text);
     font-size: var(--font-size-xs);
     font-weight: var(--font-weight-bold);
@@ -62,8 +97,9 @@
         transform var(--transition-fast);
 }
 
+/* Vermelho de "curtir" no hover e depois de curtido; o tom de cada tema passa 4.5:1 sobre os cards. */
 .like-button:hover {
-    color: var(--color-accent);
+    color: var(--color-like);
 }
 
 .like-button:active {
@@ -71,7 +107,7 @@
 }
 
 .like-button--active {
-    color: var(--color-accent);
+    color: var(--color-like);
     font-weight: var(--font-weight-bold);
 }
 
@@ -142,7 +178,9 @@
     display: inline-flex;
 }
 
+/* Celular: só o ✨ e o contador; o nome completo fica no aria-label do botão. */
 .super-like__text {
+    display: none;
     font-weight: var(--font-weight-bold);
 }
 
@@ -176,9 +214,11 @@
     color: var(--color-tertiary);
 }
 
-/* Fica acima dos textos vizinhos enquanto sobe. */
+/* Fica acima dos textos vizinhos enquanto sobe; confete maior na explosão do botão Super. */
 .like-burst--up {
     z-index: 2;
+    --confetti-width: 10px;
+    --confetti-height: 14px;
 }
 
 .like-burst__particle {
@@ -192,13 +232,13 @@
 }
 
 .like-burst__particle--up {
-    animation-duration: 1000ms;
+    animation-duration: 1200ms;
 }
 
 .like-burst__confetti {
     display: block;
-    width: 8px;
-    height: 11px;
+    width: var(--confetti-width, 8px);
+    height: var(--confetti-height, 11px);
     border-radius: 2px;
 }
 
@@ -249,5 +289,12 @@
         animation-duration: 1200ms;
         animation-delay: 0ms;
         animation-timing-function: ease-in;
+    }
+}
+
+/* Tablet — 768px: com espaço, mostra a palavra "Super". */
+@media (min-width: 768px) {
+    .super-like__text {
+        display: inline;
     }
 }

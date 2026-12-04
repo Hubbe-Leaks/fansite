@@ -16,14 +16,15 @@ const CONFETTI_CLASSES = ["like-burst__confetti--primary", "like-burst__confetti
  */
 export function LikeBurst({ style, direction = "around" }: { style: Exclude<LikeStyle, "default">; direction?: Direction }) {
     const { particle } = SUPER_LIKE_LOOKS[style];
-    const count = direction === "up" ? 12 : PARTICLES;
+    // A do botão Super é a "grande": mais partículas, sempre misturando o ícone do estilo com confete da marca.
+    const count = direction === "up" ? 18 : PARTICLES;
 
     return (
         <span className={`like-burst like-burst--${style.replace("_", "-")} like-burst--${direction}`} aria-hidden="true">
             {Array.from({ length: count }, (_, index) => {
                 // Para cima: ângulos de -75° a 75° em volta do "norte", distâncias variadas.
                 const angle = direction === "up" ? -75 + (150 / (count - 1)) * index : (360 / count) * index + (index % 2 ? 12 : 0);
-                const distance = direction === "up" ? 34 + (index % 3) * 12 : index % 2 ? 22 : 30;
+                const distance = direction === "up" ? 44 + (index % 4) * 12 : index % 2 ? 22 : 30;
                 const position = {
                     "--burst-angle": `${angle}deg`,
                     "--burst-distance": `${distance}px`,
@@ -32,10 +33,10 @@ export function LikeBurst({ style, direction = "around" }: { style: Exclude<Like
                 } as CSSProperties;
                 return (
                     <span key={index} className={`like-burst__particle like-burst__particle--${direction}`} style={position}>
-                        {particle === "confetti" ? (
+                        {particle === "confetti" || (direction === "up" && index % 2 === 1) ? (
                             <span className={`like-burst__confetti ${CONFETTI_CLASSES[index % CONFETTI_CLASSES.length]}`} />
                         ) : (
-                            <Icon name={particle} size={direction === "up" ? 12 : 10} filled />
+                            <Icon name={particle} size={direction === "up" ? 16 : 10} filled />
                         )}
                     </span>
                 );

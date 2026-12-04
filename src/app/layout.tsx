@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Ubuntu } from "next/font/google";
+import localFont from "next/font/local";
 import { cookies } from "next/headers";
 import type { ReactNode } from "react";
 import { SiteFooter } from "@/components/SiteFooter/SiteFooter";
@@ -11,11 +11,53 @@ import { parseTheme, THEME_COOKIE } from "@/lib/theme";
 import "@/styles/tokens.css";
 import "@/styles/base.css";
 
-const ubuntu = Ubuntu({
-    weight: ["400", "700"],
-    subsets: ["latin"],
-    display: "swap",
+// Fontes servidas pelo próprio site (src/fonts, licenças OFL e Ubuntu Font Licence): sem depender do Google
+// na hora de abrir a página. Só o subconjunto latino (cobre o português) e WOFF2, o formato mais leve.
+
+/**
+ * Medidas verticais da Ubuntu fixadas: o arquivo informa uma "subida" maior que a das letras, o que empurra o texto
+ * ~1 px para baixo em botões e selos. Com subida − descida = altura das maiúsculas (0,693 em), as maiúsculas ficam
+ * centradas na linha; a soma (1,14 em) mantém a mesma altura de linha de antes. (O Next exige os valores escritos
+ * em cada fonte, sem constante compartilhada; a itálica repete os mesmos números.)
+ */
+
+/** Corpo do texto: Ubuntu, arredondada e muito legível em textos longos. */
+const ubuntu = localFont({
+    declarations: [
+        { prop: "ascent-override", value: "91.65%" },
+        { prop: "descent-override", value: "22.35%" },
+        { prop: "line-gap-override", value: "0%" },
+    ],
+    src: [
+        { path: "../fonts/ubuntu-latin-400-normal.woff2", weight: "400", style: "normal" },
+        { path: "../fonts/ubuntu-latin-700-normal.woff2", weight: "700", style: "normal" },
+    ],
     variable: "--font-ubuntu",
+    display: "swap",
+});
+
+/** Itálico da Ubuntu: usado em poucos lugares, então não é pré-carregado (só baixa quando aparece). */
+const ubuntuItalic = localFont({
+    declarations: [
+        { prop: "ascent-override", value: "91.65%" },
+        { prop: "descent-override", value: "22.35%" },
+        { prop: "line-gap-override", value: "0%" },
+    ],
+    src: "../fonts/ubuntu-latin-400-italic.woff2",
+    weight: "400",
+    style: "italic",
+    variable: "--font-ubuntu-italic",
+    display: "swap",
+    preload: false,
+});
+
+/** Títulos: Montserrat (variável, um arquivo para todos os pesos), geométrica, para dar contraste às manchetes. */
+const montserrat = localFont({
+    src: "../fonts/montserrat-latin-wght-normal.woff2",
+    weight: "100 900",
+    style: "normal",
+    variable: "--font-montserrat",
+    display: "swap",
 });
 
 // Padrões de SEO do site. Cada página define o próprio título, descrição e endereço canônico.
@@ -57,7 +99,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     const theme = parseTheme(cookieStore.get(THEME_COOKIE)?.value);
 
     return (
-        <html lang="pt-BR" className={ubuntu.variable} data-theme={theme}>
+        <html lang="pt-BR" className={`${ubuntu.variable} ${ubuntuItalic.variable} ${montserrat.variable}`} data-theme={theme}>
             <body>
                 <a className="skip-link" href="#main-content">
                     Pular para o conteúdo

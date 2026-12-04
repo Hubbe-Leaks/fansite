@@ -2,6 +2,7 @@
 // para integrar o Supabase, basta criar outra implementação (veja docs/backend.md).
 import type {
     AppNotification,
+    NotificationDetail,
     Badge,
     CalendarDate,
     CalendarDateType,
@@ -116,9 +117,14 @@ export interface InteractionService {
 
 /** Avisos da própria pessoa logada (a RLS só libera os dela). */
 export interface NotificationService {
-    list(): Promise<AppNotification[]>;
+    list(limit?: number): Promise<AppNotification[]>;
+    /** Um aviso da própria pessoa, com a publicação (null se não existir ou não for dela). */
+    get(id: string): Promise<NotificationDetail | null>;
     unreadCount(): Promise<number>;
     markAllRead(): Promise<void>;
+    markRead(id: string): Promise<void>;
+    /** Apaga os avisos já lidos da própria pessoa. */
+    clearRead(): Promise<void>;
 }
 
 export interface Services {

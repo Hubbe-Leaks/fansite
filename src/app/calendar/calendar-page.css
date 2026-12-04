@@ -22,6 +22,7 @@
 }
 
 .calendar-page__title {
+    font-family: var(--font-family-heading);
     font-size: var(--font-size-lg);
     line-height: var(--line-height-tight);
 }
@@ -242,6 +243,7 @@
 }
 
 .calendar-page__agenda-title {
+    font-family: var(--font-family-heading);
     font-size: var(--font-size-md);
 }
 
@@ -376,6 +378,7 @@
 }
 
 .calendar-filter__title {
+    font-family: var(--font-family-heading);
     color: var(--color-text-muted);
     font-size: var(--font-size-xs);
     font-weight: var(--font-weight-bold);

@@ -73,6 +73,52 @@ export const REJECTION_REASON_LABELS: Record<RejectionReason, string> = {
     illegible_image: "Imagem ilegível",
 };
 
+/** Explicação de cada motivo de reprovação e o que fazer para publicar de novo. */
+export const REJECTION_REASON_DETAILS: Record<RejectionReason, { explanation: string; howToFix: string[] }> = {
+    personal_data: {
+        explanation:
+            "A publicação mostrava dados que identificam alguém: nome real, foto pessoal, endereço, telefone, e-mail, " +
+            "redes sociais ou conversas privadas sem o nome escondido.",
+        howToFix: [
+            "Cubra nomes, nicks e rostos nos prints antes de enviar.",
+            "Não publique contatos, endereços nem conversas privadas de outras pessoas.",
+            "Conte a novidade sem apontar quem é a pessoa envolvida.",
+        ],
+    },
+    offense: {
+        explanation: "O texto ou a imagem tinha xingamento, preconceito, ameaça ou ataque a alguém.",
+        howToFix: [
+            "Conte o que aconteceu sem atacar ninguém.",
+            "Tire palavrões, apelidos ofensivos e indiretas.",
+            "Críticas são bem-vindas quando falam do fato, não da pessoa.",
+        ],
+    },
+    spam: {
+        explanation: "A publicação parecia propaganda, corrente, link suspeito ou a mesma mensagem enviada várias vezes.",
+        howToFix: [
+            "Envie cada novidade uma vez só.",
+            "Não divulgue vendas, sorteios externos ou links desconhecidos.",
+            "Se for uma correção, use “Publicar atualização” na publicação original.",
+        ],
+    },
+    off_topic: {
+        explanation: "O assunto não era sobre o Hubbe Hotel: eventos, raros, polêmicas, bugs ou quartos do hotel.",
+        howToFix: [
+            "Publique só o que acontece no Hubbe Hotel.",
+            "Escolha a categoria que combina com o assunto.",
+            "Outros assuntos podem ir para as redes da comunidade.",
+        ],
+    },
+    illegible_image: {
+        explanation: "A imagem estava cortada, escura, borrada ou pequena demais para entender o que ela mostra.",
+        howToFix: [
+            "Tire o print da tela inteira ou da parte importante, sem cortar o essencial.",
+            "Evite fotos da tela tiradas com o celular.",
+            "Se precisar, envie mais de uma imagem (até 5).",
+        ],
+    },
+};
+
 export const BADGE_TIER_LABELS: Record<BadgeTier, string> = {
     bronze: "Bronze",
     silver: "Prata",

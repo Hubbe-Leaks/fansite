@@ -22,10 +22,11 @@ import type { Services } from "./types";
 export const MOCK_SESSION_COOKIE = "leaks_mock_session";
 
 const mockNotifications: AppNotification[] = [
-    { id: "n-1", kind: "post_approved", postSlug: "quarto-jardim-suspenso", reason: null, createdAt: new Date(Date.now() - 3600_000).toISOString(), isRead: false },
-    { id: "n-2", kind: "post_rejected", postSlug: null, reason: "off_topic", createdAt: new Date(Date.now() - 86400_000).toISOString(), isRead: true },
+    { id: "n-1", kind: "post_approved", postSlug: "quarto-jardim-suspenso", postTitle: "Quarto destaque: Jardim Suspenso", reason: null, createdAt: new Date(Date.now() - 3600_000).toISOString(), isRead: false },
+    { id: "n-2", kind: "post_rejected", postSlug: null, postTitle: "Fila gigante na recepção", reason: "off_topic", createdAt: new Date(Date.now() - 86400_000).toISOString(), isRead: true },
 ];
 let mockReadAll = false;
+const mockReadIds = new Set<string>();
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 function normalize(text: string): string {
@@ -207,14 +208,38 @@ export const mockServices: Services = {
     },
     notifications: {
         // MOCK: avisos de exemplo para quem está logado; "lido" fica só na memória do servidor.
-        async list() {
-            return mockNotifications.map((item) => ({ ...item, isRead: item.isRead || mockReadAll }));
+        async list(limit = 50) {
+            return mockNotifications.slice(0, limit).map((item) => ({ ...item, isRead: item.isRead || mockReadAll || mockReadIds.has(item.id) }));
+        },
+        async get(id) {
+            const item = mockNotifications.find((entry) => entry.id === id);
+            if (!item) {
+                return null;
+            }
+            const post = mockPosts.find((entry) => entry.title === item.postTitle);
+            return {
+                notification: { ...item, isRead: item.isRead || mockReadAll || mockReadIds.has(item.id) },
+                post: post
+                    ? { title: post.title, body: post.body, category: post.category, submittedAt: post.publishedAt }
+                    : { title: item.postTitle, body: "Texto enviado (exemplo).", category: "other", submittedAt: item.createdAt },
+            };
         },
         async unreadCount() {
-            return mockReadAll ? 0 : mockNotifications.filter((item) => !item.isRead).length;
+            return mockReadAll ? 0 : mockNotifications.filter((item) => !item.isRead && !mockReadIds.has(item.id)).length;
         },
         async markAllRead() {
             mockReadAll = true;
+        },
+        async markRead(id) {
+            mockReadIds.add(id);
+        },
+        async clearRead() {
+            for (let i = mockNotifications.length - 1; i >= 0; i--) {
+                const item = mockNotifications[i];
+                if (item.isRead || mockReadAll || mockReadIds.has(item.id)) {
+                    mockNotifications.splice(i, 1);
+                }
+            }
         },
     },
     tracking: {

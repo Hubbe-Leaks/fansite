@@ -773,14 +773,19 @@ export const supabaseServices: Services = {
         },
     },
     notifications: {
-        async list() {
+        async list(limit = 50) {
             const supabase = await createSupabaseServerClient();
             const { data } = await supabase
                 .from("notifications")
                 .select("id, kind, payload, read_at, created_at")
                 .order("created_at", { ascending: false })
-                .limit(50);
-            return (data ?? []).map((row) => {
+                .limit(Math.min(Math.max(limit, 1), 50));
+            const rows = data ?? [];
+            // Títulos das publicações da própria pessoa (a RLS libera só os posts dela).
+            const slugs = [...new Set(rows.map((row) => (row.payload as { slug?: unknown } | null)?.slug).filter((slug): slug is string => typeof slug === "string"))];
+            const { data: posts } = slugs.length > 0 ? await supabase.from("posts").select("slug, title, body").in("slug", slugs) : { data: [] };
+            const titleBySlug = new Map((posts ?? []).map((post) => [post.slug, post.title ?? post.body.slice(0, 80)]));
+            return rows.map((row) => {
                 const payload = (row.payload ?? {}) as { slug?: string; reason?: string | null };
                 const kind = row.kind === "post_approved" || row.kind === "post_rejected" ? row.kind : "other";
                 return {
@@ -788,11 +793,41 @@ export const supabaseServices: Services = {
                     kind,
                     // Link só para publicação aprovada (as outras não são públicas).
                     postSlug: kind === "post_approved" && typeof payload.slug === "string" ? payload.slug : null,
+                    postTitle: typeof payload.slug === "string" ? (titleBySlug.get(payload.slug) ?? null) : null,
                     reason: (payload.reason ?? null) as AppNotification["reason"],
                     createdAt: row.created_at,
                     isRead: row.read_at !== null,
                 };
             });
+        },
+        async get(id) {
+            if (!UUID.test(id)) {
+                return null;
+            }
+            const supabase = await createSupabaseServerClient();
+            // RLS: só o dono lê o aviso e os próprios posts.
+            const { data: row } = await supabase.from("notifications").select("id, kind, payload, read_at, created_at").eq("id", id).maybeSingle();
+            if (!row) {
+                return null;
+            }
+            const payload = (row.payload ?? {}) as { slug?: string; post_id?: string; reason?: string | null };
+            const { data: post } =
+                typeof payload.post_id === "string" && UUID.test(payload.post_id)
+                    ? await supabase.from("posts").select("title, body, category, submitted_at, slug").eq("id", payload.post_id).maybeSingle()
+                    : { data: null };
+            const kind = row.kind === "post_approved" || row.kind === "post_rejected" ? row.kind : "other";
+            return {
+                notification: {
+                    id: row.id,
+                    kind,
+                    postSlug: kind === "post_approved" && typeof payload.slug === "string" ? payload.slug : null,
+                    postTitle: post ? (post.title ?? post.body.slice(0, 80)) : null,
+                    reason: (payload.reason ?? null) as AppNotification["reason"],
+                    createdAt: row.created_at,
+                    isRead: row.read_at !== null,
+                },
+                post: post ? { title: post.title, body: post.body, category: post.category as PostCategory, submittedAt: post.submitted_at } : null,
+            };
         },
         async unreadCount() {
             const user = await getVerifiedUserId();
@@ -811,6 +846,21 @@ export const supabaseServices: Services = {
             const user = await requireUser();
             const supabase = await createSupabaseServerClient();
             await supabase.from("notifications").update({ read_at: new Date().toISOString() }).eq("user_id", user.id).is("read_at", null);
+        },
+        async markRead(id) {
+            assertUuid(id, "Aviso");
+            const user = await requireUser();
+            const supabase = await createSupabaseServerClient();
+            await supabase.from("notifications").update({ read_at: new Date().toISOString() }).eq("id", id).eq("user_id", user.id).is("read_at", null);
+        },
+        async clearRead() {
+            const user = await requireUser();
+            const supabase = await createSupabaseServerClient();
+            // A RLS só deixa apagar avisos próprios e já lidos.
+            const { error } = await supabase.from("notifications").delete().eq("user_id", user.id).not("read_at", "is", null);
+            if (error) {
+                throw friendlyError(error, "Não foi possível limpar os avisos agora.");
+            }
         },
     },
     tracking: {

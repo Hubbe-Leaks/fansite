@@ -7,12 +7,15 @@ import { superLikePost, togglePostLike } from "@/app/actions/interactions";
 import { CommentSection } from "@/components/CommentSection/CommentSection";
 import { Icon } from "@/components/Icon/Icon";
 import { LikeButton } from "@/components/LikeButton/LikeButton";
+import { ShareMenu } from "./ShareMenu";
 import { formatNumber } from "@/lib/format";
 import type { Comment, LikeStyle, Viewer } from "@/types";
 
 interface PostActionsProps {
     postId: string;
     slug: string;
+    /** Título ou começo do texto, para o compartilhamento nativo do celular. */
+    shareTitle: string;
     postAuthorId: string | null;
     commentCount: number;
     likeCount: number;
@@ -31,6 +34,7 @@ interface PostActionsProps {
 export function PostActions({
     postId,
     slug,
+    shareTitle,
     postAuthorId,
     commentCount,
     likeCount,
@@ -101,6 +105,7 @@ export function PostActions({
                             ? { style: viewer.likeStyle, initialRemaining: viewer.superLikesLeft, onSuper: superLikePost.bind(null, postId) }
                             : null
                     }
+                    actionsBeforeSuper={<ShareMenu slug={slug} title={shareTitle} />}
                 />
                 {updateCount > 0 && (
                     <Link className="post-card__update" href={`/post/${slug}#updates`}>

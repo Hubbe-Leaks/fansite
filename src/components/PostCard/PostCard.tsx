@@ -129,6 +129,7 @@ export function PostCard({ post, viewer, headingLevel = "h2", isDetail = false, 
                 <PostActions
                     postId={post.id}
                     slug={post.slug}
+                    shareTitle={post.title ?? toExcerpt(post.body, 80)}
                     postAuthorId={post.author?.id ?? null}
                     commentCount={post.commentCount}
                     likeCount={post.likeCount}

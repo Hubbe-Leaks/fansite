@@ -58,6 +58,7 @@
 }
 
 .profile__name {
+    font-family: var(--font-family-heading);
     font-size: var(--font-size-lg);
     line-height: var(--line-height-tight);
 }
@@ -113,6 +114,7 @@
 }
 
 .profile__hubbe-motto {
+    font-family: var(--font-family-italic);
     color: var(--color-text-muted);
     font-style: italic;
 }
@@ -130,6 +132,7 @@
 }
 
 .profile__section-title {
+    font-family: var(--font-family-heading);
     font-size: var(--font-size-md);
 }
 

@@ -36,3 +36,21 @@ Perguntas para decidir:
 - Recém-chegado: hoje não é dada automaticamente na confirmação do e-mail.
 - No mock, curtidas personalizadas liberam por quantidade de insígnias; no banco, pela insígnia específica.
 - Ícones de todas as insígnias e recompensas (22 a desenhar).
+
+## 3. Integração com a API do Hubbe (pausada)
+
+**Situação:** pausada a pedido, até chegarem as informações abaixo. Nada implementado. Plano completo em
+`docs/integracao-hubbe.pdf` (gerado por `scripts/build-hubbe-pdf.py`).
+
+Resumo do plano: verificação da conta do Hubbe por código temporário na missão (`GET /users/{nickname}`), guardando o
+**id** do Hubbe (único por conta do Leaks); no perfil, selo de verificado, boneco e emblemas; token só no servidor
+(`HUBBE_API_TOKEN`); cache de ~10 min (limite de 250 consultas); não guardar ID do Discord nem lista de amigos.
+
+Falta para retomar:
+
+- `HUBBE_API_TOKEN` no `.env.local` (e depois na Vercel), colocado pela usuária.
+- Endereço do gerador de imagem do boneco (a API só devolve o código `figure`).
+- Endereço das imagens dos emblemas e como ligar o número do emblema (vem no usuário) ao código (`/badges/{codigo}`).
+- Autorização do Hubbe e confirmação de que o token é gratuito, sem cobrança por consulta.
+- Decisão sobre "nick próprio": (a) só selo; (b) nick do Leaks igual ao do Hubbe; (c) nicks do Hubbe reservados ao dono.
+- Decisão sobre "conquistas": a API não tem conquistas por usuário; mostrar emblemas atende?

@@ -10,7 +10,10 @@ import "./auth-forms.css";
 
 const INITIAL_STATE: AuthFormState = {};
 
-export function LoginForm({ redirectTo }: { redirectTo?: string }) {
+/** Contas de teste mostradas abaixo do botão: só fora do site publicado (veja app/login/page.tsx). */
+export type TestAccountsHint = "seed" | "mock" | null;
+
+export function LoginForm({ redirectTo, testAccounts = null }: { redirectTo?: string; testAccounts?: TestAccountsHint }) {
     const [state, action, isPending] = useActionState(login, INITIAL_STATE);
 
     return (
@@ -41,10 +44,20 @@ export function LoginForm({ redirectTo }: { redirectTo?: string }) {
             <Button type="submit" variant="primary" fullWidth isLoading={isPending}>
                 Entrar
             </Button>
-            <p className="auth-form__hint">
-                Ambiente de teste (qualquer senha com 8+ caracteres): <code>admin@leaks.com</code> (admin),{" "}
-                <code>solido@leaks.com</code> (cor sólida desbloqueada) ou <code>gradiente@leaks.com</code> (nick gradiente).
-            </p>
+            {testAccounts === "seed" && (
+                <p className="auth-form__hint">
+                    Banco local de teste, senha <code>leaks123</code>: <code>admin@leaks.com</code> (admin),{" "}
+                    <code>editor@leaks.com</code> (editora), <code>rafa@leaks.com</code> (membro), <code>solido@leaks.com</code> (cor
+                    sólida), <code>brilho@leaks.com</code> (nick brilhante) ou <code>gradiente@leaks.com</code> (nick gradiente).
+                </p>
+            )}
+            {testAccounts === "mock" && (
+                <p className="auth-form__hint">
+                    Dados de exemplo (qualquer senha com 8+ caracteres): <code>admin@leaks.com</code> (admin),{" "}
+                    <code>editor@leaks.com</code> (editora), <code>solido@leaks.com</code> (cor sólida), <code>brilho@leaks.com</code>{" "}
+                    (nick brilhante), <code>gradiente@leaks.com</code> (nick gradiente) ou qualquer outro e-mail (membro).
+                </p>
+            )}
             <div className="auth-form__divider" role="separator" aria-label="ou">
                 <span className="auth-form__divider-text" aria-hidden="true">
                     ou

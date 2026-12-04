@@ -1,6 +1,11 @@
-/* ---------- Block: notification-bell ---------- */
-/* Mesmo formato do botão de tema, ao lado dele. */
+/* ---------- Block: notification-bell (sino + painel de notificações) ---------- */
 .notification-bell {
+    position: relative;
+    display: inline-flex;
+}
+
+/* Mesmo formato do botão de tema, ao lado dele. */
+.notification-bell__toggle {
     position: relative;
     display: inline-flex;
     align-items: center;
@@ -8,17 +13,24 @@
     width: var(--touch-target);
     height: var(--touch-target);
     flex-shrink: 0;
-    border: var(--border-width) solid var(--color-border-input);
+    border: 0;
     border-radius: var(--radius);
+    background-color: transparent;
     color: var(--color-text);
-    transition: background-color var(--transition-hover);
+    cursor: pointer;
+    transition: background-color var(--transition-hover), color var(--transition-hover);
 }
 
-.notification-bell:hover {
+.notification-bell__toggle:hover {
     background-color: var(--color-surface-raised);
 }
 
-/* Contador laranja (CTA da marca), texto escuro: 9:1. */
+.notification-bell__toggle--open {
+    color: var(--color-accent);
+    background-color: var(--color-surface-raised);
+}
+
+/* Contador laranja (CTA da marca), texto escuro: 8:1. */
 .notification-bell__count {
     position: absolute;
     top: -6px;
@@ -36,4 +48,207 @@
     font-size: var(--font-size-xs);
     font-weight: var(--font-weight-bold);
     line-height: 1;
+}
+
+/* Celular: painel ocupa a largura da tela (com respiro) logo abaixo do cabeçalho. */
+.notification-bell__panel {
+    position: fixed;
+    top: calc(var(--header-height) + var(--space-2));
+    left: var(--space-2);
+    right: var(--space-2);
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - var(--header-height) - var(--space-6));
+    overflow: hidden;
+    border: var(--border-width) solid var(--color-divider);
+    border-radius: var(--radius);
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-raised);
+}
+
+.notification-bell__panel[hidden] {
+    display: none;
+}
+
+.notification-bell__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-4);
+    border-bottom: var(--border-width) solid var(--color-divider);
+}
+
+.notification-bell__heading {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.notification-bell__title {
+    font-family: var(--font-family-heading);
+    font-size: var(--font-size-md);
+}
+
+.notification-bell__new {
+    padding: 2px var(--space-2);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-accent);
+    color: var(--color-surface);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-bold);
+}
+
+.notification-bell__header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    margin-left: auto;
+}
+
+.notification-bell__text-button {
+    min-height: 40px;
+    padding: 0 var(--space-2);
+    border: 0;
+    border-radius: var(--radius);
+    background-color: transparent;
+    color: var(--color-accent);
+    font-family: inherit;
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-bold);
+    cursor: pointer;
+    transition: color var(--transition-hover);
+}
+
+.notification-bell__text-button:hover {
+    color: var(--color-text);
+}
+
+.notification-bell__text-button:disabled {
+    color: var(--color-text-muted);
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+/* Mensagens curtas (carregando, marcado, limpo); some quando vazia. */
+.notification-bell__status {
+    padding: 0 var(--space-4);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+}
+
+.notification-bell__status:empty {
+    display: none;
+}
+
+.notification-bell__list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: var(--space-2);
+    overflow-y: auto;
+}
+
+.notification-bell__item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: var(--touch-target);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius);
+    color: var(--color-text-muted);
+    text-decoration: none;
+    transition: background-color var(--transition-hover);
+}
+
+.notification-bell__item:hover {
+    background-color: var(--color-surface-raised);
+}
+
+/* Não lida: fundo destacado, título em negrito e bolinha (não depende só da cor). */
+.notification-bell__item--unread {
+    background-color: var(--color-surface-raised);
+    color: var(--color-text);
+}
+
+.notification-bell__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius);
+    background-color: color-mix(in srgb, var(--color-text-muted) 16%, transparent);
+    color: var(--color-text-muted);
+}
+
+.notification-bell__icon--post_approved {
+    background-color: color-mix(in srgb, var(--color-success-text) 16%, transparent);
+    color: var(--color-success-text);
+}
+
+.notification-bell__icon--post_rejected {
+    background-color: color-mix(in srgb, var(--color-danger-text) 16%, transparent);
+    color: var(--color-danger-text);
+}
+
+.notification-bell__content {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+/* Uma linha só, com "…" (o texto completo continua acessível ao leitor de tela). */
+.notification-bell__item-title {
+    overflow: hidden;
+    font-size: var(--font-size-sm);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.notification-bell__item-title--unread {
+    font-weight: var(--font-weight-bold);
+}
+
+.notification-bell__meta {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+}
+
+.notification-bell__dot {
+    flex-shrink: 0;
+    width: 8px;
+    height: 8px;
+    border-radius: var(--radius-circle);
+    background-color: var(--color-accent);
+}
+
+.notification-bell__empty {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    padding: var(--space-5) var(--space-4);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+}
+
+.notification-bell__empty-icon {
+    flex-shrink: 0;
+}
+
+/* Tablet — 768px: painel solto, preso ao sino, com largura fixa. */
+@media (min-width: 768px) {
+    .notification-bell__panel {
+        position: absolute;
+        top: calc(100% + var(--space-2));
+        left: auto;
+        right: 0;
+        width: 440px;
+        max-height: min(560px, calc(100vh - var(--header-height) - var(--space-6)));
+    }
 }

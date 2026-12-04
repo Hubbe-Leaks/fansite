@@ -61,7 +61,7 @@ export default function DesignSystemPage() {
             <section className="ds-type" aria-labelledby="ds-type-title">
                 <div className="ds-type__container">
                     <h2 id="ds-type-title" className="ds-type__title">
-                        Tipografia — Ubuntu
+                        Tipografia — Montserrat (títulos) e Ubuntu (texto)
                     </h2>
                     <div className="ds-type__samples">
                         <p className="ds-type__sample ds-type__sample--lg">20px · Bold — título da página (h1)</p>

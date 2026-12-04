@@ -1,18 +1,199 @@
+"use client";
+
 import Link from "next/link";
-import { Icon } from "@/components/Icon/Icon";
+import { useEffect, useId, useRef, useState, useTransition } from "react";
+import { clearReadNotifications, fetchNotifications, markNotificationRead, markNotificationsRead } from "@/app/actions/notifications";
+import { Icon, type IconName } from "@/components/Icon/Icon";
+import { REJECTION_REASON_LABELS } from "@/lib/constants";
+import { formatRelative } from "@/lib/format";
+import type { AppNotification } from "@/types";
 import "./notification-bell.css";
 
-/** Sino do cabeçalho: leva aos avisos e mostra quantos ainda não foram lidos. */
+/** Texto, ícone e destino de cada aviso. */
+function describe(item: AppNotification): { title: string; meta: string; icon: IconName; href: string } {
+    const name = item.postTitle ? `: “${item.postTitle}”` : "";
+    if (item.kind === "post_approved") {
+        return { title: `Sua publicação foi aprovada${name}`, meta: "Aprovada", icon: "check", href: item.postSlug ? `/post/${item.postSlug}` : `/notifications/${item.id}` };
+    }
+    if (item.kind === "post_rejected") {
+        const reason = item.reason ? REJECTION_REASON_LABELS[item.reason] : "motivo não informado";
+        return { title: `Sua publicação foi reprovada${name}`, meta: `Reprovada · ${reason}`, icon: "close", href: `/notifications/${item.id}` };
+    }
+    return { title: "Você tem uma novidade na sua conta", meta: "Conta", icon: "info", href: `/notifications/${item.id}` };
+}
+
+/**
+ * Sino do cabeçalho com painel de notificações (o único lugar dos avisos): abre por cima da página,
+ * carrega os avisos só ao abrir, marca como lidas e limpa as lidas.
+ */
 export function NotificationBell({ unread }: { unread: number }) {
-    const label = unread > 0 ? `Avisos: ${unread} ${unread === 1 ? "novo" : "novos"}` : "Avisos";
+    const panelId = useId();
+    const [isOpen, setIsOpen] = useState(false);
+    const [items, setItems] = useState<AppNotification[] | null>(null);
+    const [count, setCount] = useState(unread);
+    const [message, setMessage] = useState<string | null>(null);
+    const [isLoading, startLoading] = useTransition();
+    const [isActing, startActing] = useTransition();
+    const rootRef = useRef<HTMLDivElement>(null);
+    const buttonRef = useRef<HTMLButtonElement>(null);
+
+    // O servidor recalcula o contador a cada navegação.
+    useEffect(() => setCount(unread), [unread]);
+
+    useEffect(() => {
+        if (!isOpen) {
+            return;
+        }
+        function handleKey(event: KeyboardEvent) {
+            if (event.key === "Escape") {
+                setIsOpen(false);
+                buttonRef.current?.focus();
+            }
+        }
+        function handleClick(event: MouseEvent) {
+            if (rootRef.current && !rootRef.current.contains(event.target as Node)) {
+                setIsOpen(false);
+            }
+        }
+        document.addEventListener("keydown", handleKey);
+        document.addEventListener("mousedown", handleClick);
+        return () => {
+            document.removeEventListener("keydown", handleKey);
+            document.removeEventListener("mousedown", handleClick);
+        };
+    }, [isOpen]);
+
+    function toggle() {
+        const next = !isOpen;
+        setIsOpen(next);
+        setMessage(null);
+        if (next) {
+            // Sempre busca de novo ao abrir: a lista fica em dia sem recarregar a página.
+            startLoading(async () => {
+                const result = await fetchNotifications();
+                setItems(result.items);
+                setCount(result.unread);
+            });
+        }
+    }
+
+    function markAll() {
+        startActing(async () => {
+            await markNotificationsRead();
+            setItems((current) => current?.map((item) => ({ ...item, isRead: true })) ?? current);
+            setCount(0);
+            setMessage("Tudo marcado como lido.");
+        });
+    }
+
+    function clearRead() {
+        startActing(async () => {
+            const result = await clearReadNotifications();
+            if (!result.ok) {
+                setMessage(result.error ?? "Não foi possível limpar agora.");
+                return;
+            }
+            setItems((current) => current?.filter((item) => !item.isRead) ?? current);
+            setMessage("Avisos lidos removidos.");
+        });
+    }
+
+    function open(item: AppNotification) {
+        setIsOpen(false);
+        if (!item.isRead) {
+            setCount((value) => Math.max(0, value - 1));
+            void markNotificationRead(item.id);
+        }
+    }
+
+    const hasRead = (items ?? []).some((item) => item.isRead);
+    const label = count > 0 ? `Notificações: ${count} ${count === 1 ? "nova" : "novas"}` : "Notificações";
+
     return (
-        <Link href="/notifications" className="notification-bell" aria-label={label}>
-            <Icon name="bell" />
-            {unread > 0 && (
-                <span className="notification-bell__count" aria-hidden="true">
-                    {unread > 9 ? "9+" : unread}
-                </span>
-            )}
-        </Link>
+        <div className="notification-bell" ref={rootRef}>
+            <button
+                ref={buttonRef}
+                type="button"
+                className={`notification-bell__toggle${isOpen ? " notification-bell__toggle--open" : ""}`}
+                aria-expanded={isOpen}
+                aria-controls={panelId}
+                aria-label={label}
+                onClick={toggle}
+            >
+                <Icon name="bell" />
+                {count > 0 && (
+                    <span className="notification-bell__count" aria-hidden="true">
+                        {count > 9 ? "9+" : count}
+                    </span>
+                )}
+            </button>
+
+            <div id={panelId} className="notification-bell__panel" hidden={!isOpen}>
+                <div className="notification-bell__header">
+                    <div className="notification-bell__heading">
+                        <h2 className="notification-bell__title">Notificações</h2>
+                        {count > 0 && (
+                            <span className="notification-bell__new">
+                                {count} {count === 1 ? "nova" : "novas"}
+                            </span>
+                        )}
+                    </div>
+                    <div className="notification-bell__header-actions">
+                        <button type="button" className="notification-bell__text-button" onClick={markAll} disabled={count === 0 || isActing}>
+                            Marcar como lidas
+                        </button>
+                        <button type="button" className="notification-bell__text-button" onClick={clearRead} disabled={!hasRead || isActing}>
+                            Limpar lidas
+                        </button>
+                    </div>
+                </div>
+
+                <p className="notification-bell__status" role="status">
+                    {isLoading && items === null ? "Carregando notificações…" : message}
+                </p>
+
+                {items !== null && items.length === 0 && (
+                    <p className="notification-bell__empty">
+                        <Icon name="bell" size={20} className="notification-bell__empty-icon" />
+                        Nenhuma notificação por enquanto. Quando a equipe aprovar ou reprovar uma publicação sua, ela aparece aqui.
+                    </p>
+                )}
+
+                {items !== null && items.length > 0 && (
+                    <ul className="notification-bell__list">
+                        {items.map((item) => {
+                            const info = describe(item);
+                            const time = formatRelative(item.createdAt);
+                            return (
+                                <li key={item.id}>
+                                    <Link
+                                        href={info.href}
+                                        className={`notification-bell__item${item.isRead ? "" : " notification-bell__item--unread"}`}
+                                        onClick={() => open(item)}
+                                    >
+                                        <span className={`notification-bell__icon notification-bell__icon--${item.kind}`} aria-hidden="true">
+                                            <Icon name={info.icon} size={18} />
+                                        </span>
+                                        <span className="notification-bell__content">
+                                            <span className={`notification-bell__item-title${item.isRead ? "" : " notification-bell__item-title--unread"}`}>{info.title}</span>
+                                            <span className="notification-bell__meta">
+                                                {info.meta} · <time dateTime={item.createdAt}>{time.short}</time>
+                                            </span>
+                                        </span>
+                                        {!item.isRead && (
+                                            <>
+                                                <span className="notification-bell__dot" aria-hidden="true" />
+                                                <span className="visually-hidden">(não lida)</span>
+                                            </>
+                                        )}
+                                    </Link>
+                                </li>
+                            );
+                        })}
+                    </ul>
+                )}
+
+            </div>
+        </div>
     );
 }

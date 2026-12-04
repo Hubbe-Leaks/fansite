@@ -71,6 +71,7 @@
 }
 
 .site-footer__column-title {
+    font-family: var(--font-family-heading);
     color: var(--color-secondary);
     font-size: var(--font-size-md);
     font-weight: var(--font-weight-bold);
