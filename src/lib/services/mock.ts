@@ -14,6 +14,7 @@ import {
 } from "@/lib/mock/data";
 import { dayKey } from "@/lib/calendar";
 import { saveMockMedia } from "@/lib/mock/media";
+import { isMockLoginAllowed } from "@/lib/supabase/env";
 import { SUPER_LIKES_PER_DAY } from "@/lib/constants";
 import type { AppNotification, Viewer } from "@/types";
 import type { Services } from "./types";
@@ -179,6 +180,10 @@ export const mockServices: Services = {
     },
     auth: {
         async getViewer(): Promise<Viewer | null> {
+            // Publicado (Vercel): ninguém entra pelo cookie de exemplo, que qualquer um poderia forjar.
+            if (!isMockLoginAllowed()) {
+                return null;
+            }
             const store = await cookies();
             const key = store.get(MOCK_SESSION_COOKIE)?.value;
             const author = key ? Object.values(mockAuthors).find((item) => item.id === key) : undefined;

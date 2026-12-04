@@ -7,7 +7,7 @@ import { redirect } from "next/navigation";
 import { mockAuthors } from "@/lib/mock/data";
 import { siteUrl } from "@/lib/seo";
 import { MOCK_SESSION_COOKIE } from "@/lib/services/mock";
-import { isSupabaseEnabled } from "@/lib/supabase/env";
+import { isMockLoginAllowed, isSupabaseEnabled } from "@/lib/supabase/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export interface AuthFormState {
@@ -69,6 +69,10 @@ export async function login(_state: AuthFormState, formData: FormData): Promise<
             return { error: "E-mail ou senha incorretos.", values: { email } };
         }
         redirect(safeRedirect(formData.get("redirectTo")));
+    }
+
+    if (!isMockLoginAllowed()) {
+        return { error: "O login está temporariamente indisponível enquanto o site é configurado. Tente mais tarde.", values: { email } };
     }
 
     // Mock — contas de exemplo (qualquer senha com 8+ caracteres):
@@ -148,6 +152,9 @@ export async function signup(_state: AuthFormState, formData: FormData): Promise
         };
     }
 
+    if (!isMockLoginAllowed()) {
+        return { error: "O cadastro está temporariamente indisponível enquanto o site é configurado. Tente mais tarde.", values: { email, nickname } };
+    }
     await startMockSession(mockAuthors.lucas.id);
     redirect("/?welcome=1");
 }
