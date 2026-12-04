@@ -1,8 +1,9 @@
 "use server";
 
-// Publicação COM PERFIL (MOCK). Usa a sessão do usuário — ao contrário da anônima,
-// que vai para /api/anonymous-posts sem cookies. Veja docs/backend.md, passo 6.
-import { CATEGORIES, MAX_IMAGES_PER_POST } from "@/lib/constants";
+// Publicação COM PERFIL. Usa a sessão do usuário — ao contrário da anônima,
+// que vai para /api/anonymous-posts sem cookies. Entra como "nova" e só aparece depois da aprovação.
+import { CATEGORIES, MAX_IMAGE_SIZE_MB, MAX_IMAGES_PER_POST } from "@/lib/constants";
+import { toSafeWebp, type ProcessedImage } from "@/lib/images";
 import { services } from "@/lib/services";
 import type { PostCategory, SubmitResult } from "@/types";
 
@@ -26,6 +27,30 @@ export async function submitProfilePost(formData: FormData): Promise<SubmitResul
         return { ok: false, error: `Envie no máximo ${MAX_IMAGES_PER_POST} imagens.` };
     }
 
-    // TODO(supabase): sanitizar imagens com sharp, gravar em `posts` com author_id = viewer.id e status = 'new'.
+    if (body.length > 2000) {
+        return { ok: false, error: "Use no máximo 2.000 caracteres." };
+    }
+
+    if (images.some((image) => image.size > MAX_IMAGE_SIZE_MB * 1024 * 1024)) {
+        return { ok: false, error: `Cada imagem pode ter no máximo ${MAX_IMAGE_SIZE_MB} MB.` };
+    }
+
+    // Recria cada imagem em WebP (até 1600 px de largura, sem EXIF/localização) antes de qualquer gravação.
+    let processed: ProcessedImage[];
+    try {
+        processed = await Promise.all(
+            images.map(async (image) => toSafeWebp(Buffer.from(await image.arrayBuffer()), { width: 1600, height: 1600, fit: "inside" })),
+        );
+    } catch {
+        return { ok: false, error: "Uma das imagens não pôde ser lida. Use JPG, PNG ou WebP." };
+    }
+
+    const replyToId = String(formData.get("replyToId") ?? "") || null;
+
+    try {
+        await services.interactions.submitProfilePost({ body, category, replyToId, images: processed });
+    } catch (error) {
+        return { ok: false, error: error instanceof Error ? error.message : "Não foi possível enviar agora." };
+    }
     return { ok: true };
 }

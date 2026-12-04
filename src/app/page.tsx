@@ -112,7 +112,7 @@ export default async function HomePage({ searchParams }: HomeProps) {
 
                         {params.welcome && (
                             <p className="feed__welcome" role="status">
-                                Conta criada! Confirme seu e-mail para ganhar a insígnia Recém-chegado.
+                                E-mail confirmado! Boas-vindas ao Leaks.
                             </p>
                         )}
 

@@ -1,8 +1,10 @@
 // Contratos da camada de dados. O front-end só conhece estas interfaces;
 // para integrar o Supabase, basta criar outra implementação (veja docs/backend.md).
 import type {
+    AppNotification,
     Badge,
     CalendarDate,
+    CalendarDateType,
     LikeStyle,
     Comment,
     CommentReport,
@@ -14,9 +16,11 @@ import type {
     Profile,
     ProfileImageKind,
     QueueItem,
+    RejectionReason,
     TrackingStatus,
     Viewer,
 } from "@/types";
+import type { ProcessedImage } from "@/lib/images";
 
 export interface FeedQuery {
     category?: PostCategory;
@@ -62,10 +66,31 @@ export interface ProfileService {
     updateProfileImage(userId: string, kind: ProfileImageKind, image: Buffer | null): Promise<string | null>;
 }
 
+/** Dados de um post LEAK criado pela equipe. Datas em ISO; vazias = publicar agora / sem teaser / sem calendário. */
+export interface LeakInput {
+    title: string;
+    body: string;
+    category: PostCategory;
+    publishAt: string | null;
+    teaserUntil: string | null;
+    calendar: { date: string; type: CalendarDateType; title: string } | null;
+    /** Imagens já processadas; cada uma com a versão desfocada usada durante o teaser. */
+    images: { original: ProcessedImage; blurred: Buffer }[];
+}
+
+/** Painel da equipe. No Supabase, cada ação é uma função do banco que confere o papel e grava o registro. */
 export interface ModerationService {
     listQueue(): Promise<QueueItem[]>;
     listReports(): Promise<CommentReport[]>;
     listLog(): Promise<ModerationLogEntry[]>;
+    approve(postId: string, editedBody: string | null): Promise<void>;
+    reject(postId: string, reason: RejectionReason): Promise<void>;
+    /** Devolve à fila uma decisão recente (até 10 minutos) da mesma pessoa. */
+    undo(postId: string): Promise<void>;
+    /** `remove` = apagar o comentário; senão, restaurar. */
+    resolveReport(commentId: string, remove: boolean): Promise<void>;
+    /** Cria o post LEAK e devolve o slug. */
+    createLeak(input: LeakInput): Promise<string>;
 }
 
 export interface AuthService {
@@ -76,11 +101,33 @@ export interface TrackingService {
     getStatus(code: string): Promise<TrackingStatus>;
 }
 
+/** Ações de quem está logado. O usuário vem SEMPRE da sessão verificada, nunca de um parâmetro. */
+export interface InteractionService {
+    togglePostLike(postId: string, liked: boolean): Promise<void>;
+    toggleCommentLike(commentId: string, liked: boolean): Promise<void>;
+    addComment(postId: string, body: string, parentId: string | null): Promise<void>;
+    reportComment(commentId: string): Promise<void>;
+    /**
+     * Publicação com perfil: entra como "nova" e só aparece depois da aprovação da equipe.
+     * As imagens chegam já processadas (WebP, sem EXIF) por toSafeWebp.
+     */
+    submitProfilePost(input: { body: string; category: PostCategory; replyToId: string | null; images: ProcessedImage[] }): Promise<void>;
+}
+
+/** Avisos da própria pessoa logada (a RLS só libera os dela). */
+export interface NotificationService {
+    list(): Promise<AppNotification[]>;
+    unreadCount(): Promise<number>;
+    markAllRead(): Promise<void>;
+}
+
 export interface Services {
     posts: PostService;
+    interactions: InteractionService;
     calendar: CalendarService;
     profiles: ProfileService;
     moderation: ModerationService;
     auth: AuthService;
     tracking: TrackingService;
+    notifications: NotificationService;
 }

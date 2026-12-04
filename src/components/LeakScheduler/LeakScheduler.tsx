@@ -1,19 +1,22 @@
 "use client";
 
-import { useId, useState, type FormEvent } from "react";
+import Link from "next/link";
+import { useId, useState, useTransition, type FormEvent } from "react";
+import { createLeakPost } from "@/app/actions/leaks";
 import { Button } from "@/components/Button/Button";
 import { TextField } from "@/components/TextField/TextField";
 import { CALENDAR_TYPE_LABELS, CATEGORIES, CATEGORY_LABELS } from "@/lib/constants";
 import type { CalendarDateType } from "@/types";
 import "./leak-scheduler.css";
 
-/** Criação de post LEAK com agendamento, teaser opcional e data no calendário (MOCK). */
+/** Criação de post LEAK com agendamento, teaser opcional e data no calendário. */
 export function LeakScheduler() {
     const uid = useId();
     const [hasTeaser, setHasTeaser] = useState(false);
     const [hasCalendarDate, setHasCalendarDate] = useState(true);
     const [errors, setErrors] = useState<Record<string, string>>({});
-    const [message, setMessage] = useState<string | null>(null);
+    const [message, setMessage] = useState<{ text: string; slug?: string; isError?: boolean } | null>(null);
+    const [isSaving, startSaving] = useTransition();
 
     function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -51,11 +54,29 @@ export function LeakScheduler() {
             return;
         }
 
-        // TODO(supabase): insert em `posts` (is_leak = true, status = 'scheduled', scheduled_at, teaser_until)
-        // e em `calendar_dates`. O pg_cron publica na hora marcada.
-        setMessage(publishAt ? "Leak agendado! Ele aparece no feed na hora marcada." : "Leak publicado!");
-        form.reset();
-        setHasTeaser(false);
+        // datetime-local não tem fuso: converte aqui, no fuso de quem preenche, antes de enviar.
+        const toIso = (value: FormDataEntryValue | null) => (value ? new Date(String(value)).toISOString() : null);
+        const revealAt = hasTeaser ? toIso(data.get("revealAt")) : null;
+        // Troca as datas locais por ISO com fuso; o resto (inclusive as imagens) vai como está.
+        data.set("publishAt", toIso(publishAt || null) ?? "");
+        data.set("revealAt", revealAt ?? "");
+        if (!hasCalendarDate) {
+            data.delete("calendarDate");
+            data.delete("calendarType");
+        }
+        startSaving(async () => {
+            const result = await createLeakPost(data);
+            if (!result.ok) {
+                setMessage({ text: result.error ?? "Não foi possível salvar.", isError: true });
+                return;
+            }
+            setMessage({
+                text: publishAt ? "Leak agendado! Ele aparece no feed na hora marcada." : "Leak publicado!",
+                slug: publishAt ? undefined : result.slug,
+            });
+            form.reset();
+            setHasTeaser(false);
+        });
     }
 
     return (
@@ -79,6 +100,24 @@ export function LeakScheduler() {
                         {errors.body}
                     </p>
                 )}
+            </div>
+
+            <div className="leak-scheduler__field">
+                <label className="leak-scheduler__label" htmlFor={`${uid}-images`}>
+                    Imagens (opcional)
+                </label>
+                <input
+                    id={`${uid}-images`}
+                    name="images"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    multiple
+                    className="leak-scheduler__file"
+                    aria-describedby={`${uid}-images-hint`}
+                />
+                <p id={`${uid}-images-hint`} className="leak-scheduler__hint">
+                    Até 5 imagens de 5 MB. Com teaser, o público vê só uma versão desfocada até a hora da revelação.
+                </p>
             </div>
 
             <div className="leak-scheduler__row">
@@ -140,10 +179,15 @@ export function LeakScheduler() {
             )}
 
             <div className="leak-scheduler__actions" aria-live="polite">
-                <Button type="submit" variant="primary">
+                <Button type="submit" variant="primary" isLoading={isSaving}>
                     Salvar leak
                 </Button>
-                {message && <p className="leak-scheduler__success">{message}</p>}
+                {message && (
+                    <p className={message.isError ? "leak-scheduler__error" : "leak-scheduler__success"} role={message.isError ? "alert" : "status"}>
+                        {message.text}{" "}
+                        {message.slug && <Link href={`/post/${message.slug}`}>Ver no site</Link>}
+                    </p>
+                )}
             </div>
         </form>
     );

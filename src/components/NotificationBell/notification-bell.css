@@ -1,0 +1,39 @@
+/* ---------- Block: notification-bell ---------- */
+/* Mesmo formato do botão de tema, ao lado dele. */
+.notification-bell {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--touch-target);
+    height: var(--touch-target);
+    flex-shrink: 0;
+    border: var(--border-width) solid var(--color-border-input);
+    border-radius: var(--radius);
+    color: var(--color-text);
+    transition: background-color var(--transition-hover);
+}
+
+.notification-bell:hover {
+    background-color: var(--color-surface-raised);
+}
+
+/* Contador laranja (CTA da marca), texto escuro: 9:1. */
+.notification-bell__count {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 4px;
+    border: 2px solid var(--color-header-bg);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-secondary);
+    color: var(--color-on-secondary);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-bold);
+    line-height: 1;
+}

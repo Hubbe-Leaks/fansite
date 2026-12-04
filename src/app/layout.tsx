@@ -53,6 +53,7 @@ export async function generateViewport(): Promise<Viewport> {
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
     const [viewer, cookieStore] = await Promise.all([services.auth.getViewer(), cookies()]);
+    const unreadNotifications = viewer ? await services.notifications.unreadCount() : 0;
     const theme = parseTheme(cookieStore.get(THEME_COOKIE)?.value);
 
     return (
@@ -61,7 +62,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
                 <a className="skip-link" href="#main-content">
                     Pular para o conteúdo
                 </a>
-                <SiteHeader viewer={viewer} theme={theme} />
+                <SiteHeader viewer={viewer} theme={theme} unreadNotifications={unreadNotifications} />
                 <main id="main-content" className="site-main" tabIndex={-1}>
                     {children}
                 </main>

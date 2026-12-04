@@ -4,6 +4,7 @@
 // Valida aqui (feedback rápido) e no banco (trigger guard_profile_update), que é a garantia real.
 import { revalidatePath } from "next/cache";
 import { isLikeStyleUnlocked, LIKE_STYLE_OPTIONS, MAX_PROFILE_IMAGE_SIZE_MB, PROFILE_IMAGE_TYPES } from "@/lib/constants";
+import { toSafeWebp } from "@/lib/images";
 import { isHexColor } from "@/lib/nickColor";
 import { services } from "@/lib/services";
 import type { LikeStyle, ProfileImageKind } from "@/types";
@@ -105,20 +106,19 @@ export async function saveProfileImage(formData: FormData): Promise<SaveImageRes
 
     let image: Buffer;
     try {
-        const sharp = (await import("sharp")).default;
         const size = IMAGE_SIZES[kind];
-        image = await sharp(Buffer.from(await file.arrayBuffer()))
-            .rotate()
-            .resize(size.width, size.height, { fit: "cover", position: "attention" })
-            .webp({ quality: 80 })
-            .toBuffer();
+        image = (await toSafeWebp(Buffer.from(await file.arrayBuffer()), { width: size.width, height: size.height, fit: "cover" })).data;
     } catch {
-        return { ok: false, error: "Não conseguimos ler essa imagem. Tente outro arquivo." };
+        return { ok: false, error: "Não conseguimos ler essa imagem. Use um JPG, PNG ou WebP válido." };
     }
 
-    const url = await services.profiles.updateProfileImage(viewer.id, kind, image);
-    revalidatePath("/", "layout");
-    return { ok: true, url };
+    try {
+        const url = await services.profiles.updateProfileImage(viewer.id, kind, image);
+        revalidatePath("/", "layout");
+        return { ok: true, url };
+    } catch (error) {
+        return { ok: false, error: error instanceof Error ? error.message : "Não foi possível salvar a imagem agora." };
+    }
 }
 
 export async function removeProfileImage(kind: ProfileImageKind): Promise<SaveImageResult> {
@@ -129,7 +129,11 @@ export async function removeProfileImage(kind: ProfileImageKind): Promise<SaveIm
     if (kind !== "avatar" && kind !== "banner") {
         return { ok: false, error: "Tipo de imagem inválido." };
     }
-    await services.profiles.updateProfileImage(viewer.id, kind, null);
+    try {
+        await services.profiles.updateProfileImage(viewer.id, kind, null);
+    } catch (error) {
+        return { ok: false, error: error instanceof Error ? error.message : "Não foi possível remover agora." };
+    }
     revalidatePath("/", "layout");
     return { ok: true, url: null };
 }

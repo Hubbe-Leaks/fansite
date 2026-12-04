@@ -33,6 +33,8 @@ LOGO = Path(sys.argv[2])
 
 pdfmetrics.registerFont(TTFont("Ubuntu", str(HERE / "fonts" / "Ubuntu-Regular.ttf")))
 pdfmetrics.registerFont(TTFont("Ubuntu-Bold", str(HERE / "fonts" / "Ubuntu-Bold.ttf")))
+# Sem isto, <b> dentro do texto não fica em negrito.
+pdfmetrics.registerFontFamily("Ubuntu", normal="Ubuntu", bold="Ubuntu-Bold", italic="Ubuntu", boldItalic="Ubuntu-Bold")
 
 # Paleta do tema claro do site
 NAVY = colors.HexColor("#103B5D")
@@ -348,6 +350,9 @@ def build():
         "Registro de dias seguidos de acesso, necessário para “Sempre por aqui”.",
         "Retirada automática das insígnias ganhas com farm (o campo já existe no banco).",
         "No site de teste (dados de exemplo) as curtidas liberam por quantidade de insígnias; no banco real, pela insígnia certa da tabela.",
+        "Recém-chegado ainda não é dada automaticamente na confirmação do e-mail.",
+        "<b>Punições</b> (advertir, suspender, banir) também estão em aberto: a escada da página de regras é provisória. "
+        "Lista completa de perguntas em docs/em-aberto.md.",
     ]
     story.append(KeepTogether([Paragraph("Ainda em aberto", h2), Spacer(1, 1 * mm)] + bullets(pending, "#995900")))
 

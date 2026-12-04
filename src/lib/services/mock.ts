@@ -15,10 +15,16 @@ import {
 import { dayKey } from "@/lib/calendar";
 import { saveMockMedia } from "@/lib/mock/media";
 import { SUPER_LIKES_PER_DAY } from "@/lib/constants";
-import type { Viewer } from "@/types";
+import type { AppNotification, Viewer } from "@/types";
 import type { Services } from "./types";
 
 export const MOCK_SESSION_COOKIE = "leaks_mock_session";
+
+const mockNotifications: AppNotification[] = [
+    { id: "n-1", kind: "post_approved", postSlug: "quarto-jardim-suspenso", reason: null, createdAt: new Date(Date.now() - 3600_000).toISOString(), isRead: false },
+    { id: "n-2", kind: "post_rejected", postSlug: null, reason: "off_topic", createdAt: new Date(Date.now() - 86400_000).toISOString(), isRead: true },
+];
+let mockReadAll = false;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 function normalize(text: string): string {
@@ -144,6 +150,14 @@ export const mockServices: Services = {
             return url;
         },
     },
+    interactions: {
+        // MOCK: as interações só respondem na tela (atualização otimista); nada é gravado.
+        async togglePostLike() {},
+        async toggleCommentLike() {},
+        async addComment() {},
+        async reportComment() {},
+        async submitProfilePost() {},
+    },
     moderation: {
         async listQueue() {
             return mockQueue;
@@ -153,6 +167,14 @@ export const mockServices: Services = {
         },
         async listLog() {
             return mockLog;
+        },
+        // MOCK: as decisões só mudam a tela; nada é gravado.
+        async approve() {},
+        async reject() {},
+        async undo() {},
+        async resolveReport() {},
+        async createLeak(input) {
+            return input.title;
         },
     },
     auth: {
@@ -176,6 +198,18 @@ export const mockServices: Services = {
                 superLikesLeft: Math.max(0, SUPER_LIKES_PER_DAY - superLikesUsedToday(author.id).length),
                 role: author.role,
             };
+        },
+    },
+    notifications: {
+        // MOCK: avisos de exemplo para quem está logado; "lido" fica só na memória do servidor.
+        async list() {
+            return mockNotifications.map((item) => ({ ...item, isRead: item.isRead || mockReadAll }));
+        },
+        async unreadCount() {
+            return mockReadAll ? 0 : mockNotifications.filter((item) => !item.isRead).length;
+        },
+        async markAllRead() {
+            mockReadAll = true;
         },
     },
     tracking: {

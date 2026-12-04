@@ -7,7 +7,7 @@ export default function robots(): MetadataRoute.Robots {
             userAgent: "*",
             allow: "/",
             // Áreas privadas e utilitárias. Login, busca e filtros usam noindex/canonical no próprio HTML.
-            disallow: ["/panel", "/settings", "/api", "/design-system"],
+            disallow: ["/panel", "/settings", "/notifications", "/api", "/design-system"],
         },
         sitemap: `${siteUrl()}/sitemap.xml`,
         host: siteUrl(),

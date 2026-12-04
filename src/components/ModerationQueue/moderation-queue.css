@@ -5,6 +5,11 @@
     gap: var(--space-4);
 }
 
+.moderation-queue__error {
+    color: var(--color-danger-text);
+    font-weight: var(--font-weight-bold);
+}
+
 .moderation-queue__toast {
     display: flex;
     flex-wrap: wrap;
@@ -145,4 +150,11 @@
     .queue-card {
         padding: var(--space-5);
     }
+}
+
+/* Aviso de desfazer + erro, um abaixo do outro. */
+.moderation-queue__status {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
 }

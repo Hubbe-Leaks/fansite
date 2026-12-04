@@ -649,6 +649,24 @@ create policy "autor vê as próprias" on posts for select using (author_id = au
 create policy "equipe vê tudo" on posts for select using (current_role_is_staff());
 create policy "membro publica com perfil" on posts for insert to authenticated
     with check (author_id = auth.uid() and not is_anonymous and status = 'new' and not is_leak and not is_pinned);
+
+-- Campos que só o servidor/equipe define: quem publica pelo site não consegue preenchê-los.
+create function sanitize_member_post() returns trigger
+language plpgsql as $$
+begin
+    if current_role_is_staff() or current_setting('leaks.system', true) = 'on' or auth.uid() is null then
+        return new;
+    end if;
+    new.approved_at := null;
+    new.scheduled_at := null;
+    new.teaser_until := null;
+    new.tracking_code_hash := null;
+    new.rejection_reason := null;
+    new.submitted_at := now();
+    return new;
+end;
+$$;
+create trigger posts_sanitize_member before insert on posts for each row execute function sanitize_member_post();
 create policy "equipe modera" on posts for update using (current_role_is_staff());
 create policy "admin apaga" on posts for delete using (current_role_is_admin());
 -- Publicações anônimas e posts LEAK são inseridos SÓ pelo servidor com a service role.
@@ -660,11 +678,15 @@ create policy "imagens de posts aprovados" on post_images for select using (
 );
 
 -- comentários
+-- Só comentários de posts públicos (aprovados e já publicados); autor e equipe veem os próprios/ocultos.
 create policy "comentários visíveis" on comments for select using (
-    (not is_hidden and removed_at is null) or author_id = auth.uid() or current_role_is_staff()
+    ((not is_hidden and removed_at is null) and exists (select 1 from public_posts pp where pp.id = post_id))
+    or author_id = auth.uid() or current_role_is_staff()
 );
 create policy "membro comenta" on comments for insert to authenticated with check (
     author_id = auth.uid()
+    -- Não dá para comentar em post que não está público (novo, reprovado, agendado ou em teaser).
+    and exists (select 1 from public_posts pp where pp.id = post_id and pp.body is not null)
     and not exists (select 1 from profiles where id = auth.uid() and (banned_at is not null or suspended_until > now()))
 );
 create policy "equipe modera comentários" on comments for update using (current_role_is_staff());
@@ -673,11 +695,16 @@ create policy "equipe modera comentários" on comments for update using (current
 create policy "curtidas públicas" on post_likes for select using (true);
 create policy "membro curte" on post_likes for insert to authenticated with check (
     user_id = auth.uid()
+    and exists (select 1 from public_posts pp where pp.id = post_id)
     and not exists (select 1 from profiles where id = auth.uid() and (banned_at is not null or suspended_until > now()))
 );
 create policy "membro descurte" on post_likes for delete using (user_id = auth.uid());
 create policy "curtidas de comentário públicas" on comment_likes for select using (true);
-create policy "membro curte comentário" on comment_likes for insert to authenticated with check (user_id = auth.uid());
+create policy "membro curte comentário" on comment_likes for insert to authenticated with check (
+    user_id = auth.uid()
+    and exists (select 1 from comments c join public_posts pp on pp.id = c.post_id where c.id = comment_id and not c.is_hidden and c.removed_at is null)
+    and not exists (select 1 from profiles where id = auth.uid() and (banned_at is not null or suspended_until > now()))
+);
 create policy "membro descurte comentário" on comment_likes for delete using (user_id = auth.uid());
 create policy "última curtida pública" on post_last_like for select using (true);
 -- super curtidas: cada pessoa vê as próprias; a escrita é só pela função give_super_like

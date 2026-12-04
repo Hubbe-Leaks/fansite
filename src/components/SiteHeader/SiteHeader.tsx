@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { Button } from "@/components/Button/Button";
+import { NotificationBell } from "@/components/NotificationBell/NotificationBell";
 import { ThemeToggle } from "@/components/ThemeToggle/ThemeToggle";
 import type { Theme } from "@/lib/theme";
 import type { Viewer } from "@/types";
@@ -12,9 +13,11 @@ import "./site-header.css";
 interface SiteHeaderProps {
     viewer: Viewer | null;
     theme: Theme;
+    /** Avisos não lidos de quem está logado. */
+    unreadNotifications?: number;
 }
 
-export function SiteHeader({ viewer, theme }: SiteHeaderProps) {
+export function SiteHeader({ viewer, theme, unreadNotifications = 0 }: SiteHeaderProps) {
     const isStaff = viewer?.role === "editor" || viewer?.role === "admin";
 
     return (
@@ -37,6 +40,7 @@ export function SiteHeader({ viewer, theme }: SiteHeaderProps) {
 
                 <div className="site-header__actions">
                     <ThemeToggle initialTheme={theme} />
+                    {viewer && <NotificationBell unread={unreadNotifications} />}
                     {viewer ? (
                         <UserMenu viewer={viewer} />
                     ) : (

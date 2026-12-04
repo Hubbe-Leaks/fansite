@@ -1,26 +1,33 @@
 "use server";
 
-// Ações de autenticação (MOCK). Com o Supabase, troque o corpo por
-// supabase.auth.signInWithPassword / signUp / signOut (veja docs/backend.md, passo 6).
+// Autenticação. Com LEAKS_DATA_SOURCE=supabase usa o Supabase Auth (sessão em cookies httpOnly);
+// sem isso, cai no login de exemplo (mock), que aceita qualquer senha.
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { mockAuthors } from "@/lib/mock/data";
+import { siteUrl } from "@/lib/seo";
 import { MOCK_SESSION_COOKIE } from "@/lib/services/mock";
+import { isSupabaseEnabled } from "@/lib/supabase/env";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export interface AuthFormState {
     error?: string;
     fieldErrors?: Partial<Record<"email" | "password" | "nickname" | "age" | "terms", string>>;
     /** Valores enviados (sem senha), para o formulário não perder o que foi digitado. */
     values?: { email?: string; nickname?: string };
+    /** Cadastro feito: falta confirmar o e-mail. */
+    notice?: string;
 }
 
 /** Aceita só caminhos internos (evita redirecionamento aberto). */
 function safeRedirect(value: FormDataEntryValue | null): string {
     const path = String(value ?? "");
-    return path.startsWith("/") && !path.startsWith("//") ? path : "/";
+    return path.startsWith("/") && !path.startsWith("//") && !path.startsWith("/\\") ? path : "/";
 }
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const NICKNAME_PATTERN = /^[A-Za-z0-9._-]{3,20}$/;
+const MAX_PASSWORD_LENGTH = 72; // limite do bcrypt usado pelo Supabase Auth
 
 async function startMockSession(authorId: string) {
     const store = await cookies();
@@ -34,18 +41,34 @@ async function startMockSession(authorId: string) {
 }
 
 export async function login(_state: AuthFormState, formData: FormData): Promise<AuthFormState> {
-    const email = String(formData.get("email") ?? "").trim();
+    const email = String(formData.get("email") ?? "").trim().toLowerCase();
     const password = String(formData.get("password") ?? "");
     const fieldErrors: AuthFormState["fieldErrors"] = {};
 
-    if (!EMAIL_PATTERN.test(email)) {
+    if (!EMAIL_PATTERN.test(email) || email.length > 254) {
         fieldErrors.email = "Digite um e-mail válido, como nome@exemplo.com.";
     }
-    if (password.length < 8) {
+    if (password.length < 8 || password.length > MAX_PASSWORD_LENGTH) {
         fieldErrors.password = "A senha tem pelo menos 8 caracteres.";
     }
     if (Object.keys(fieldErrors).length > 0) {
         return { fieldErrors, values: { email } };
+    }
+
+    if (isSupabaseEnabled()) {
+        const supabase = await createSupabaseServerClient();
+        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) {
+            if (error.code === "email_not_confirmed") {
+                return { error: "Confirme seu e-mail antes de entrar. O link está na sua caixa de entrada.", values: { email } };
+            }
+            if (error.status === 429) {
+                return { error: "Muitas tentativas seguidas. Espere alguns minutos e tente de novo.", values: { email } };
+            }
+            // Mensagem única para e-mail inexistente e senha errada: não revela quais e-mails têm conta.
+            return { error: "E-mail ou senha incorretos.", values: { email } };
+        }
+        redirect(safeRedirect(formData.get("redirectTo")));
     }
 
     // Mock — contas de exemplo (qualquer senha com 8+ caracteres):
@@ -65,19 +88,21 @@ export async function login(_state: AuthFormState, formData: FormData): Promise<
 }
 
 export async function signup(_state: AuthFormState, formData: FormData): Promise<AuthFormState> {
-    const email = String(formData.get("email") ?? "").trim();
+    const email = String(formData.get("email") ?? "").trim().toLowerCase();
     const password = String(formData.get("password") ?? "");
     const nickname = String(formData.get("nickname") ?? "").trim();
     const fieldErrors: AuthFormState["fieldErrors"] = {};
 
-    if (!/^[A-Za-z0-9._-]{3,20}$/.test(nickname)) {
+    if (!NICKNAME_PATTERN.test(nickname)) {
         fieldErrors.nickname = "Use de 3 a 20 caracteres: letras, números, ponto, hífen ou sublinhado.";
     }
-    if (!EMAIL_PATTERN.test(email)) {
+    if (!EMAIL_PATTERN.test(email) || email.length > 254) {
         fieldErrors.email = "Digite um e-mail válido, como nome@exemplo.com.";
     }
     if (password.length < 8) {
         fieldErrors.password = "Use pelo menos 8 caracteres.";
+    } else if (password.length > MAX_PASSWORD_LENGTH) {
+        fieldErrors.password = `Use no máximo ${MAX_PASSWORD_LENGTH} caracteres.`;
     }
     if (formData.get("age") !== "on") {
         fieldErrors.age = "É preciso ter a idade mínima para criar conta.";
@@ -89,11 +114,51 @@ export async function signup(_state: AuthFormState, formData: FormData): Promise
         return { fieldErrors, values: { email, nickname } };
     }
 
+    if (isSupabaseEnabled()) {
+        const supabase = await createSupabaseServerClient();
+        // Apelido é público: dá para avisar que já existe sem expor nada. (O banco também tem índice único.)
+        const { data: taken } = await supabase
+            .from("public_profiles")
+            .select("id")
+            .ilike("nickname", nickname.replace(/[\\%_]/g, "\\$&"))
+            .maybeSingle();
+        if (taken) {
+            return { fieldErrors: { nickname: "Esse apelido já está em uso. Escolha outro." }, values: { email, nickname } };
+        }
+
+        const { error } = await supabase.auth.signUp({
+            email,
+            password,
+            options: { data: { nickname }, emailRedirectTo: `${siteUrl()}/auth/confirm` },
+        });
+        if (error) {
+            if (error.code === "weak_password") {
+                return { fieldErrors: { password: "Senha fraca. Use uma senha mais longa e difícil de adivinhar." }, values: { email, nickname } };
+            }
+            if (error.status === 429) {
+                return { error: "Muitas tentativas seguidas. Espere alguns minutos e tente de novo.", values: { email, nickname } };
+            }
+            console.error("[auth] signup", error.code);
+            return { error: "Não foi possível criar a conta agora. Tente de novo em instantes.", values: { email, nickname } };
+        }
+        // Mesma resposta para e-mail novo ou já cadastrado (o Supabase não revela quais existem).
+        return {
+            notice: `Quase lá! Enviamos um link de confirmação para ${email}. Abra o e-mail para ativar a conta.`,
+            values: { email, nickname },
+        };
+    }
+
     await startMockSession(mockAuthors.lucas.id);
     redirect("/?welcome=1");
 }
 
 export async function logout() {
+    if (isSupabaseEnabled()) {
+        const supabase = await createSupabaseServerClient();
+        // scope "local": encerra só este navegador.
+        await supabase.auth.signOut({ scope: "local" });
+        redirect("/");
+    }
     const store = await cookies();
     store.delete(MOCK_SESSION_COOKIE);
     redirect("/");

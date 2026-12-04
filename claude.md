@@ -253,3 +253,13 @@ Todo código deve ser escrito pensando em performance, com meta mínima de **90/
 - Botões e links com nome acessível; áreas de toque com no mínimo 48×48px no mobile.
 - Hierarquia de títulos correta (`h1` único, sem pular níveis).
 - `meta description` e `title` em todas as páginas.
+
+## 8. Custo zero (obrigatório)
+
+Tudo no projeto deve ser **100% gratuito** e **não pode consumir créditos, tokens, dinheiro nem cota paga de nada**:
+
+- Só serviços em plano gratuito (ex.: Supabase Free ou local via Docker, Vercel Hobby, Cloudflare Turnstile) e bibliotecas open source.
+- Nada de recurso pago ou "pago por uso": add-ons, planos Pro, transformação de imagens do Supabase, APIs de IA ou qualquer API cobrada por chamada/token.
+- Processamento (imagens, desfoque, redimensionamento) feito no nosso servidor com ferramentas gratuitas (ex.: `sharp`).
+- Respeitar os limites do plano gratuito (ex.: Supabase Free: 500 MB de banco, 1 GB de Storage; projetos inativos são pausados).
+- Se algo só existir pago, **avisar antes** e propor uma alternativa gratuita.

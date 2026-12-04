@@ -1,0 +1,83 @@
+/* ---------- Block: notification-list ---------- */
+.notification-list {
+    display: flex;
+    flex-direction: column;
+    border: var(--border-width) solid var(--color-divider);
+    border-radius: var(--radius);
+    background-color: var(--color-surface);
+    overflow: hidden;
+}
+
+.notification-list__item {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border-bottom: var(--border-width) solid var(--color-divider);
+}
+
+.notification-list__item:last-child {
+    border-bottom: 0;
+}
+
+/* Não lido: faixa azul à esquerda (além do selo "Novo", para não depender só da cor). */
+.notification-list__item--unread {
+    border-left: 4px solid var(--color-accent);
+    background-color: var(--color-surface-raised);
+}
+
+.notification-list__icon {
+    flex-shrink: 0;
+    color: var(--color-text-muted);
+}
+
+.notification-list__icon--post_approved {
+    color: var(--color-success-text);
+}
+
+.notification-list__icon--post_rejected {
+    color: var(--color-danger-text);
+}
+
+.notification-list__content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+}
+
+.notification-list__text {
+    font-size: var(--font-size-sm);
+}
+
+.notification-list__link {
+    color: var(--color-accent);
+    font-weight: var(--font-weight-bold);
+}
+
+.notification-list__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.notification-list__time {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+}
+
+.notification-list__empty {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    padding: var(--space-5) var(--space-4);
+    border: var(--border-width) solid var(--color-divider);
+    border-radius: var(--radius);
+    background-color: var(--color-surface);
+    color: var(--color-text-muted);
+}
+
+.notification-list__empty-icon {
+    flex-shrink: 0;
+}

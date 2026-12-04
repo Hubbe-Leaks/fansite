@@ -1,0 +1,38 @@
+# Em aberto — decisões que ainda serão definidas
+
+Lista única do que **não deve ser implementado** até a definição. Ao decidir, atualize este arquivo, o código e
+`docs/insignias-e-recompensas.pdf` (gerado por `scripts/build-badges-pdf.py`).
+
+## 1. Punições (a definir)
+
+**Situação:** em aberto. Não há tela nem ação de punir no painel.
+
+O que já existe e pode ser reaproveitado quando for decidido:
+
+- Tabela `sanctions` (tipos `notice`, `warning`, `suspension`, `ban`) e colunas `suspended_until` / `banned_at` em `profiles`.
+- A RLS já bloqueia comentar e curtir de quem está suspenso ou banido; banido não aparece em `public_profiles`.
+- O registro de ações já conhece "Advertiu", "Suspendeu" e "Baniu".
+- A página `/rules` descreve uma escada provisória (Advertência 1 → Advertência 2 → Suspensão → banimento), que **precisa ser
+  confirmada ou reescrita** junto com a decisão.
+
+Perguntas para decidir:
+
+- Quais degraus existem e quantas advertências levam a cada um?
+- Quanto dura a suspensão? O que a pessoa suspensa ainda pode fazer (ler, publicar, editar perfil)?
+- Quem pode aplicar cada punição (editor ou só admin)? Banimento precisa de dois da equipe?
+- A pessoa recebe aviso em `/notifications` com o motivo? Existe recurso/contestação?
+- Advertências expiram com o tempo?
+- Banimento por farm retira insígnias (o campo `revoked_at` já existe)?
+
+## 2. Insígnias e recompensas (a confirmar)
+
+**Situação:** implementado com regras **propostas**, ainda não confirmadas. Detalhes em `docs/insignias-e-recompensas.pdf`.
+
+- Regras de desbloqueio da cor do nick: nível 1 = 3 insígnias Bronze, nível 2 = 2 Prata ou Ouro, nível 3 = 2 Ouro.
+- Concessão automática de **Verificado** (depende do vínculo com o Hubbe) e de **Fundador** (500 primeiras contas confirmadas).
+  Sem Fundador, a super curtida "Fundador" fica sem dono.
+- Registro de dias seguidos de acesso, necessário para **Sempre por aqui**.
+- Retirada automática das insígnias ganhas com farm.
+- Recém-chegado: hoje não é dada automaticamente na confirmação do e-mail.
+- No mock, curtidas personalizadas liberam por quantidade de insígnias; no banco, pela insígnia específica.
+- Ícones de todas as insígnias e recompensas (22 a desenhar).

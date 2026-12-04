@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<body style="margin:0;padding:24px;background:#eef3f9;font-family:Ubuntu,Arial,sans-serif;color:#103b5d;">
+    <div style="max-width:480px;margin:0 auto;padding:24px;border-radius:10px;background:#ffffff;">
+        <h1 style="margin:0 0 12px;font-size:20px;">Confirme seu e-mail no Leaks</h1>
+        <p style="margin:0 0 16px;font-size:16px;line-height:1.5;">
+            Falta só um passo para ativar sua conta. Toque no botão abaixo para confirmar este e-mail.
+        </p>
+        <p style="margin:0 0 16px;">
+            <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=email"
+               style="display:inline-block;padding:12px 20px;border-radius:10px;background:#f7a21b;color:#1e1e1e;font-weight:bold;text-decoration:none;">
+                Confirmar e-mail
+            </a>
+        </p>
+        <p style="margin:0;font-size:14px;line-height:1.5;color:#4a6280;">
+            Não criou conta no Leaks? Ignore este e-mail: nada acontece sem a confirmação.<br>
+            Leaks é um fansite feito por fãs e não faz parte do Hubbe Hotel.
+        </p>
+    </div>
+</body>
+</html>

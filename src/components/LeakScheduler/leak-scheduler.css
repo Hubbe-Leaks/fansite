@@ -60,6 +60,16 @@
     accent-color: var(--color-accent);
 }
 
+.leak-scheduler__file {
+    min-height: var(--touch-target);
+    padding: var(--space-2);
+    border: var(--border-width) dashed var(--color-border-input);
+    border-radius: var(--radius);
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-size: var(--font-size-sm);
+}
+
 .leak-scheduler__hint {
     color: var(--color-text-muted);
     font-size: var(--font-size-sm);

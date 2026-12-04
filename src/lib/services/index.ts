@@ -1,9 +1,11 @@
 import "server-only";
+import { isSupabaseEnabled } from "@/lib/supabase/env";
 import { mockServices } from "./mock";
+import { supabaseServices } from "./supabase";
 import type { Services } from "./types";
 
-// Ponto único de troca: quando o Supabase estiver pronto, exporte aqui a implementação real
-// (ex.: `supabaseServices` em ./supabase.ts) mantendo as mesmas interfaces.
-export const services: Services = mockServices;
+// Ponto único de troca: LEAKS_DATA_SOURCE=supabase (com SUPABASE_URL e SUPABASE_ANON_KEY) usa o banco;
+// sem isso, o site roda com os dados de exemplo (mock).
+export const services: Services = isSupabaseEnabled() ? supabaseServices : mockServices;
 
 export type * from "./types";

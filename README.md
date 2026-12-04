@@ -11,11 +11,14 @@ npm run build && npm start
 npm run optimize:brand # regera logo/ícones WebP a partir de ../logo
 ```
 
-## Testar com dados mock
+## Fonte dos dados: Supabase local ou mock
 
-Hoje tudo roda com dados falsos (`src/lib/mock/data.ts`). No login, qualquer senha com 8+ caracteres funciona:
+- **Supabase local** (com o Docker aberto): `npm run db:start` e, no `.env.local`, `LEAKS_DATA_SOURCE=supabase` + `SUPABASE_URL` + `SUPABASE_ANON_KEY`
+  (valores de `npm run db:status`). O `supabase/seed.sql` cria as contas abaixo com a senha `leaks123` e e-mails já confirmados.
+  Cadastros novos recebem o e-mail de confirmação no Mailpit local: http://127.0.0.1:54324. Painel do banco: http://127.0.0.1:54323.
+- **Mock** (sem banco): deixe `LEAKS_DATA_SOURCE` vazio. Os dados vêm de `src/lib/mock/data.ts` e qualquer senha com 8+ caracteres entra.
 
-Senha de exemplo: `leaks123`.
+Senha de exemplo: `leaks123` (só para o banco local; nunca use contas de exemplo em produção).
 
 | E-mail | Entra como | Para testar |
 |---|---|---|
@@ -24,12 +27,12 @@ Senha de exemplo: `leaks123`.
 | `solido@leaks.com` | **@Mari.Cores** — Membro | Recompensa "Cor do nick livre" desbloqueada (nick rosa) |
 | `brilho@leaks.com` | **@Nina.Brilho** — Membro | Nível 2 "Nick brilhante" desbloqueado (azul com brilho) |
 | `gradiente@leaks.com` | **@LendaDoHotel** — Membro | Recompensa máxima "Nick gradiente" desbloqueada (laranja → roxo) |
-| qualquer outro | **@Rafa.Raros** — Membro | Membro comum |
+| `rafa@leaks.com` (no mock: qualquer outro) | **@Rafa.Raros** — Membro | Membro comum (com super curtida Coração azul) |
 
 A cor do nick é escolhida no **perfil → Editar perfil → Cor do nick** (avatar no cabeçalho → Ver perfil).
 No mock a escolha fica na memória do servidor: reiniciar o `npm start` volta às cores originais.
 
-Códigos de acompanhamento de exemplo em `/track`: `HL-7Q2K` (aprovada), `HL-R3J8` (reprovada).
+Códigos de acompanhamento de exemplo em `/track` (só no mock): `HL-7Q2K` (aprovada), `HL-R3J8` (reprovada). Com o Supabase, use o código `HL-XXXX-XXXX` recebido ao publicar como Anônimo; a verificação anti-robô usa as chaves de teste da Cloudflare, que sempre aprovam.
 
 ## Onde está cada coisa
 

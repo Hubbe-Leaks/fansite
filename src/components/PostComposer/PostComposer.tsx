@@ -10,6 +10,7 @@ import { Icon } from "@/components/Icon/Icon";
 import { NickName } from "@/components/NickName/NickName";
 import { QuotedPost } from "@/components/QuotedPost/QuotedPost";
 import { Tag } from "@/components/Tag/Tag";
+import { Turnstile } from "@/components/Turnstile/Turnstile";
 import { CATEGORIES, CATEGORY_LABELS, MAX_IMAGE_SIZE_MB, MAX_IMAGES_PER_POST } from "@/lib/constants";
 import type { PostCategory, PublishMode, QuotedPostSummary, SubmitResult, Viewer } from "@/types";
 import "./post-composer.css";
@@ -28,6 +29,8 @@ interface SelectedImage {
 type Outcome = { kind: "profile" } | { kind: "anonymous"; trackingCode: string };
 
 const DEVICE_TOKEN_KEY = "leaks_device_token";
+/** Chave pública do Cloudflare Turnstile (gratuito). Vazia = sem verificação (modo de exemplo). */
+const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "";
 
 /** Token aleatório do dispositivo para o limite de envios anônimos. Não contém IP nem conta. */
 function getDeviceToken(): string {
@@ -86,10 +89,11 @@ function ComposerSuccess({ outcome, onDismiss }: { outcome: Outcome; onDismiss: 
                 {outcome.kind === "anonymous" ? (
                     <p className="post-composer__success-text">
                         Ela vai para a fila da equipe. Guarde este código para{" "}
-                        <Link className="post-composer__success-link" href={`/track?code=${outcome.trackingCode}`}>
+                        <Link className="post-composer__success-link" href="/track">
                             acompanhar a aprovação
                         </Link>:{" "}
-                        <strong className="post-composer__code">{outcome.trackingCode}</strong>. Ele não fica salvo na sua conta.
+                        <strong className="post-composer__code">{outcome.trackingCode}</strong>. Anote ou tire um print: ele não fica
+                        salvo em lugar nenhum e não dá para recuperar.
                     </p>
                 ) : (
                     <p className="post-composer__success-text">
@@ -134,6 +138,8 @@ function ComposerForm({ viewer, replyTo, onSubmitted }: ComposerFormProps) {
     const [mode, setMode] = useState<PublishMode | null>(null);
     const [errors, setErrors] = useState<{ body?: string; category?: string; images?: string; form?: string }>({});
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+    const [turnstileReset, setTurnstileReset] = useState(0);
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     // Libera as URLs de prévia ao desmontar.
@@ -214,12 +220,22 @@ function ComposerForm({ viewer, replyTo, onSubmitted }: ComposerFormProps) {
         }
         images.forEach((image) => formData.append("images", image.file));
 
+        if (mode === "anonymous" && TURNSTILE_SITE_KEY) {
+            if (!turnstileToken) {
+                setErrors({ form: "Conclua a verificação contra robôs, logo acima do botão, para publicar." });
+                return;
+            }
+            formData.set("cf-turnstile-response", turnstileToken);
+        }
+
         setIsSubmitting(true);
         try {
             if (mode === "anonymous") {
                 const result = await submitAnonymous(formData);
                 if (!result.ok || !result.trackingCode) {
                     setErrors({ form: result.error ?? "Não foi possível enviar. Tente de novo." });
+                    // Cada verificação vale para um envio: pede outra.
+                    setTurnstileReset((value) => value + 1);
                     return;
                 }
                 onSubmitted({ kind: "anonymous", trackingCode: result.trackingCode });
@@ -508,6 +524,10 @@ function ComposerForm({ viewer, replyTo, onSubmitted }: ComposerFormProps) {
                         </div>
                     ) : (
                         <p className="post-composer__placeholder">Escolha como aparecer na etapa 2 para ver a prévia.</p>
+                    )}
+
+                    {mode === "anonymous" && TURNSTILE_SITE_KEY && (
+                        <Turnstile siteKey={TURNSTILE_SITE_KEY} onToken={setTurnstileToken} resetKey={turnstileReset} />
                     )}
 
                     {errors.form && (

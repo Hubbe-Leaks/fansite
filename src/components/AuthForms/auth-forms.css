@@ -19,6 +19,15 @@
     gap: var(--space-3);
 }
 
+.auth-form__success {
+    padding: var(--space-4);
+    border-left: 4px solid var(--color-success-text);
+    border-radius: var(--radius);
+    background-color: var(--color-surface-raised);
+    color: var(--color-text);
+    font-weight: var(--font-weight-bold);
+}
+
 .auth-form__error {
     padding: var(--space-3);
     border-radius: var(--radius);

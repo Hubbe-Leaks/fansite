@@ -63,6 +63,20 @@ export function LoginForm({ redirectTo }: { redirectTo?: string }) {
 export function SignupForm() {
     const [state, action, isPending] = useActionState(signup, INITIAL_STATE);
 
+    // Cadastro enviado: troca o formulário pelo próximo passo (confirmar o e-mail).
+    if (state.notice) {
+        return (
+            <div className="auth-form">
+                <p className="auth-form__success" role="status">
+                    {state.notice}
+                </p>
+                <p className="auth-form__switch">
+                    Já confirmou? <Link href="/login">Entrar</Link>
+                </p>
+            </div>
+        );
+    }
+
     return (
         <form className="auth-form" action={action} noValidate>
             <p className="auth-form__notice">{FANSITE_DISCLAIMER}</p>
@@ -103,6 +117,12 @@ export function SignupForm() {
                     <Link href="/privacy">Política de Privacidade</Link>.
                 </CheckField>
             </div>
+
+            {state.error && (
+                <p className="auth-form__error" role="alert">
+                    {state.error}
+                </p>
+            )}
 
             <Button type="submit" variant="primary" fullWidth isLoading={isPending}>
                 Criar conta

@@ -176,7 +176,17 @@ export interface CommentReport {
 export interface ModerationLogEntry {
     id: string;
     actorNickname: string;
-    action: "approved" | "approved_with_edits" | "rejected" | "deleted" | "warned" | "suspended" | "banned" | "scheduled";
+    action:
+        | "approved"
+        | "approved_with_edits"
+        | "rejected"
+        | "reopened"
+        | "deleted"
+        | "restored"
+        | "warned"
+        | "suspended"
+        | "banned"
+        | "scheduled";
     targetLabel: string;
     createdAt: string;
 }
@@ -195,6 +205,16 @@ export interface SubmitResult {
     /** Código de acompanhamento (só para anônimas), ex.: HL-7Q2K. */
     trackingCode?: string;
     error?: string;
+}
+
+/** Aviso para a pessoa (ex.: "sua publicação foi aprovada"). */
+export interface AppNotification {
+    id: string;
+    kind: "post_approved" | "post_rejected" | "other";
+    postSlug: string | null;
+    reason: RejectionReason | null;
+    createdAt: string;
+    isRead: boolean;
 }
 
 export interface TrackingStatus {

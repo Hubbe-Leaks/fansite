@@ -54,3 +54,13 @@ export function formatRelative(iso: string, now = Date.now()): { short: string; 
     const date = shortDateFormatter.format(new Date(iso));
     return { short: date, long: `em ${formatDateTime(iso)}` };
 }
+
+/** Texto → trecho de URL: sem acento, minúsculo, só letras, números e hífen. */
+export function slugify(text: string): string {
+    return text
+        .normalize("NFD")
+        .replace(/[̀-ͯ]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+}
