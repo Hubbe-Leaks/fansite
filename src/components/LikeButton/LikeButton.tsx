@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, useTransition, type ReactNode, type Ref } from "react";
 import type { SuperLikeResult } from "@/app/actions/interactions";
 import { Icon } from "@/components/Icon/Icon";
-import { SUPER_LIKE_LOOKS, SUPER_LIKES_PER_DAY } from "@/lib/constants";
+import { SUPER_LIKE_LOOKS, SUPER_LIKES_ENABLED, SUPER_LIKES_PER_DAY } from "@/lib/constants";
 import { formatNumber } from "@/lib/format";
 import { setSuperLikesLeft, useSuperLikesLeft } from "@/lib/superLikeStore";
 import type { LikeStyle } from "@/types";
@@ -35,7 +35,8 @@ interface LikeState {
     lastLike: { nickname: string; style: LikeStyle } | null;
 }
 
-const isSuper = (style: LikeStyle | undefined): style is SuperStyle => Boolean(style) && style !== "default";
+// Com as super curtidas desligadas, uma super antiga aparece como curtida comum (sem selo, cor nem explosão).
+const isSuper = (style: LikeStyle | undefined): style is SuperStyle => SUPER_LIKES_ENABLED && Boolean(style) && style !== "default";
 
 export function LikeButton({
     count,

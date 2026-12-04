@@ -52,6 +52,8 @@
     --color-banner-bg: var(--color-surface-raised);
     --color-header-bg: var(--color-bg);
     --color-banner-text: var(--color-white);
+    /* Desenhos finos do fundo do feed (decorativos, bem sutis: não alteram o contraste do texto). */
+    --color-feed-pattern: rgb(255 255 255 / 6%);
 
     color-scheme: dark;
 
@@ -134,6 +136,7 @@
     --color-banner-bg: var(--color-navy);          /* branco sobre #103B5D: 11.63:1 */
     --color-banner-text: var(--color-white);
     --shadow-raised: 0 8px 24px rgb(16 59 93 / 15%);
+    --color-feed-pattern: rgb(16 59 93 / 8%);
 
     color-scheme: light;
 }

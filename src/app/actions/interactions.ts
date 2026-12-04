@@ -3,7 +3,7 @@
 // Interações da comunidade. Cada função valida a sessão; no Supabase, a RLS e os triggers do banco
 // conferem de novo (a contagem de insígnias/recompensas acontece lá, nunca no navegador).
 import { revalidatePath } from "next/cache";
-import { MIN_COMMENT_LENGTH, REJECTION_REASON_LABELS } from "@/lib/constants";
+import { MIN_COMMENT_LENGTH, REJECTION_REASON_LABELS, SUPER_LIKES_ENABLED } from "@/lib/constants";
 
 const MAX_COMMENT_LENGTH = 1000;
 import { services } from "@/lib/services";
@@ -53,6 +53,9 @@ export interface SuperLikeResult extends ActionResult {
 /** Super curtida: limite diário e estilo desbloqueado são conferidos aqui e no banco (give_super_like). */
 export async function superLikePost(postId: string): Promise<SuperLikeResult> {
     try {
+        if (!SUPER_LIKES_ENABLED) {
+            throw new Error("As super curtidas estão desativadas no momento.");
+        }
         const viewer = await requireViewer();
         if (viewer.likeStyle === "default") {
             throw new Error("Escolha uma curtida personalizada no seu perfil para dar super curtidas.");

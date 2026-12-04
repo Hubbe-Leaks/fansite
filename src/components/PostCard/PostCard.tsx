@@ -78,7 +78,6 @@ export function PostCard({ post, viewer, headingLevel = "h2", isDetail = false, 
                                 Destaque
                             </Tag>
                         )}
-                        {post.isLeak && <Tag variant="leak">Leak</Tag>}
                         <Tag variant={post.category === "rare" ? "rare" : "category"}>{CATEGORY_LABELS[post.category]}</Tag>
                     </div>
                 </header>

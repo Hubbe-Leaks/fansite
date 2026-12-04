@@ -12,7 +12,7 @@
     gap: var(--space-2);
     min-height: var(--touch-target);
     min-width: var(--touch-target);
-    padding: 0 var(--space-3);
+    padding: 0 var(--space-2);
     border: 0;
     border-radius: var(--radius);
     background-color: transparent;
@@ -24,7 +24,7 @@
 }
 
 .share-menu__toggle:hover {
-    color: var(--color-text);
+    color: var(--color-accent);
 }
 
 .share-menu__toggle--open {

@@ -8,6 +8,7 @@ import { CommentSection } from "@/components/CommentSection/CommentSection";
 import { Icon } from "@/components/Icon/Icon";
 import { LikeButton } from "@/components/LikeButton/LikeButton";
 import { ShareMenu } from "./ShareMenu";
+import { SUPER_LIKES_ENABLED } from "@/lib/constants";
 import { formatNumber } from "@/lib/format";
 import type { Comment, LikeStyle, Viewer } from "@/types";
 
@@ -101,7 +102,7 @@ export function PostActions({
                     onToggle={togglePostLike.bind(null, postId)}
                     label="Curtir publicação"
                     superLike={
-                        viewer && viewer.likeStyle !== "default"
+                        SUPER_LIKES_ENABLED && viewer && viewer.likeStyle !== "default"
                             ? { style: viewer.likeStyle, initialRemaining: viewer.superLikesLeft, onSuper: superLikePost.bind(null, postId) }
                             : null
                     }

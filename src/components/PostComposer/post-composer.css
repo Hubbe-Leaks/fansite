@@ -79,13 +79,10 @@
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-bold);
     cursor: pointer;
-    transition:
-        background-color var(--transition-hover),
-        color var(--transition-hover);
+    transition: color var(--transition-hover);
 }
 
 .post-composer__quick:hover {
-    background-color: var(--color-surface-raised);
     color: var(--color-accent);
 }
 

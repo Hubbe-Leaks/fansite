@@ -36,6 +36,12 @@ export function isLikeStyleUnlocked(style: LikeStyle, badgeCount: number): boole
 }
 
 /** Super curtidas por dia (estilo Discord Nitro). Curtidas normais são livres. */
+/**
+ * Super curtidas desligadas por enquanto (poluíam o feed); voltam numa versão mais elaborada.
+ * O banco e o código continuam prontos: basta trocar para `true`. Veja docs/em-aberto.md.
+ */
+export const SUPER_LIKES_ENABLED = false;
+
 export const SUPER_LIKES_PER_DAY = 3;
 
 /** Visual de cada super curtida: ícone da legenda, cor (classe) e partículas da explosão. */

@@ -7,7 +7,7 @@ import { LikeStylePicker } from "@/components/LikeStylePicker/LikeStylePicker";
 import { NickColorPicker } from "@/components/NickColorPicker/NickColorPicker";
 import { ProfileImageField } from "@/components/ProfileImageField/ProfileImageField";
 import { SettingsCard } from "@/components/SettingsCard/SettingsCard";
-import { SUPER_LIKES_PER_DAY } from "@/lib/constants";
+import { SUPER_LIKES_ENABLED, SUPER_LIKES_PER_DAY } from "@/lib/constants";
 import type { LikeStyle, Viewer } from "@/types";
 import "./profile-editor.css";
 
@@ -89,13 +89,16 @@ export function ProfileEditor({ viewer, bannerUrl, likeStyle, badgeCount, initia
                     <NickColorPicker viewer={viewer} />
                 </SettingsCard>
 
-                <SettingsCard
-                    title="Curtida personalizada"
-                    description={`O estilo das suas super curtidas: o coração ganha a cor dele e solta uma explosão. Você tem ${SUPER_LIKES_PER_DAY} por dia; curtidas normais continuam livres.`}
-                    headingLevel="h3"
-                >
-                    <LikeStylePicker current={likeStyle} badgeCount={badgeCount} />
-                </SettingsCard>
+                {/* Super curtidas desligadas por enquanto (SUPER_LIKES_ENABLED). */}
+                {SUPER_LIKES_ENABLED && (
+                    <SettingsCard
+                        title="Curtida personalizada"
+                        description={`O estilo das suas super curtidas: o coração ganha a cor dele e solta uma explosão. Você tem ${SUPER_LIKES_PER_DAY} por dia; curtidas normais continuam livres.`}
+                        headingLevel="h3"
+                    >
+                        <LikeStylePicker current={likeStyle} badgeCount={badgeCount} />
+                    </SettingsCard>
+                )}
             </div>
         </div>
     );

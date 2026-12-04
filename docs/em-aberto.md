@@ -54,3 +54,15 @@ Falta para retomar:
 - Autorização do Hubbe e confirmação de que o token é gratuito, sem cobrança por consulta.
 - Decisão sobre "nick próprio": (a) só selo; (b) nick do Leaks igual ao do Hubbe; (c) nicks do Hubbe reservados ao dono.
 - Decisão sobre "conquistas": a API não tem conquistas por usuário; mostrar emblemas atende?
+
+## 4. Super curtidas (desligadas)
+
+**Situação:** desligadas em 04/12/2026 porque poluíam o feed; voltam numa versão mais elaborada. Chave:
+`SUPER_LIKES_ENABLED` em `src/lib/constants.ts`.
+
+- Com a chave em `false`: some o botão "Super", o selo "Super curtida de @…", a cor/explosão no coração e o cartão
+  "Curtida personalizada" do perfil. A ação `superLikePost` recusa no servidor.
+- Continua pronto e intacto: banco (`super_likes`, `like_style`), serviços, `LikeBurst`, `LikeStylePicker` e as
+  recompensas de estilo de curtida (o PDF de insígnias ainda as descreve).
+- Ao retomar, definir: onde a super curtida aparece sem poluir o feed, limite diário, e se os estilos continuam
+  presos a insígnias.
