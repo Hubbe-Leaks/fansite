@@ -502,4 +502,22 @@
       // "format_options": "{\"keywordCase\":\"upper\",\"indent\":2,\"maxWidth\":180,\"commaStyle\":\"trailing\"}",
     }
   }
+  ,
+  // Valores só da nuvem (projeto de produção em São Paulo). O resto vem da configuração acima.
+  "remotes": {
+    "production": {
+      "project_id": "idimgygpmpkxaivsbpxz",
+      "auth": {
+        "site_url": "https://hubbeleaks.vercel.app",
+        // Caminho exato, sem curinga (evita redirecionamento aberto).
+        "additional_redirect_urls": ["https://hubbeleaks.vercel.app/auth/confirm"],
+        // Mantém os padrões da nuvem: código de 8 dígitos e MFA disponível.
+        "email": { "otp_length": 8 },
+        "mfa": { "totp": { "enroll_enabled": true, "verify_enabled": true } }
+      },
+      // Padrões do plano Free (não aumentar o pool) e sem vector storage.
+      "db": { "pooler": { "default_pool_size": 15, "max_client_conn": 200 } },
+      "storage": { "vector": { "enabled": false } }
+    }
+  }
 }
