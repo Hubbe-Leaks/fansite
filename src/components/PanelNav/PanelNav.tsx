@@ -5,20 +5,23 @@ import { usePathname } from "next/navigation";
 import type { Role } from "@/types";
 import "./panel-nav.css";
 
+// "Posts LEAK" e "Equipe" são só da conta oficial Leaks; os demais admins moderam.
 const LINKS = [
-    { href: "/panel", label: "Fila de publicações" },
-    { href: "/panel/leaks", label: "Posts LEAK" },
-    { href: "/panel/reports", label: "Denúncias" },
-    { href: "/panel/log", label: "Registro" },
+    { href: "/panel", label: "Fila de publicações", ownerOnly: false },
+    { href: "/panel/leaks", label: "Posts LEAK", ownerOnly: true },
+    { href: "/panel/reports", label: "Denúncias", ownerOnly: false },
+    { href: "/panel/team", label: "Equipe", ownerOnly: true },
+    { href: "/panel/log", label: "Registro", ownerOnly: false },
 ];
 
-export function PanelNav({ role }: { role: Role }) {
+export function PanelNav({ role, isOwner }: { role: Role; isOwner: boolean }) {
     const pathname = usePathname();
+    const roleLabel = isOwner ? "Conta oficial Leaks" : role === "admin" ? "Admin" : "Editor";
 
     return (
         <nav className="panel-nav" aria-label="Seções do painel">
             <ul className="panel-nav__list">
-                {LINKS.map((link) => {
+                {LINKS.filter((link) => isOwner || !link.ownerOnly).map((link) => {
                     const isActive = pathname === link.href;
                     return (
                         <li key={link.href}>
@@ -33,7 +36,7 @@ export function PanelNav({ role }: { role: Role }) {
                     );
                 })}
             </ul>
-            <p className="panel-nav__role">Você está como {role === "admin" ? "Admin" : "Editor"}.</p>
+            <p className="panel-nav__role">Você está como {roleLabel}.</p>
         </nav>
     );
 }

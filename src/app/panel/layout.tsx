@@ -24,7 +24,7 @@ export default async function PanelLayout({ children }: { children: ReactNode })
             <div className="panel__container">
                 <div className="panel__header">
                     <p className="panel__eyebrow">Painel da equipe</p>
-                    <PanelNav role={viewer.role} />
+                    <PanelNav role={viewer.role} isOwner={viewer.isOwner} />
                 </div>
                 <div className="panel__content">{children}</div>
             </div>

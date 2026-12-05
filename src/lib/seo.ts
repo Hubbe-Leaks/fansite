@@ -12,6 +12,17 @@ export function siteUrl(): string {
     return url.replace(/\/+$/, "");
 }
 
+/**
+ * Imagem padrão de compartilhamento (src/app/opengraph-image.jpg). Páginas que definem `openGraph` próprio substituem
+ * a herdada, então usam esta como reserva quando não têm imagem (post sem foto, perfil sem avatar).
+ */
+export const DEFAULT_OG_IMAGE = {
+    url: "/opengraph-image.jpg",
+    width: 1200,
+    height: 630,
+    alt: "Logo do Leaks, o fansite de notícias do Hubbe Hotel",
+};
+
 export function absoluteUrl(path: string): string {
     return path.startsWith("http") ? path : `${siteUrl()}${path.startsWith("/") ? path : `/${path}`}`;
 }

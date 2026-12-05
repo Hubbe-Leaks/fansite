@@ -1,6 +1,6 @@
 "use server";
 
-// Post LEAK (só equipe). O banco confere o papel de novo (create_leak_post) e grava no registro de ações.
+// Post LEAK (só a conta oficial Leaks). O banco confere de novo (create_leak_post) e grava no registro de ações.
 import { revalidatePath } from "next/cache";
 import { CALENDAR_TYPE_LABELS, CATEGORIES, MAX_IMAGE_SIZE_MB, MAX_IMAGES_PER_POST } from "@/lib/constants";
 import { toBlurredWebp, toSafeWebp } from "@/lib/images";
@@ -21,8 +21,8 @@ const isIsoDate = (value: string) => !Number.isNaN(Date.parse(value));
  */
 export async function createLeakPost(formData: FormData): Promise<LeakResult> {
     const viewer = await services.auth.getViewer();
-    if (!viewer || (viewer.role !== "editor" && viewer.role !== "admin")) {
-        return { ok: false, error: "Apenas a equipe pode publicar posts LEAK." };
+    if (!viewer?.isOwner) {
+        return { ok: false, error: "Só a conta oficial Leaks pode publicar posts LEAK." };
     }
     const field = (name: string) => String(formData.get(name) ?? "").trim();
     const title = field("title");

@@ -16,7 +16,7 @@ import { dayKey } from "@/lib/calendar";
 import { saveMockMedia } from "@/lib/mock/media";
 import { isMockLoginAllowed } from "@/lib/supabase/env";
 import { SUPER_LIKES_PER_DAY } from "@/lib/constants";
-import type { AppNotification, Viewer } from "@/types";
+import type { AppNotification, PublicAuthor, Role, TeamMember, Viewer } from "@/types";
 import type { Services } from "./types";
 
 export const MOCK_SESSION_COOKIE = "leaks_mock_session";
@@ -202,7 +202,8 @@ export const mockServices: Services = {
                 rewards: profile?.rewards ?? { solidColor: false, glowColor: false, gradientColor: false },
                 likeStyle: profile?.likeStyle ?? "default",
                 superLikesLeft: Math.max(0, SUPER_LIKES_PER_DAY - superLikesUsedToday(author.id).length),
-                role: author.role,
+                role: roleOf(author),
+                isOwner: author.id === OWNER_ID,
             };
         },
     },
@@ -257,4 +258,53 @@ export const mockServices: Services = {
             return { code: normalized, status: "not_found" };
         },
     },
+    team: {
+        // MOCK: a troca de acesso fica só na memória do servidor (some ao reiniciar).
+        async listStaff() {
+            return Object.values(mockAuthors)
+                .filter((author) => author.id === OWNER_ID || roleOf(author) !== "member")
+                .map(toTeamMember)
+                .sort((a, b) => Number(b.isOwner) - Number(a.isOwner) || a.nickname.localeCompare(b.nickname));
+        },
+        async search(query) {
+            const term = query.trim().replace(/^@/, "").toLowerCase();
+            if (term.length < 2) {
+                return [];
+            }
+            return Object.values(mockAuthors)
+                .filter((author) => roleOf(author) === "member" && author.nickname.toLowerCase().includes(term))
+                .slice(0, 10)
+                .map(toTeamMember);
+        },
+        async setRole(profileId, role) {
+            const viewer = await mockServices.auth.getViewer();
+            if (!viewer?.isOwner) {
+                throw new Error("Só a conta oficial Leaks pode mudar o acesso da equipe.");
+            }
+            if (profileId === OWNER_ID) {
+                throw new Error("O acesso da conta oficial não pode ser alterado.");
+            }
+            mockRoleOverrides.set(profileId, role);
+        },
+    },
 };
+
+/** Conta oficial no mock (perfil "Leaks"). */
+const OWNER_ID = "u-leaks";
+const mockRoleOverrides = new Map<string, Role>();
+
+function roleOf(author: PublicAuthor): Role {
+    return mockRoleOverrides.get(author.id) ?? author.role;
+}
+
+function toTeamMember(author: PublicAuthor): TeamMember {
+    return {
+        id: author.id,
+        nickname: author.nickname,
+        nickColor: author.nickColor,
+        nickPaint: author.nickPaint ?? null,
+        avatarUrl: author.avatarUrl ?? null,
+        role: roleOf(author),
+        isOwner: author.id === OWNER_ID,
+    };
+}

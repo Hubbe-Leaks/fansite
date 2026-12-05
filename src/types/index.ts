@@ -137,6 +137,19 @@ export interface Viewer {
     /** Super curtidas que ainda restam hoje (limite diário). */
     superLikesLeft: number;
     role: Role;
+    /** Conta oficial Leaks: a única que concede acesso à equipe e publica posts LEAK. */
+    isOwner: boolean;
+}
+
+/** Pessoa da equipe (ou candidata) na tela Equipe do painel. */
+export interface TeamMember {
+    id: string;
+    nickname: string;
+    nickColor: NickColor;
+    nickPaint: NickPaint | null;
+    avatarUrl: string | null;
+    role: Role;
+    isOwner: boolean;
 }
 
 /** Imagens do perfil que a pessoa pode trocar. */
@@ -186,7 +199,9 @@ export interface ModerationLogEntry {
         | "warned"
         | "suspended"
         | "banned"
-        | "scheduled";
+        | "scheduled"
+        | "access_granted"
+        | "access_revoked";
     targetLabel: string;
     createdAt: string;
 }

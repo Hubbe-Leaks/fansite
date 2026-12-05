@@ -9,7 +9,7 @@ import { PostCard } from "@/components/PostCard/PostCard";
 import { ProfileEditor } from "@/components/ProfileEditor/ProfileEditor";
 import { Tag } from "@/components/Tag/Tag";
 import { formatDate, formatNumber } from "@/lib/format";
-import { absoluteUrl } from "@/lib/seo";
+import { absoluteUrl, DEFAULT_OG_IMAGE } from "@/lib/seo";
 import { services } from "@/lib/services";
 import "./profile.css";
 
@@ -42,7 +42,7 @@ export async function generateMetadata({ params, searchParams }: ProfilePageProp
             url,
             type: "profile",
             username: profile.nickname,
-            images: profile.avatarUrl ? [{ url: profile.avatarUrl, width: 320, height: 320, alt: "" }] : undefined,
+            images: profile.avatarUrl ? [{ url: profile.avatarUrl, width: 320, height: 320, alt: `Foto de perfil de @${profile.nickname}` }] : [DEFAULT_OG_IMAGE],
         },
         twitter: { card: profile.avatarUrl ? "summary" : "summary_large_image" },
     };

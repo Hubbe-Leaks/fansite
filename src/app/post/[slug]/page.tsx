@@ -8,7 +8,7 @@ import { JsonLd } from "@/components/JsonLd/JsonLd";
 import { PostCard } from "@/components/PostCard/PostCard";
 import { CATEGORY_LABELS, SITE_NAME } from "@/lib/constants";
 import { toExcerpt } from "@/lib/format";
-import { absoluteUrl, CATEGORY_SEO } from "@/lib/seo";
+import { absoluteUrl, CATEGORY_SEO, DEFAULT_OG_IMAGE } from "@/lib/seo";
 import { services } from "@/lib/services";
 import type { Comment, Post } from "@/types";
 import "./post-page.css";
@@ -46,8 +46,12 @@ export async function generateMetadata({ params }: PostPageProps): Promise<Metad
             type: "article",
             publishedTime: post.publishedAt,
             section: CATEGORY_LABELS[post.category],
-            images: !isTeaser && post.images[0] ? [{ url: post.images[0].url, alt: post.images[0].alt, width: post.images[0].width, height: post.images[0].height }] : undefined,
+            images:
+                !isTeaser && post.images[0]
+                    ? [{ url: post.images[0].url, alt: post.images[0].alt, width: post.images[0].width, height: post.images[0].height }]
+                    : [DEFAULT_OG_IMAGE],
         },
+        twitter: { card: "summary_large_image" },
     };
 }
 

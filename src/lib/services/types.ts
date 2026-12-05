@@ -18,6 +18,7 @@ import type {
     ProfileImageKind,
     QueueItem,
     RejectionReason,
+    TeamMember,
     TrackingStatus,
     Viewer,
 } from "@/types";
@@ -127,6 +128,16 @@ export interface NotificationService {
     clearRead(): Promise<void>;
 }
 
+/** Tela Equipe: só a conta oficial altera; o banco confere de novo (set_member_role). */
+export interface TeamService {
+    /** Conta oficial, admins e editores. */
+    listStaff(): Promise<TeamMember[]>;
+    /** Busca membros comuns pelo apelido (até 10). */
+    search(query: string): Promise<TeamMember[]>;
+    /** "admin" concede acesso ao painel; "member" retira. */
+    setRole(profileId: string, role: "admin" | "member"): Promise<void>;
+}
+
 export interface Services {
     posts: PostService;
     interactions: InteractionService;
@@ -136,4 +147,5 @@ export interface Services {
     auth: AuthService;
     tracking: TrackingService;
     notifications: NotificationService;
+    team: TeamService;
 }

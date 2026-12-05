@@ -1,9 +1,17 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { LeakScheduler } from "@/components/LeakScheduler/LeakScheduler";
+import { services } from "@/lib/services";
 
 export const metadata: Metadata = { title: "Posts LEAK" };
 
-export default function PanelLeaksPage() {
+export default async function PanelLeaksPage() {
+    // Só a conta oficial publica LEAK (o banco também confere).
+    const viewer = await services.auth.getViewer();
+    if (!viewer?.isOwner) {
+        redirect("/panel");
+    }
+
     return (
         <>
             <div className="panel__intro">

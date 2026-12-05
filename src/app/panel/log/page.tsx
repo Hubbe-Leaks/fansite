@@ -17,6 +17,8 @@ const ACTION_LABELS: Record<ModerationLogEntry["action"], string> = {
     suspended: "Suspendeu",
     banned: "Baniu",
     scheduled: "Agendou",
+    access_granted: "Deu acesso de admin a",
+    access_revoked: "Retirou o acesso de",
 };
 
 export default async function PanelLogPage() {
@@ -26,7 +28,7 @@ export default async function PanelLogPage() {
         <>
             <div className="panel__intro">
                 <h1 className="panel__title">Registro de ações</h1>
-                <p className="panel__description">Quem aprovou, apagou, puniu ou baniu, e quando. Publicações anônimas aparecem sem autor.</p>
+                <p className="panel__description">Quem aprovou, apagou, puniu, baniu ou mudou o acesso da equipe, e quando. Publicações anônimas aparecem sem autor.</p>
             </div>
             <div className="audit-log">
                 <table className="audit-log__table">

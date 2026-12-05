@@ -45,7 +45,7 @@ select pg_temp.seed_user('00000000-0000-4000-a000-000000000008', 'gradiente@leak
 update profiles set created_at = now() - interval '200 days';
 
 -- Papéis e cores fixas
-update profiles set role = 'admin', nick_color = 'staff' where nickname = 'Leaks';
+update profiles set role = 'admin', nick_color = 'staff', is_owner = true where nickname = 'Leaks';
 update profiles set role = 'editor', nick_color = 'staff' where nickname = 'DudaEditora';
 update profiles set nick_color = 'blue' where nickname = 'Rafa.Raros';
 update profiles set nick_color = 'mint' where nickname = 'BiaFofoca';

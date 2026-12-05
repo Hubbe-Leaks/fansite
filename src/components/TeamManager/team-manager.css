@@ -1,0 +1,113 @@
+/* ---------- Block: team-manager (tela Equipe do painel) ---------- */
+.team-manager {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+}
+
+.team-manager__status {
+    font-weight: var(--font-weight-bold);
+}
+
+.team-manager__status:empty {
+    display: none;
+}
+
+.team-manager__status--success {
+    color: var(--color-success-text);
+}
+
+.team-manager__status--error {
+    color: var(--color-danger-text);
+}
+
+.team-manager__group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+.team-manager__intro {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+}
+
+.team-manager__hint {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+}
+
+.team-manager__heading {
+    font-family: var(--font-family-heading);
+    font-size: var(--font-size-md);
+}
+
+.team-manager__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.team-manager__item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border: var(--border-width) solid var(--color-divider);
+    border-radius: var(--radius);
+    background-color: var(--color-surface);
+}
+
+.team-manager__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+}
+
+.team-manager__person {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-width: 0;
+}
+
+.team-manager__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+/* Confirmação dentro do próprio item: a pessoa vê exatamente quem vai mudar. */
+.team-manager__confirm {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-3);
+    border-left: 4px solid var(--color-accent);
+    border-radius: var(--radius);
+    background-color: var(--color-bg);
+}
+
+.team-manager__confirm-text {
+    font-size: var(--font-size-sm);
+}
+
+.team-manager__search {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-3);
+}
+
+.team-manager__field {
+    flex: 1 1 240px;
+    min-width: 0;
+}
+
+.team-manager__empty {
+    color: var(--color-text-muted);
+}

@@ -22,6 +22,7 @@ import type {
     PublicAuthor,
     QueueItem,
     Role,
+    TeamMember,
     Viewer,
 } from "@/types";
 import type { Database } from "@/types/supabase";
@@ -538,7 +539,7 @@ export const supabaseServices: Services = {
                 // A própria linha de profiles é legível pelo dono (RLS); ninguém mais vê e-mail ou punições.
                 supabase
                     .from("profiles")
-                    .select("id, nickname, nick_color, nick_color_from, nick_color_to, avatar_path, like_style, role, banned_at")
+                    .select("id, nickname, nick_color, nick_color_from, nick_color_to, avatar_path, like_style, role, is_owner, banned_at")
                     .eq("id", user.id)
                     .maybeSingle(),
                 supabase.from("user_rewards").select("reward_id").eq("user_id", user.id),
@@ -560,6 +561,7 @@ export const supabaseServices: Services = {
                 likeStyle: row.like_style as LikeStyle,
                 superLikesLeft: Number(superLeft.data ?? 0),
                 role: row.role as Role,
+                isOwner: row.is_owner,
             };
         },
     },
@@ -894,7 +896,76 @@ export const supabaseServices: Services = {
             return { code, status: "pending" };
         },
     },
+    team: {
+        // Leituras com a sessão: a RLS libera os perfis completos só para a equipe. A troca de papel é feita por
+        // set_member_role, que recusa quem não é a conta oficial (a tela também confere antes).
+        async listStaff() {
+            const supabase = await createSupabaseServerClient();
+            const { data, error } = await supabase
+                .from("profiles")
+                .select(TEAM_COLUMNS)
+                .or("role.in.(editor,admin),is_owner.eq.true")
+                .is("banned_at", null)
+                .order("nickname");
+            if (error) {
+                throw friendlyError(error, "Não foi possível carregar a equipe agora.");
+            }
+            return (data ?? []).map(toTeamMember).sort((a, b) => Number(b.isOwner) - Number(a.isOwner));
+        },
+        async search(query) {
+            const term = query.trim().replace(/^@/, "");
+            if (term.length < 2) {
+                return [];
+            }
+            const supabase = await createSupabaseServerClient();
+            // Busca "contém o texto digitado", com curingas do ILIKE tratados como texto.
+            const pattern = `%${escapeLike(term)}%`;
+            const { data, error } = await supabase
+                .from("profiles")
+                .select(TEAM_COLUMNS)
+                .eq("role", "member")
+                .eq("is_owner", false)
+                .is("banned_at", null)
+                .ilike("nickname", pattern)
+                .order("nickname")
+                .limit(10);
+            if (error) {
+                throw friendlyError(error, "Não foi possível buscar agora.");
+            }
+            return (data ?? []).map(toTeamMember);
+        },
+        async setRole(profileId, role) {
+            const supabase = await createSupabaseServerClient();
+            const { error } = await supabase.rpc("set_member_role", { p_profile_id: profileId, p_role: role });
+            if (error) {
+                throw friendlyError(error, "Não foi possível mudar o acesso agora.");
+            }
+        },
+    },
 };
+
+const TEAM_COLUMNS = "id, nickname, nick_color, nick_color_from, nick_color_to, avatar_path, role, is_owner";
+
+function toTeamMember(row: {
+    id: string;
+    nickname: string;
+    nick_color: string;
+    nick_color_from: string | null;
+    nick_color_to: string | null;
+    avatar_path: string | null;
+    role: string;
+    is_owner: boolean;
+}): TeamMember {
+    return {
+        id: row.id,
+        nickname: row.nickname,
+        nickColor: row.nick_color as NickColor,
+        nickPaint: paintOf(row.nick_color, row.nick_color_from, row.nick_color_to),
+        avatarUrl: storageUrl("profile-media", row.avatar_path),
+        role: row.role as Role,
+        isOwner: row.is_owner,
+    };
+}
 
 /** Chama uma função de moderação do banco com a sessão da equipe (ela mesma confere o papel). */
 async function callModeration(

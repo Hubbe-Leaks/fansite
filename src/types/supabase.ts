@@ -417,14 +417,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "avatar_path": string | null,"banned_at": string | null,"banner_path": string | null,"created_at": string,"hubbe_motto": string | null,"hubbe_nickname": string | null,"hubbe_verified_at": string | null,"id": string,"last_seen_on": string | null,"like_style": Database["public"]['Enums']["like_style"],"login_streak": number,"nick_color": Database["public"]['Enums']["nick_color"],"nick_color_from": string | null,"nick_color_to": string | null,"nickname": string,"nickname_changes_left": number,"role": Database["public"]['Enums']["user_role"],"suspended_until": string | null
+                    "avatar_path": string | null,"banned_at": string | null,"banner_path": string | null,"created_at": string,"hubbe_motto": string | null,"hubbe_nickname": string | null,"hubbe_verified_at": string | null,"id": string,"is_owner": boolean,"last_seen_on": string | null,"like_style": Database["public"]['Enums']["like_style"],"login_streak": number,"nick_color": Database["public"]['Enums']["nick_color"],"nick_color_from": string | null,"nick_color_to": string | null,"nickname": string,"nickname_changes_left": number,"role": Database["public"]['Enums']["user_role"],"suspended_until": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "avatar_path"?: string | null,"banned_at"?: string | null,"banner_path"?: string | null,"created_at"?: string,"hubbe_motto"?: string | null,"hubbe_nickname"?: string | null,"hubbe_verified_at"?: string | null,"id": string,"last_seen_on"?: string | null,"like_style"?: Database["public"]['Enums']["like_style"],"login_streak"?: number,"nick_color"?: Database["public"]['Enums']["nick_color"],"nick_color_from"?: string | null,"nick_color_to"?: string | null,"nickname": string,"nickname_changes_left"?: number,"role"?: Database["public"]['Enums']["user_role"],"suspended_until"?: string | null
+                    "avatar_path"?: string | null,"banned_at"?: string | null,"banner_path"?: string | null,"created_at"?: string,"hubbe_motto"?: string | null,"hubbe_nickname"?: string | null,"hubbe_verified_at"?: string | null,"id": string,"is_owner"?: boolean,"last_seen_on"?: string | null,"like_style"?: Database["public"]['Enums']["like_style"],"login_streak"?: number,"nick_color"?: Database["public"]['Enums']["nick_color"],"nick_color_from"?: string | null,"nick_color_to"?: string | null,"nickname": string,"nickname_changes_left"?: number,"role"?: Database["public"]['Enums']["user_role"],"suspended_until"?: string | null
                   }
                   Update: {
-                    "avatar_path"?: string | null,"banned_at"?: string | null,"banner_path"?: string | null,"created_at"?: string,"hubbe_motto"?: string | null,"hubbe_nickname"?: string | null,"hubbe_verified_at"?: string | null,"id"?: string,"last_seen_on"?: string | null,"like_style"?: Database["public"]['Enums']["like_style"],"login_streak"?: number,"nick_color"?: Database["public"]['Enums']["nick_color"],"nick_color_from"?: string | null,"nick_color_to"?: string | null,"nickname"?: string,"nickname_changes_left"?: number,"role"?: Database["public"]['Enums']["user_role"],"suspended_until"?: string | null
+                    "avatar_path"?: string | null,"banned_at"?: string | null,"banner_path"?: string | null,"created_at"?: string,"hubbe_motto"?: string | null,"hubbe_nickname"?: string | null,"hubbe_verified_at"?: string | null,"id"?: string,"is_owner"?: boolean,"last_seen_on"?: string | null,"like_style"?: Database["public"]['Enums']["like_style"],"login_streak"?: number,"nick_color"?: Database["public"]['Enums']["nick_color"],"nick_color_from"?: string | null,"nick_color_to"?: string | null,"nickname"?: string,"nickname_changes_left"?: number,"role"?: Database["public"]['Enums']["user_role"],"suspended_until"?: string | null
                   }
                   Relationships: [
                     
@@ -685,6 +685,9 @@ isOneToOne: false
 "current_role_is_staff":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
+"current_user_is_owner":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
 "evaluate_progress":
 { Args: { "p_user": string }; Returns: undefined
                            },
@@ -735,6 +738,9 @@ isOneToOne: false
         isOneToOne: false
         isSetofReturn: true
       } },
+"set_member_role":
+{ Args: { "p_profile_id": string,"p_role": Database["public"]['Enums']["user_role"] }; Returns: undefined
+                           },
 "show_limit":
 { Args: Record<PropertyKey, never>; Returns: number
                            },

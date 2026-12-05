@@ -149,7 +149,15 @@ O arquivo já foi testado num PostgreSQL 16 com o schema `auth` simulado. Ele cr
   - Reavalia a insígnia Veterano.
 - Posts LEAK agendados **não precisam de cron**: a view só mostra o post depois de `scheduled_at`.
 
-Para virar admin: em **Table Editor → profiles**, mude `role` para `admin` na sua conta.
+Conta oficial e equipe (migração `0008_team_owner.sql`):
+
+- **Uma vez só**, depois de criar a conta **Leaks** no site: em **Table Editor → profiles**, na linha do `Leaks`, mude
+  `role` para `admin` e `is_owner` para `true`. Só pode existir uma conta oficial. Pelo painel do Supabase (service
+  role) a troca é permitida; pelo site, ninguém consegue mudar `is_owner`.
+- Daí em diante, quem dá ou retira acesso é a conta oficial, na tela **Painel → Equipe** (`set_member_role`, com
+  registro no log). Só ela publica posts LEAK.
+- Os demais admins/editores moderam: fila (aprovar/reprovar), denúncias e registro. Nenhum admin consegue mudar o papel
+  de ninguém, nem o próprio: o trigger `guard_profile_update` bloqueia.
 
 > Aviso do Supabase: as views rodam com permissão do dono (é proposital, para filtrar colunas). O painel pode exibir um alerta de "security definer view". Ele é esperado aqui, porque as views só expõem colunas públicas.
 
