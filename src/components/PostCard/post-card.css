@@ -206,7 +206,10 @@
     color: var(--color-accent);
 }
 
+/* Sempre no fim do rodapé, encostado à direita do card (depois do "passou por aqui", que tem order 2). */
 .post-card__update {
+    order: 3;
+    margin-left: auto;
     display: inline-flex;
     align-items: center;
     gap: var(--space-2);

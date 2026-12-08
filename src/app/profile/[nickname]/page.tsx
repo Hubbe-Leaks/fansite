@@ -1,17 +1,40 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Avatar } from "@/components/Avatar/Avatar";
-import { BadgeList } from "@/components/BadgeList/BadgeList";
+import { BadgeShowcase } from "@/components/BadgeShowcase/BadgeShowcase";
 import { Icon } from "@/components/Icon/Icon";
 import { JsonLd } from "@/components/JsonLd/JsonLd";
 import { NickName } from "@/components/NickName/NickName";
 import { PostCard } from "@/components/PostCard/PostCard";
 import { ProfileEditor } from "@/components/ProfileEditor/ProfileEditor";
 import { Tag } from "@/components/Tag/Tag";
+import { likeStyleIconUrl, nickRewardIconUrl } from "@/lib/badgeIcons";
+import { LIKE_STYLE_OPTIONS } from "@/lib/constants";
 import { formatDate, formatNumber } from "@/lib/format";
 import { absoluteUrl, DEFAULT_OG_IMAGE } from "@/lib/seo";
 import { services } from "@/lib/services";
+import type { BadgeTier, Profile } from "@/types";
 import "./profile.css";
+
+/** Ouro primeiro na vitrine. */
+const TIER_ORDER: Record<BadgeTier, number> = { gold: 0, silver: 1, bronze: 2 };
+
+/** Recompensas desbloqueadas, em texto e com ícone (só aparecem as que a conta já tem). */
+function unlockedRewards(profile: Profile): { label: string; iconUrl: string | null }[] {
+    const list: { label: string; iconUrl: string | null }[] = [];
+    if (profile.rewards.gradientColor) {
+        list.push({ label: "Nick gradiente", iconUrl: nickRewardIconUrl("gradient") });
+    } else if (profile.rewards.glowColor) {
+        list.push({ label: "Nick brilhante", iconUrl: nickRewardIconUrl("glow") });
+    } else if (profile.rewards.solidColor) {
+        list.push({ label: "Cor do nick livre", iconUrl: nickRewardIconUrl("custom") });
+    }
+    const likeStyle = LIKE_STYLE_OPTIONS.find((option) => option.value === profile.likeStyle);
+    if (likeStyle && likeStyle.value !== "default") {
+        list.push({ label: `Curtida: ${likeStyle.label}`, iconUrl: likeStyleIconUrl(likeStyle.value) });
+    }
+    return list;
+}
 
 interface ProfilePageProps {
     params: Promise<{ nickname: string }>;
@@ -57,6 +80,9 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
 
     const [viewer, posts] = await Promise.all([services.auth.getViewer(), services.posts.listByAuthor(profile.id)]);
     const isOwner = viewer?.id === profile.id;
+    const sortedBadges = [...profile.badges].sort((a, b) => TIER_ORDER[a.tier] - TIER_ORDER[b.tier]);
+    const topTier = sortedBadges[0]?.tier ?? "none";
+    const rewards = unlockedRewards(profile);
 
     return (
         <section className="profile">
@@ -81,42 +107,55 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
                 }}
             />
             <div className="profile__container">
-                <header className="profile__header">
-                    <div className="profile__cover">
-                        <div className="profile__banner">
-                            {profile.bannerUrl && (
-                                // eslint-disable-next-line @next/next/no-img-element -- WebP 1500×500 já otimizado no envio
-                                <img
-                                    className="profile__banner-image"
-                                    src={profile.bannerUrl}
-                                    width={1500}
-                                    height={500}
-                                    alt=""
-                                    fetchPriority="high"
-                                    decoding="async"
-                                />
-                            )}
-                        </div>
+                <header className="profile__hero">
+                    <div className="profile__banner">
+                        {profile.bannerUrl && (
+                            // eslint-disable-next-line @next/next/no-img-element -- WebP 1500×500 já otimizado no envio
+                            <img
+                                className="profile__banner-image"
+                                src={profile.bannerUrl}
+                                width={1500}
+                                height={500}
+                                alt=""
+                                fetchPriority="high"
+                                decoding="async"
+                            />
+                        )}
+                    </div>
+                    <div className="profile__card">
                         <div className="profile__avatar">
                             <Avatar
                                 nickname={profile.nickname}
                                 color={profile.nickColor}
                                 paint={profile.nickPaint}
                                 imageUrl={profile.avatarUrl}
-                                size="large"
+                                size="xl"
                             />
                         </div>
-                    </div>
-                    <div className="profile__identity">
-                        <h1 className="profile__name">
-                            <NickName nickname={profile.nickname} color={profile.nickColor} paint={profile.nickPaint} role={profile.role} />
-                        </h1>
-                        <p className="profile__joined">Entrou em {formatDate(profile.joinedAt)}</p>
-                        {profile.isSuspended && (
-                            <Tag variant="danger" icon={<Icon name="clock" size={14} />}>
-                                Suspenso
-                            </Tag>
-                        )}
+                        <div className="profile__identity">
+                            <h1 className="profile__name">
+                                <NickName nickname={profile.nickname} color={profile.nickColor} paint={profile.nickPaint} role={profile.role} />
+                            </h1>
+                            {profile.hubbe?.motto && <p className="profile__motto">“{profile.hubbe.motto}”</p>}
+                            <ul className="profile__meta">
+                                <li className="profile__meta-item">
+                                    <Icon name="calendar" size={16} />
+                                    Entrou em {formatDate(profile.joinedAt)}
+                                </li>
+                                {profile.isSuspended && (
+                                    <li className="profile__meta-item">
+                                        <Tag variant="danger" icon={<Icon name="clock" size={14} />}>
+                                            Suspenso
+                                        </Tag>
+                                    </li>
+                                )}
+                            </ul>
+                        </div>
+                        {/* Contador de insígnias no lugar do "nível" dos perfis de jogo; a borda segue a melhor insígnia. */}
+                        <p className={`profile__level profile__level--${topTier}`}>
+                            <span className="profile__level-value">{formatNumber(profile.badges.length)}</span>
+                            <span className="profile__level-label">{profile.badges.length === 1 ? "insígnia" : "insígnias"}</span>
+                        </p>
                     </div>
                 </header>
 
@@ -130,54 +169,83 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
                     />
                 )}
 
-                <dl className="profile__stats">
-                    <div className="profile__stat">
-                        <dt className="profile__stat-label">Comentários</dt>
-                        <dd className="profile__stat-value">{formatNumber(profile.commentCount)}</dd>
-                    </div>
-                    <div className="profile__stat">
-                        <dt className="profile__stat-label">Curtidas</dt>
-                        <dd className="profile__stat-value">{formatNumber(profile.likeCount)}</dd>
-                    </div>
-                    <div className="profile__stat">
-                        <dt className="profile__stat-label">Publicações</dt>
-                        <dd className="profile__stat-value">{formatNumber(posts.length)}</dd>
-                    </div>
-                </dl>
+                <div className="profile__layout">
+                    <aside className="profile__aside" aria-label={`Sobre @${profile.nickname}`}>
+                        <div className="profile__panel">
+                            <h2 className="profile__panel-title">Atividade</h2>
+                            <dl className="profile__stats">
+                                <div className="profile__stat">
+                                    <dt className="profile__stat-label">Publicações</dt>
+                                    <dd className="profile__stat-value">{formatNumber(posts.length)}</dd>
+                                </div>
+                                <div className="profile__stat">
+                                    <dt className="profile__stat-label">Comentários</dt>
+                                    <dd className="profile__stat-value">{formatNumber(profile.commentCount)}</dd>
+                                </div>
+                                <div className="profile__stat">
+                                    <dt className="profile__stat-label">Curtidas</dt>
+                                    <dd className="profile__stat-value">{formatNumber(profile.likeCount)}</dd>
+                                </div>
+                            </dl>
+                        </div>
 
-                {profile.hubbe && (
-                    <div className="profile__hubbe">
-                        <h2 className="profile__section-title">Conta do hotel</h2>
-                        <p className="profile__hubbe-name">
-                            {profile.hubbe.nickname}
-                            {profile.hubbe.isVerified && (
-                                <Tag variant="rare" icon={<Icon name="check" size={14} />}>
-                                    Verificado
-                                </Tag>
-                            )}
-                        </p>
-                        <p className="profile__hubbe-motto">“{profile.hubbe.motto}”</p>
+                        <div className="profile__panel">
+                            <h2 className="profile__panel-title">Vitrine de insígnias</h2>
+                            <BadgeShowcase badges={sortedBadges} label={`Insígnias de @${profile.nickname}`} />
+                        </div>
+
+                        {rewards.length > 0 && (
+                            <div className="profile__panel">
+                                <h2 className="profile__panel-title">Recompensas</h2>
+                                <ul className="profile__rewards">
+                                    {rewards.map((reward) => (
+                                        <li key={reward.label} className="profile__reward">
+                                            {reward.iconUrl ? (
+                                                // eslint-disable-next-line @next/next/no-img-element -- WebP 96×96 já otimizado; decorativo
+                                                <img className="profile__reward-image" src={reward.iconUrl} width={36} height={36} alt="" loading="lazy" decoding="async" />
+                                            ) : (
+                                                <span className="profile__reward-icon">
+                                                    <Icon name="sparkle" size={16} />
+                                                </span>
+                                            )}
+                                            {reward.label}
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                        )}
+
+                        {profile.hubbe && (
+                            <div className="profile__panel">
+                                <h2 className="profile__panel-title">Conta do hotel</h2>
+                                <p className="profile__hotel-name">
+                                    {profile.hubbe.nickname}
+                                    {profile.hubbe.isVerified && (
+                                        <Tag variant="rare" icon={<Icon name="check" size={14} />}>
+                                            Verificado
+                                        </Tag>
+                                    )}
+                                </p>
+                            </div>
+                        )}
+                    </aside>
+
+                    <div className="profile__main">
+                        <h2 className="profile__section-title">
+                            Publicações com perfil <span className="profile__count">{formatNumber(posts.length)}</span>
+                        </h2>
+                        {posts.length === 0 ? (
+                            <p className="profile__empty">Nenhuma publicação com perfil ainda.</p>
+                        ) : (
+                            <ul className="profile__post-list">
+                                {posts.map((post) => (
+                                    <li key={post.id}>
+                                        <PostCard post={post} viewer={viewer} headingLevel="h3" />
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
                     </div>
-                )}
-
-                <div className="profile__badges">
-                    <h2 className="profile__section-title">Insígnias ({profile.badges.length})</h2>
-                    <BadgeList badges={profile.badges} label={`Insígnias de @${profile.nickname}`} />
-                </div>
-
-                <div className="profile__posts">
-                    <h2 className="profile__section-title">Publicações com perfil</h2>
-                    {posts.length === 0 ? (
-                        <p className="profile__empty">Nenhuma publicação com perfil ainda.</p>
-                    ) : (
-                        <ul className="profile__post-list">
-                            {posts.map((post) => (
-                                <li key={post.id}>
-                                    <PostCard post={post} viewer={viewer} headingLevel="h3" />
-                                </li>
-                            ))}
-                        </ul>
-                    )}
                 </div>
             </div>
         </section>

@@ -1,0 +1,117 @@
+/* ---------- Block: badge-showcase ---------- */
+/* Vitrine estilo hotel: ícones soltos, sem card nem borda; detalhes no quadro de baixo. */
+.badge-showcase {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+.badge-showcase__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+    gap: var(--space-1);
+}
+
+.badge-showcase__item {
+    display: flex;
+    justify-content: center;
+}
+
+.badge-showcase__slot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius);
+    background-color: transparent;
+    cursor: pointer;
+}
+
+.badge-showcase__slot--selected {
+    background-color: var(--color-tile-bg);
+    box-shadow: var(--shadow-tile);
+}
+
+.badge-showcase__slot:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus);
+    outline-offset: 2px;
+}
+
+.badge-showcase__icon {
+    width: 48px;
+    height: 48px;
+}
+
+.badge-showcase__initial {
+    font-family: var(--font-family-heading);
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-bold);
+}
+
+.badge-showcase__detail {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3);
+    border-radius: var(--radius);
+    background-color: var(--color-tile-bg);
+    box-shadow: var(--shadow-tile);
+}
+
+.badge-showcase__detail-icon {
+    width: 56px;
+    height: 56px;
+    flex-shrink: 0;
+}
+
+.badge-showcase__detail-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.badge-showcase__name {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+}
+
+.badge-showcase__tier {
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-bold);
+}
+
+.badge-showcase__tier--bronze {
+    color: var(--color-text-muted);
+}
+
+.badge-showcase__tier--silver {
+    color: var(--color-text);
+}
+
+.badge-showcase__tier--gold {
+    color: var(--color-secondary-text);
+}
+
+.badge-showcase__description {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+}
+
+.badge-showcase__empty {
+    color: var(--color-text-muted);
+}
+
+/* Pulinho ao passar o mouse (só transform, e só se a pessoa não pediu menos movimento). */
+@media (prefers-reduced-motion: no-preference) {
+    .badge-showcase__icon {
+        transition: transform 0.15s ease-out;
+    }
+
+    .badge-showcase__icon:hover {
+        transform: translateY(-3px);
+    }
+}

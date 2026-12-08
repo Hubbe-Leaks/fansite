@@ -12,6 +12,8 @@
     --color-navy: #103b5d;             /* Azul marinho — texto do tema claro (11.63:1 no branco) */
     --color-secondary: #f7a21b;        /* Laranja — chamadas principais (CTA) e selo LEAK */
     --color-secondary-hover: #ffb443;
+    /* Degradê da marca (azul → laranja). Cores puras nas pontas e transição curta, para o meio não ficar acinzentado. */
+    --gradient-brand: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary) 38%, var(--color-secondary) 62%, var(--color-secondary) 100%);
     --color-tertiary: #3ddc97;         /* Menta — selo "raro", sucesso */
     --color-gray: #6b6b6b;             /* Cinza — bordas neutras, estados inativos */
     --color-gray-light: #c2c2c2;       /* Cinza claro — texto secundário no tema escuro */
@@ -114,6 +116,8 @@
     --timeline-avatar: 40px;
 
     --shadow-raised: 0 8px 24px rgb(0 0 0 / 35%);
+    --color-tile-bg: var(--color-surface-raised);   /* blocos pequenos dentro dos cards: números do perfil, vitrine */
+    --shadow-tile: none;
 }
 
 /* ---------- Tema CLARO: azuis #103B5D, #1268AF e #0D5189 ---------- */
@@ -142,6 +146,8 @@
     --color-banner-bg: var(--color-navy);          /* branco sobre #103B5D: 11.63:1 */
     --color-banner-text: var(--color-white);
     --shadow-raised: 0 8px 24px rgb(16 59 93 / 15%);
+    --color-tile-bg: var(--color-white);            /* no tema claro: branco, separado do card pela sombra */
+    --shadow-tile: 0 2px 10px rgb(16 59 93 / 14%);
     --color-feed-wall: var(--color-bg);           /* parede do feed no tema claro */
     --color-glass-bg: rgb(255 255 255 / 20%);     /* card de vidro no tema claro */
     --color-glass-border: rgb(16 59 93 / 12%);    /* decorativo */

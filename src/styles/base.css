@@ -157,3 +157,66 @@ a {
 .site-main:focus {
     outline: none;
 }
+
+/* ---------- Transição entre páginas (View Transitions, ver app/template.tsx) ---------- */
+/* Só opacity e transform. A página antiga sai rápido; a nova entra subindo de leve. */
+::view-transition {
+    pointer-events: none;
+}
+
+::view-transition-old(.page-exit) {
+    animation: page-fade-out 120ms ease-in both;
+}
+
+::view-transition-new(.page-enter) {
+    animation: page-fade-in-up 240ms ease-out 80ms both;
+}
+
+/* Cabeçalho parado durante a troca: é a referência fixa de quem navega. */
+::view-transition-group(site-header) {
+    z-index: 100;
+    animation: none;
+}
+
+::view-transition-old(site-header) {
+    display: none;
+}
+
+::view-transition-new(site-header) {
+    animation: none;
+}
+
+@keyframes page-fade-out {
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes page-fade-in-up {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes page-fade-in {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+/* Menos movimento: mantém só o fade, sem deslocamento. */
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-new(.page-enter) {
+        animation-name: page-fade-in;
+    }
+}

@@ -12,17 +12,19 @@ interface AvatarProps {
     paint?: NickPaint | null;
     /** Foto de perfil. Sem foto, mostra a inicial na cor do nick. */
     imageUrl?: string | null;
-    size?: "default" | "large";
+    /** "xl" = cabeçalho do perfil (128px). */
+    size?: "default" | "large" | "xl";
 }
 
 /** Avatar decorativo: o nome sempre aparece em texto ao lado (alt vazio). */
 export function Avatar({ nickname, color = "default", paint, imageUrl, size = "default" }: AvatarProps) {
-    const sizeClass = size === "large" ? " avatar--large" : "";
+    const sizeClass = size === "default" ? "" : ` avatar--${size}`;
+    const isBig = size !== "default";
 
     if (nickname === null) {
         return (
             <span className={`avatar avatar--anonymous${sizeClass}`} aria-hidden="true">
-                <Icon name="mask" size={size === "large" ? 32 : 20} />
+                <Icon name="mask" size={isBig ? 32 : 20} />
             </span>
         );
     }
@@ -37,7 +39,7 @@ export function Avatar({ nickname, color = "default", paint, imageUrl, size = "d
     }
 
     if (imageUrl) {
-        const pixels = size === "large" ? 96 : 40;
+        const pixels = size === "xl" ? 128 : size === "large" ? 96 : 40;
         return (
             <span className={`avatar avatar--photo${sizeClass}`} aria-hidden="true">
                 {/* eslint-disable-next-line @next/next/no-img-element -- já chega em WebP no tamanho certo */}
@@ -47,7 +49,7 @@ export function Avatar({ nickname, color = "default", paint, imageUrl, size = "d
                     width={pixels}
                     height={pixels}
                     alt=""
-                    loading={size === "large" ? "eager" : "lazy"}
+                    loading={isBig ? "eager" : "lazy"}
                     decoding="async"
                 />
             </span>
