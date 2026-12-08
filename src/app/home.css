@@ -1,21 +1,18 @@
 /* Layout estilo Twitter, sem calendário (ele tem página própria em /calendar).
    Base — 414px: uma coluna (busca e timeline). As categorias ficam no menu hambúrguer. */
-/* Fundo do feed com desenhos finos repetidos (estilo papel de parede de conversa).
-   O SVG é só a forma (máscara); a cor vem do token, então acompanha o tema.
-   Camada fixa na tela, atrás de toda a página (z-index -1 no contexto raiz): os desenhos ficam parados e só o feed
+/* Fundo do feed: papel de parede em losangos isométricos com relevo, para lembrar a parede de um quarto do hotel.
+   O SVG traz só sombra e brilho translúcidos; a cor da parede vem do token, então acompanha o tema.
+   Camada fixa na tela, atrás de toda a página (z-index -1 no contexto raiz): a parede fica parada e só o feed
    rola por cima. Cabeçalho, cards e rodapé têm fundo próprio e cobrem a camada; os menus do post não são recortados. */
 .feed::before {
     content: "";
     position: fixed;
     inset: 0;
     z-index: -1;
-    background-color: var(--color-feed-pattern);
-    -webkit-mask-image: url("/brand/feed-pattern.svg");
-    mask-image: url("/brand/feed-pattern.svg");
-    -webkit-mask-size: 320px 320px;
-    mask-size: 320px 320px;
-    -webkit-mask-repeat: repeat;
-    mask-repeat: repeat;
+    background-color: var(--color-feed-wall);
+    background-image: url("/brand/feed-wall.svg");
+    background-size: 44px 22px;
+    background-repeat: repeat;
     pointer-events: none;
 }
 
@@ -32,12 +29,20 @@
     padding-right: 4%;
 }
 
+/* Card de filtros (busca + categorias) com efeito vidro: fundo translúcido com um reflexo suave no topo.
+   Sem backdrop-filter: qualquer desfoque apaga as linhas de 1px da parede e o card parece sólido.
+   O texto fica sobre um tom próximo ao fundo do tema, então o contraste continua o mesmo dos cards sólidos. */
 .feed__sidebar {
     grid-area: sidebar;
     display: flex;
     flex-direction: column;
     gap: var(--space-4);
     min-width: 0;
+    padding: var(--space-3);
+    border: var(--border-width) solid var(--color-glass-border);
+    border-radius: var(--radius);
+    background-color: var(--color-glass-bg);
+    background-image: linear-gradient(180deg, var(--color-glass-shine), transparent 40%);
 }
 
 /* Categorias só no desktop; abaixo de 1200px ficam no menu hambúrguer. */
@@ -78,7 +83,10 @@
     gap: var(--space-1);
     padding: var(--space-4);
     border-bottom: 4px solid var(--color-secondary);
-    background-color: var(--color-banner-bg);
+    background-color: var(--color-feed-banner-bg);
+    /* Piso em losango (mesmo desenho da parede do feed), bem suave sobre o azul. */
+    background-image: url("/brand/feed-wall.svg");
+    background-size: 44px 22px;
     color: var(--color-banner-text);
 }
 
@@ -140,6 +148,18 @@
     .feed__container {
         padding-left: 6%;
         padding-right: 6%;
+    }
+
+    /* Decoração em pixel art (caixas de mobi e brilhos) à direita; o texto ganha espaço para não ficar por baixo dela.
+       Só a partir do tablet: no celular a largura vai toda para o título. */
+    .feed__heading {
+        min-height: 112px;
+        justify-content: center;
+        padding-right: 240px;
+        background-image: url("/brand/feed-banner-deco.svg"), url("/brand/feed-wall.svg");
+        background-position: right var(--space-4) bottom var(--space-2), 0 0;
+        background-size: 210px 96px, 44px 22px;
+        background-repeat: no-repeat, repeat;
     }
 }
 

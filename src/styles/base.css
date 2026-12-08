@@ -27,6 +27,12 @@ body {
     -webkit-font-smoothing: antialiased;
 }
 
+/* Seleção de texto na cor da marca: laranja com texto preto (8.05:1), igual nos dois temas. */
+::selection {
+    background-color: var(--color-selection-bg);
+    color: var(--color-selection-text);
+}
+
 h1,
 h2,
 h3,

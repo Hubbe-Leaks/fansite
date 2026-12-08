@@ -87,14 +87,25 @@ function ComposerSuccess({ outcome, onDismiss }: { outcome: Outcome; onDismiss: 
             <div className="post-composer__success-content">
                 <p className="post-composer__success-title">Recebemos sua publicação!</p>
                 {outcome.kind === "anonymous" ? (
-                    <p className="post-composer__success-text">
-                        Ela vai para a fila da equipe. Guarde este código para{" "}
-                        <Link className="post-composer__success-link" href="/track">
-                            acompanhar a aprovação
-                        </Link>:{" "}
-                        <strong className="post-composer__code">{outcome.trackingCode}</strong>. Anote ou tire um print: ele não fica
-                        salvo em lugar nenhum e não dá para recuperar.
-                    </p>
+                    <>
+                        <p className="post-composer__success-text">
+                            Ela vai para a fila da equipe. Use este código para{" "}
+                            <Link className="post-composer__success-link" href="/track">
+                                acompanhar a aprovação
+                            </Link>
+                            :
+                        </p>
+                        {/* Código em caixa própria, grande e selecionável, para ser fácil de copiar ou fotografar. */}
+                        <p className="post-composer__code">{outcome.trackingCode}</p>
+                        {/* Aviso em contraste invertido: o código não fica salvo e não tem como ser recuperado. */}
+                        <p className="post-composer__warning">
+                            <Icon name="lock" size={20} className="post-composer__warning-icon" />
+                            <span>
+                                <strong className="post-composer__warning-title">Guarde este código agora: não dá para recuperar.</strong> Ele não fica
+                                salvo em lugar nenhum. Anote ou tire um print antes de fechar este aviso.
+                            </span>
+                        </p>
+                    </>
                 ) : (
                     <p className="post-composer__success-text">
                         Ela vai para a fila da equipe. Você recebe um aviso quando for aprovada ou reprovada.
@@ -464,7 +475,9 @@ function ComposerForm({ viewer, replyTo, onSubmitted }: ComposerFormProps) {
                             <Avatar nickname={null} />
                             <span className="publish-mode__text">
                                 <span className="publish-mode__title">Publicar como Anônimo</span>
-                                <span className="publish-mode__description">Sem ligação com nenhuma conta. Você recebe um código.</span>
+                                <span className="publish-mode__description">
+                                    Sem ligação com nenhuma conta. <strong className="publish-mode__strong">Você recebe um código para acompanhar.</strong>
+                                </span>
                             </span>
                         </label>
                     </div>
@@ -488,7 +501,7 @@ function ComposerForm({ viewer, replyTo, onSubmitted }: ComposerFormProps) {
                                         <>Esta publicação não fica ligada a ninguém:</>
                                     )}{" "}
                                     não guardamos seu nome, IP nem dados da imagem, e nem os admins sabem quem publicou. Confira se o seu nick
-                                    não aparece nas imagens. <Link href="/anonymity">Como garantimos isso?</Link>
+                                    não aparece nas imagens. <Link href="/faq?topic=anonymity">Como garantimos isso?</Link>
                                 </p>
                             </div>
                         )}
@@ -534,6 +547,18 @@ function ComposerForm({ viewer, replyTo, onSubmitted }: ComposerFormProps) {
                         <p className="post-composer__form-error" role="alert">
                             {errors.form}
                         </p>
+                    )}
+
+                    {/* Aviso antes de publicar: o código aparece uma única vez e não tem como ser recuperado. */}
+                    {mode === "anonymous" && (
+                        <div className="post-composer__notice post-composer__notice--code">
+                            <Icon name="lock" size={20} className="post-composer__notice-icon post-composer__notice-icon--code" />
+                            <p className="post-composer__notice-text">
+                                <strong className="post-composer__notice-title">Você vai receber um código de acompanhamento.</strong> Ele aparece uma
+                                única vez, logo depois de publicar, e é o único jeito de acompanhar a aprovação.{" "}
+                                <strong className="post-composer__notice-title">Guarde-o: não dá para recuperar.</strong>
+                            </p>
+                        </div>
                     )}
 
                     <div className="post-composer__actions">

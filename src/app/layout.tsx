@@ -64,12 +64,12 @@ const montserrat = localFont({
 export const metadata: Metadata = {
     metadataBase: new URL(siteUrl()),
     title: {
-        default: `${SITE_NAME} — o que rola no Hubbe Hotel antes de todo mundo`,
+        default: `${SITE_NAME} — o que rola no hotel antes de todo mundo`,
         template: `%s · ${SITE_NAME}`,
     },
     description: SITE_DESCRIPTION,
     applicationName: SITE_NAME,
-    keywords: ["Hubbe Hotel", "Hubbe", "notícias Hubbe", "raros Hubbe", "eventos Hubbe", "leaks", "fansite"],
+    keywords: ["hotel", "notícias do hotel", "raros", "mobis", "eventos", "leaks", "fansite"],
     category: "games",
     formatDetection: { telephone: false, email: false, address: false },
     robots: {

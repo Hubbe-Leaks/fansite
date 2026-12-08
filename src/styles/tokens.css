@@ -52,8 +52,14 @@
     --color-banner-bg: var(--color-surface-raised);
     --color-header-bg: var(--color-bg);
     --color-banner-text: var(--color-white);
+    --color-selection-bg: var(--color-secondary);  /* seleção de texto: laranja da marca */
+    --color-selection-text: var(--color-on-secondary); /* preto sobre laranja: 8.05:1 */
+    --color-feed-banner-bg: var(--color-primary);  /* banner do feed em azul: branco sobre #1268AF 5.79:1 */
     /* Desenhos finos do fundo do feed (decorativos, bem sutis: não alteram o contraste do texto). */
-    --color-feed-pattern: rgb(255 255 255 / 6%);
+    --color-feed-wall: var(--color-bg);           /* parede do feed: mesmo preto do fundo, só a grade em relevo aparece */
+    --color-glass-bg: rgb(28 28 28 / 15%);        /* card de vidro (filtros do feed); texto branco segue acima de 15:1 */
+    --color-glass-border: rgb(255 255 255 / 12%); /* decorativo */
+    --color-glass-shine: rgb(255 255 255 / 6%);   /* reflexo do vidro no topo do card */
 
     color-scheme: dark;
 
@@ -136,7 +142,10 @@
     --color-banner-bg: var(--color-navy);          /* branco sobre #103B5D: 11.63:1 */
     --color-banner-text: var(--color-white);
     --shadow-raised: 0 8px 24px rgb(16 59 93 / 15%);
-    --color-feed-pattern: rgb(16 59 93 / 8%);
+    --color-feed-wall: var(--color-bg);           /* parede do feed no tema claro */
+    --color-glass-bg: rgb(255 255 255 / 20%);     /* card de vidro no tema claro */
+    --color-glass-border: rgb(16 59 93 / 12%);    /* decorativo */
+    --color-glass-shine: rgb(255 255 255 / 50%);  /* reflexo do vidro no tema claro */
 
     color-scheme: light;
 }

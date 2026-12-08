@@ -70,7 +70,7 @@ export default async function HomePage({ searchParams }: HomeProps) {
 
     const posts = [...feed.pinned, ...feed.posts];
     const isFiltered = Boolean(category || search);
-    const title = search ? `Resultados para “${search}”` : category ? CATEGORY_SEO[category].title : "Novidades do Hubbe Hotel";
+    const title = search ? `Resultados para “${search}”` : category ? CATEGORY_SEO[category].title : "Novidades do hotel";
 
     return (
         <section className="feed">
@@ -80,7 +80,7 @@ export default async function HomePage({ searchParams }: HomeProps) {
                         "@context": "https://schema.org",
                         "@type": "WebSite",
                         name: SITE_NAME,
-                        alternateName: "Leaks — notícias do Hubbe Hotel",
+                        alternateName: "Leaks — notícias do hotel",
                         url: absoluteUrl("/"),
                         description: SITE_DESCRIPTION,
                         inLanguage: "pt-BR",
@@ -112,7 +112,7 @@ export default async function HomePage({ searchParams }: HomeProps) {
 
                         {params.welcome && (
                             <p className="feed__welcome" role="status">
-                                E-mail confirmado! Boas-vindas ao Leaks.
+                                Conta pronta! Boas-vindas ao Leaks.
                             </p>
                         )}
 

@@ -5,7 +5,7 @@ import { SignupForm } from "@/components/AuthForms/AuthForms";
 export const metadata: Metadata = {
     title: "Criar conta",
     description:
-        "Crie sua conta grátis no Leaks para comentar, curtir, ganhar insígnias e publicar as novidades do Hubbe Hotel com seu perfil.",
+        "Crie sua conta grátis no Leaks para comentar, curtir, ganhar insígnias e publicar as novidades do hotel com seu perfil.",
     alternates: { canonical: "/signup" },
 };
 

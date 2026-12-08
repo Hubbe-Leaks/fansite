@@ -56,7 +56,7 @@ export function TrackForm() {
                             <Tag variant="danger">Reprovada</Tag>
                             <p className="track-result__text">
                                 Motivo: {status.reason ? REJECTION_REASON_LABELS[status.reason] : "não informado"}. Confira as{" "}
-                                <Link href="/rules">regras</Link> e tente de novo.
+                                <Link href="/faq?topic=rules">regras</Link> e tente de novo.
                             </p>
                         </>
                     )}

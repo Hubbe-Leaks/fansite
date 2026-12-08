@@ -64,7 +64,7 @@ export function MobileMenu({ isStaff }: MobileMenuProps) {
         { href: "/", label: "Feed", isActive: pathname === "/" || pathname.startsWith("/post") },
         { href: "/calendar", label: "Calendário", isActive: pathname.startsWith("/calendar") },
         { href: "/track", label: "Acompanhar publicação", isActive: pathname.startsWith("/track") },
-        { href: "/rules", label: "Regras", isActive: pathname.startsWith("/rules") },
+        { href: "/faq", label: "FAQ", isActive: pathname.startsWith("/faq") },
         ...(isStaff ? [{ href: "/panel", label: "Painel", isActive: pathname.startsWith("/panel") }] : []),
     ];
 

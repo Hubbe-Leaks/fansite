@@ -11,13 +11,12 @@ import "./settings-panel.css";
 
 interface SettingsPanelProps {
     viewer: Viewer;
-    isHubbeLinked: boolean;
 }
 
 type Status = { section: string; message: string } | null;
 
 /** Configurações da conta: só dados pessoais e de acesso. A personalização fica no perfil. */
-export function SettingsPanel({ viewer, isHubbeLinked }: SettingsPanelProps) {
+export function SettingsPanel({ viewer }: SettingsPanelProps) {
     const [status, setStatus] = useState<Status>(null);
     const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
 
@@ -80,16 +79,19 @@ export function SettingsPanel({ viewer, isHubbeLinked }: SettingsPanelProps) {
                     </form>
                 </SettingsCard>
 
+                {/* Integração com o hotel ainda não existe (decisão em aberto): botão desativado com "Em breve". */}
                 <SettingsCard
-                    title="Conta do Hubbe"
-                    description="Vincular comprova que o nick é seu e traz a insígnia Verificado e seus dados do Hubbe para o perfil. Não afeta publicações anônimas."
+                    title="Conta do hotel"
+                    description="Em breve você vai poder vincular sua conta do hotel para comprovar que o nick é seu e ganhar a insígnia Verificado. Não afeta publicações anônimas."
                 >
-                    <form className="settings-panel__form" onSubmit={fakeSave("hubbe", isHubbeLinked ? "Conta desvinculada." : "Vínculo iniciado. Siga as instruções no hotel.")}>
-                        <Button type="submit" variant="secondary" className="settings-panel__submit">
-                            {isHubbeLinked ? "Desvincular conta do Hubbe" : "Vincular conta do Hubbe"}
+                    <div className="settings-panel__form">
+                        <Button variant="secondary" className="settings-panel__submit" isDisabled aria-describedby="hotel-link-hint">
+                            Em breve
                         </Button>
-                        {feedback("hubbe")}
-                    </form>
+                        <p id="hotel-link-hint" className="settings-panel__hint">
+                            A integração com o hotel ainda está em desenvolvimento.
+                        </p>
+                    </div>
                 </SettingsCard>
 
                 <SettingsCard title="Senha">

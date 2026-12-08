@@ -17,7 +17,7 @@ export default function PrivacyPage() {
                     <li>E-mail, apelido e senha (a senha só como hash, nunca em texto).</li>
                     <li>Publicações feitas com perfil, ligadas ao autor.</li>
                     <li>Curtidas e comentários.</li>
-                    <li>Se você vincular, os dados públicos da sua conta do Hubbe.</li>
+                    <li>Se você vincular, os dados públicos da sua conta do hotel.</li>
                 </ul>
             </ContentBlock>
 
@@ -27,7 +27,7 @@ export default function PrivacyPage() {
                     <li>Metadados das imagens enviadas (as imagens são recriadas sem EXIF e com nome aleatório).</li>
                 </ul>
                 <p className="content-page__highlight">
-                    Veja os detalhes em <Link href="/anonymity">Como garantimos o anonimato</Link>.
+                    Veja os detalhes em <Link href="/faq?topic=anonymity">Como garantimos o anonimato</Link>.
                 </p>
             </ContentBlock>
 

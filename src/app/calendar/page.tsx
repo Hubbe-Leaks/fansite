@@ -19,9 +19,9 @@ import type { CalendarDate, CalendarDateType } from "@/types";
 import "./calendar-page.css";
 
 export const metadata: Metadata = {
-    title: "Calendário do Hubbe Hotel",
+    title: "Calendário do hotel",
     description:
-        "Calendário do Hubbe Hotel: datas de lançamento de raros, eventos, reuniões da staff e novidades, mês a mês, atualizado pela comunidade.",
+        "Calendário do hotel: datas de lançamento de raros, eventos, reuniões da staff e novidades, mês a mês, atualizado pela comunidade.",
     // Meses e filtros (?month, ?type) apontam para a mesma página canônica.
     alternates: { canonical: "/calendar" },
 };
@@ -111,7 +111,7 @@ export default async function CalendarPage({ searchParams }: CalendarPageProps) 
                 <div className="calendar-page__header">
                     <div className="calendar-page__intro">
                         <h1 id="calendar-page-title" className="calendar-page__title">
-                            Calendário do Hubbe Hotel
+                            Calendário do hotel
                         </h1>
                         <p className="calendar-page__subtitle">
                             Lançamentos de raros, eventos e reuniões publicados pela equipe. Clique numa data para abrir o post.

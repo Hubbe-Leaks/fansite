@@ -5,7 +5,7 @@ import { services } from "@/lib/services";
 
 export const metadata: Metadata = {
     title: "Configurações da conta",
-    description: "E-mail, apelido, senha, conta do Hubbe e seus dados.",
+    description: "E-mail, apelido, senha, conta do hotel e seus dados.",
     robots: { index: false, follow: false },
 };
 
@@ -14,7 +14,6 @@ export default async function SettingsPage() {
     if (!viewer) {
         redirect("/login?redirectTo=/settings");
     }
-    const profile = await services.profiles.getByNickname(viewer.nickname);
 
-    return <SettingsPanel viewer={viewer} isHubbeLinked={Boolean(profile?.hubbe)} />;
+    return <SettingsPanel viewer={viewer} />;
 }

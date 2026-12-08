@@ -126,7 +126,7 @@ export function SignupForm() {
                     Tenho 16 anos ou mais.
                 </CheckField>
                 <CheckField name="terms" error={state.fieldErrors?.terms}>
-                    Li e aceito as <Link href="/rules">regras da comunidade</Link> e a{" "}
+                    Li e aceito as <Link href="/faq?topic=rules">regras da comunidade</Link> e a{" "}
                     <Link href="/privacy">Política de Privacidade</Link>.
                 </CheckField>
             </div>

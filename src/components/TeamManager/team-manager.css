@@ -38,6 +38,20 @@
     font-size: var(--font-size-sm);
 }
 
+.team-manager__roles {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding-left: var(--space-5);
+    list-style: disc;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+}
+
+.team-manager__role-name {
+    color: var(--color-text);
+}
+
 .team-manager__heading {
     font-family: var(--font-family-heading);
     font-size: var(--font-size-md);

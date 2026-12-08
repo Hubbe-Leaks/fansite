@@ -20,7 +20,7 @@ export default function TrackPage() {
 
             <ContentBlock title="Perdi meu código">
                 <p className="content-page__text">
-                    Como não sabemos quem enviou, não dá para recuperar o código. Se a publicação foi aprovada, ela aparece normalmente no
+                    Como não sabemos quem enviou, <strong className="content-page__strong">não dá para recuperar o código</strong>. Se a publicação foi aprovada, ela aparece normalmente no
                     feed.
                 </p>
             </ContentBlock>

@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: PostPageProps): Promise<Metad
     const title = post.title ?? toExcerpt(post.body, 60);
     // Teaser: a prévia não revela o conteúdo e o Google não indexa antes da revelação.
     const description = isTeaser
-        ? "Leak em contagem regressiva no Leaks. Volte na hora da revelação para ver a novidade do Hubbe Hotel!"
+        ? "Leak em contagem regressiva no Leaks. Volte na hora da revelação para ver a novidade do hotel!"
         : toExcerpt(post.body, 155);
     const url = `/post/${post.slug}`;
     const author = post.author && !post.author.isDeleted ? post.author : null;

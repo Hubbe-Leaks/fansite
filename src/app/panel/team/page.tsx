@@ -18,7 +18,7 @@ export default async function PanelTeamPage() {
             <div className="panel__intro">
                 <h1 className="panel__title">Equipe</h1>
                 <p className="panel__description">
-                    Dê ou retire acesso ao painel. Admins aprovam e reprovam publicações e cuidam das denúncias. Só esta conta pode
+                    Dê acesso de editor ou admin, troque o papel ou retire o acesso ao painel. Só esta conta pode
                     mudar a equipe e publicar posts LEAK.
                 </p>
             </div>

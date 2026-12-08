@@ -20,7 +20,7 @@ export const DEFAULT_OG_IMAGE = {
     url: "/opengraph-image.jpg",
     width: 1200,
     height: 630,
-    alt: "Logo do Leaks, o fansite de notícias do Hubbe Hotel",
+    alt: "Logo do Leaks, o fansite de notícias do hotel",
 };
 
 export function absoluteUrl(path: string): string {
@@ -30,27 +30,27 @@ export function absoluteUrl(path: string): string {
 /** Título (aba e h1) e descrição de cada categoria do feed, pensados para a busca do Google. */
 export const CATEGORY_SEO: Record<PostCategory, { title: string; description: string }> = {
     event: {
-        title: "Eventos do Hubbe Hotel",
-        description: "Eventos, festas e gincanas do Hubbe Hotel contados pela comunidade: datas, prêmios e tudo o que rolou no hotel.",
+        title: "Eventos do hotel",
+        description: "Eventos, festas e gincanas do hotel contados pela comunidade: datas, prêmios e tudo o que rolou no hotel.",
     },
     controversy: {
-        title: "Polêmicas do Hubbe Hotel",
-        description: "As tretas e polêmicas do Hubbe Hotel, com prints e versões publicadas pela comunidade e revisadas pela equipe do Leaks.",
+        title: "Polêmicas do hotel",
+        description: "As tretas e polêmicas do hotel, com prints e versões publicadas pela comunidade e revisadas pela equipe do Leaks.",
     },
     bug: {
-        title: "Bugs do Hubbe Hotel",
-        description: "Bugs e falhas encontrados no Hubbe Hotel: o que aconteceu, onde aparece e se já foi corrigido pela staff.",
+        title: "Bugs do hotel",
+        description: "Bugs e falhas encontrados no hotel: o que aconteceu, onde aparece e se já foi corrigido pela staff.",
     },
     rare: {
-        title: "Mobis e raros do Hubbe Hotel",
-        description: "Lançamentos de mobis e raros do Hubbe Hotel: quando chegam na loja, quanto custam e quantas unidades vão existir.",
+        title: "Mobis e raros do hotel",
+        description: "Lançamentos de mobis e raros do hotel: quando chegam na loja, quanto custam e quantas unidades vão existir.",
     },
     featured_room: {
-        title: "Quartos em destaque do Hubbe Hotel",
-        description: "Os quartos mais bonitos e criativos do Hubbe Hotel, mostrados pela comunidade com fotos e o nome de quem construiu.",
+        title: "Quartos em destaque do hotel",
+        description: "Os quartos mais bonitos e criativos do hotel, mostrados pela comunidade com fotos e o nome de quem construiu.",
     },
     other: {
-        title: "Outras novidades do Hubbe Hotel",
-        description: "Novidades, curiosidades e assuntos variados do Hubbe Hotel publicados pela comunidade do Leaks.",
+        title: "Outras novidades do hotel",
+        description: "Novidades, curiosidades e assuntos variados do hotel publicados pela comunidade do Leaks.",
     },
 };

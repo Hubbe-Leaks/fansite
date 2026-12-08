@@ -1,3 +1,16 @@
+/* Fundo do login e do cadastro: a mesma parede em losangos do feed, para lembrar um quarto do hotel. */
+.auth-card::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background-color: var(--color-feed-wall);
+    background-image: url("/brand/feed-wall.svg");
+    background-size: 44px 22px;
+    background-repeat: repeat;
+    pointer-events: none;
+}
+
 /* Base — 414px */
 .auth-card__container {
     display: flex;
@@ -56,6 +69,12 @@
         padding-right: 0;
         margin-left: auto;
         margin-right: auto;
+        /* Decoração em pixel art dos dois lados do card (planta e luminária | poltrona, caixas e balão).
+           Só no desktop, onde sobra espaço ao lado do card; é fundo, então não interfere em leitor de tela. */
+        background-image: url("/brand/auth-deco-left.svg"), url("/brand/auth-deco-right.svg");
+        background-position: left 40px center, right 40px center;
+        background-size: 260px 300px, 260px 300px;
+        background-repeat: no-repeat, no-repeat;
     }
 }
 

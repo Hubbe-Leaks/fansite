@@ -26,7 +26,7 @@ export async function generateMetadata({ params, searchParams }: ProfilePageProp
     }
     const title = `@${profile.nickname}`;
     const badges = profile.badges.length;
-    const description = `Perfil de @${profile.nickname} no Leaks, a comunidade de notícias do Hubbe Hotel: ${badges} ${
+    const description = `Perfil de @${profile.nickname} no Leaks, a comunidade de notícias do hotel: ${badges} ${
         badges === 1 ? "insígnia" : "insígnias"
     }, ${formatNumber(profile.commentCount)} comentários e as publicações com perfil.`;
     const url = `/profile/${encodeURIComponent(profile.nickname)}`;
@@ -147,7 +147,7 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
 
                 {profile.hubbe && (
                     <div className="profile__hubbe">
-                        <h2 className="profile__section-title">Conta do Hubbe</h2>
+                        <h2 className="profile__section-title">Conta do hotel</h2>
                         <p className="profile__hubbe-name">
                             {profile.hubbe.nickname}
                             {profile.hubbe.isVerified && (

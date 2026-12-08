@@ -2,11 +2,11 @@ import type { BadgeTier, CalendarDateType, LikeStyle, PostCategory, RejectionRea
 
 export const SITE_NAME = "Leaks";
 export const SITE_DESCRIPTION =
-    "Notícias do Hubbe Hotel feitas pela comunidade: raros, eventos, polêmicas e leaks antes de todo mundo. Publique com perfil ou anônimo.";
+    "Notícias do hotel feitas pela comunidade: raros, eventos, polêmicas e leaks antes de todo mundo. Publique com perfil ou anônimo.";
 /** Perfil oficial verificado que publica os posts LEAK. */
 export const OFFICIAL_ACCOUNT = "Leaks";
-export const FANSITE_DISCLAIMER = "Leaks é um fansite feito por fãs e não faz parte do Hubbe Hotel.";
-export const SITE_TAGLINE = "O que rola no Hubbe Hotel, antes de todo mundo.";
+export const FANSITE_DISCLAIMER = "Leaks é um fansite feito por fãs, sem ligação oficial com o hotel.";
+export const SITE_TAGLINE = "O que rola no hotel, antes de todo mundo.";
 
 /** Redes oficiais do Leaks. Ainda a definir no projeto: preencha o href para o ícone aparecer no rodapé. */
 export const SOCIAL_LINKS: { network: "discord" | "instagram" | "tiktok"; label: string; href: string }[] = [
@@ -108,9 +108,9 @@ export const REJECTION_REASON_DETAILS: Record<RejectionReason, { explanation: st
         ],
     },
     off_topic: {
-        explanation: "O assunto não era sobre o Hubbe Hotel: eventos, raros, polêmicas, bugs ou quartos do hotel.",
+        explanation: "O assunto não era sobre o hotel: eventos, raros, polêmicas, bugs ou quartos.",
         howToFix: [
-            "Publique só o que acontece no Hubbe Hotel.",
+            "Publique só o que acontece no hotel.",
             "Escolha a categoria que combina com o assunto.",
             "Outros assuntos podem ir para as redes da comunidade.",
         ],

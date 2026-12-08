@@ -311,7 +311,7 @@ export const mockComments: Comment[] = [
 ];
 
 export const mockBadges: Badge[] = [
-    { id: "b-newcomer", name: "Recém-chegado", description: "Criar conta e confirmar o e-mail", tier: "bronze" },
+    { id: "b-newcomer", name: "Recém-chegado", description: "Criar conta", tier: "bronze" },
     { id: "b-first-word", name: "Primeira palavra", description: "Primeiro comentário aprovado", tier: "bronze" },
     { id: "b-reporter", name: "Repórter", description: "Primeira publicação com perfil aprovada", tier: "bronze" },
     { id: "b-nervous-finger", name: "Dedo nervoso", description: "100 curtidas dadas", tier: "bronze" },

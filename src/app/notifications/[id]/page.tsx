@@ -116,7 +116,7 @@ export default async function NotificationDetailPage({ params }: NotificationDet
                     <Button href="/#composer" variant="primary" icon={<Icon name="edit" size={18} />}>
                         Escrever nova publicação
                     </Button>
-                    <Button href="/rules" variant="secondary">
+                    <Button href="/faq?topic=rules" variant="secondary">
                         Ver as regras da comunidade
                     </Button>
                 </div>

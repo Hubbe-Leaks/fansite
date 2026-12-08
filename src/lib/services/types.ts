@@ -21,6 +21,7 @@ import type {
     TeamMember,
     TrackingStatus,
     Viewer,
+    Role,
 } from "@/types";
 import type { ProcessedImage } from "@/lib/images";
 
@@ -135,7 +136,7 @@ export interface TeamService {
     /** Busca membros comuns pelo apelido (até 10). */
     search(query: string): Promise<TeamMember[]>;
     /** "admin" concede acesso ao painel; "member" retira. */
-    setRole(profileId: string, role: "admin" | "member"): Promise<void>;
+    setRole(profileId: string, role: Role): Promise<void>;
 }
 
 export interface Services {

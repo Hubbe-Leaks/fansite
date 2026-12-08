@@ -16,7 +16,8 @@ const COLUMNS: { title: string; links: { href: string; label: string }[] }[] = [
     {
         title: "Comunidade",
         links: [
-            { href: "/rules", label: "Regras da comunidade" },
+            { href: "/faq", label: "Infos e FAQ" },
+            { href: "/faq?topic=rules", label: "Regras da comunidade" },
             { href: "/track", label: "Acompanhar publicação" },
         ],
     },
@@ -24,7 +25,7 @@ const COLUMNS: { title: string; links: { href: string; label: string }[] }[] = [
         title: "Privacidade",
         links: [
             { href: "/privacy", label: "Política de Privacidade" },
-            { href: "/anonymity", label: "Como garantimos o anonimato" },
+            { href: "/faq?topic=anonymity", label: "Como garantimos o anonimato" },
             { href: "/settings", label: "Meus dados" },
         ],
     },

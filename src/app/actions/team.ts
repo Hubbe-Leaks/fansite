@@ -4,7 +4,7 @@
 // A tela confere aqui e o banco confere de novo (set_member_role), então ninguém contorna pelo navegador.
 import { revalidatePath } from "next/cache";
 import { services } from "@/lib/services";
-import type { TeamMember } from "@/types";
+import type { Role, TeamMember } from "@/types";
 
 export interface TeamResult {
     ok: boolean;
@@ -29,14 +29,19 @@ export async function searchMembers(query: string): Promise<{ ok: boolean; resul
     }
 }
 
-/** `grant` = admin (aprova e reprova publicações); senão volta a membro comum. */
-export async function setTeamAccess(profileId: string, grant: boolean): Promise<TeamResult> {
+const ROLES: Role[] = ["member", "editor", "admin"];
+
+/** Define o papel no painel: editor ou admin dão acesso; member retira. */
+export async function setTeamAccess(profileId: string, role: Role): Promise<TeamResult> {
     try {
         const owner = await requireOwner();
         if (profileId === owner.id) {
             throw new Error("O acesso da conta oficial não pode ser alterado.");
         }
-        await services.team.setRole(profileId, grant ? "admin" : "member");
+        if (!ROLES.includes(role)) {
+            throw new Error("Papel inválido.");
+        }
+        await services.team.setRole(profileId, role);
         revalidatePath("/panel", "layout");
         return { ok: true };
     } catch (error) {

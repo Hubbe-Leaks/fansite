@@ -15,7 +15,7 @@ export interface AuthFormState {
     fieldErrors?: Partial<Record<"email" | "password" | "nickname" | "age" | "terms", string>>;
     /** Valores enviados (sem senha), para o formulário não perder o que foi digitado. */
     values?: { email?: string; nickname?: string };
-    /** Cadastro feito: falta confirmar o e-mail. */
+    /** Cadastro feito, mas o Supabase ainda pede confirmação de e-mail (configuração antiga do projeto). */
     notice?: string;
 }
 
@@ -130,12 +130,19 @@ export async function signup(_state: AuthFormState, formData: FormData): Promise
             return { fieldErrors: { nickname: "Esse apelido já está em uso. Escolha outro." }, values: { email, nickname } };
         }
 
-        const { error } = await supabase.auth.signUp({
+        // Sem confirmação de e-mail (desligada no Supabase): o cadastro já devolve a sessão e a pessoa entra direto.
+        const { data, error } = await supabase.auth.signUp({
             email,
             password,
             options: { data: { nickname }, emailRedirectTo: `${siteUrl()}/auth/confirm` },
         });
         if (error) {
+            if (error.code === "user_already_exists" || error.code === "email_exists") {
+                return {
+                    fieldErrors: { email: "Esse e-mail já tem conta. Entre com ele ou use outro e-mail." },
+                    values: { email, nickname },
+                };
+            }
             if (error.code === "weak_password") {
                 return { fieldErrors: { password: "Senha fraca. Use uma senha mais longa e difícil de adivinhar." }, values: { email, nickname } };
             }
@@ -145,7 +152,10 @@ export async function signup(_state: AuthFormState, formData: FormData): Promise
             console.error("[auth] signup", error.code);
             return { error: "Não foi possível criar a conta agora. Tente de novo em instantes.", values: { email, nickname } };
         }
-        // Mesma resposta para e-mail novo ou já cadastrado (o Supabase não revela quais existem).
+        if (data.session) {
+            redirect("/?welcome=1");
+        }
+        // Só chega aqui se a confirmação de e-mail ainda estiver ligada no projeto do Supabase.
         return {
             notice: `Quase lá! Enviamos um link de confirmação para ${email}. Abra o e-mail para ativar a conta.`,
             values: { email, nickname },

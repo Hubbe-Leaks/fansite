@@ -8,12 +8,34 @@ import { Icon } from "@/components/Icon/Icon";
 import { NickName } from "@/components/NickName/NickName";
 import { Tag } from "@/components/Tag/Tag";
 import { TextField } from "@/components/TextField/TextField";
-import type { TeamMember } from "@/types";
+import type { Role, TeamMember } from "@/types";
 import "./team-manager.css";
+
+type StaffRole = Exclude<Role, "member">;
+
+/** O que cada papel pode fazer (mesmas permissões do banco). */
+const ROLE_INFO: Record<StaffRole, { label: string; can: string }> = {
+    editor: {
+        label: "Editor",
+        can: "aprova e reprova publicações, resolve denúncias, aplica avisos e suspensões e cuida do calendário",
+    },
+    admin: {
+        label: "Admin",
+        can: "faz tudo o que o editor faz e também bane contas, apaga publicações e gerencia perfis",
+    },
+};
+
+const OTHER_ROLE: Record<StaffRole, StaffRole> = { editor: "admin", admin: "editor" };
 
 interface Pending {
     member: TeamMember;
-    grant: boolean;
+    /** Papel novo: editor ou admin dão (ou trocam) o acesso; member retira. */
+    role: Role;
+}
+
+/** Papel de quem já está na equipe (qualquer coisa diferente de editor conta como admin). */
+function staffRole(member: TeamMember): StaffRole {
+    return member.role === "editor" ? "editor" : "admin";
 }
 
 /** Equipe atual + busca para dar acesso. Toda mudança pede confirmação antes (prevenção de erros). */
@@ -48,20 +70,23 @@ export function TeamManager({ initialStaff }: { initialStaff: TeamMember[] }) {
         if (!pending) {
             return;
         }
-        const { member, grant } = pending;
+        const { member, role } = pending;
         startSave(async () => {
-            const result = await setTeamAccess(member.id, grant);
+            const result = await setTeamAccess(member.id, role);
             if (!result.ok) {
                 setStatus({ kind: "error", text: result.error ?? "Não foi possível mudar o acesso agora." });
                 return;
             }
-            if (grant) {
-                setStaff((current) => [...current, { ...member, role: "admin" }]);
-                setResults((current) => current?.filter((item) => item.id !== member.id) ?? null);
-                setStatus({ kind: "success", text: `@${member.nickname} agora é admin e já pode aprovar e reprovar publicações.` });
-            } else {
+            if (role === "member") {
                 setStaff((current) => current.filter((item) => item.id !== member.id));
                 setStatus({ kind: "success", text: `@${member.nickname} não tem mais acesso ao painel.` });
+            } else {
+                const isInStaff = staff.some((item) => item.id === member.id);
+                setStaff((current) =>
+                    isInStaff ? current.map((item) => (item.id === member.id ? { ...item, role } : item)) : [...current, { ...member, role }],
+                );
+                setResults((current) => current?.filter((item) => item.id !== member.id) ?? null);
+                setStatus({ kind: "success", text: `@${member.nickname} agora é ${ROLE_INFO[role].label.toLowerCase()}: ${ROLE_INFO[role].can}.` });
             }
             setPending(null);
         });
@@ -71,16 +96,17 @@ export function TeamManager({ initialStaff }: { initialStaff: TeamMember[] }) {
         if (pending?.member.id !== member.id) {
             return null;
         }
+        const isRevoke = pending.role === "member";
+        const isChange = !isRevoke && staff.some((item) => item.id === member.id);
+        const text = isRevoke
+            ? `Retirar o acesso de @${member.nickname}? A pessoa deixa de ver o painel na hora.`
+            : `${isChange ? "Trocar" : "Dar"} o acesso de @${member.nickname} para ${ROLE_INFO[pending.role as StaffRole].label.toLowerCase()}? A pessoa ${ROLE_INFO[pending.role as StaffRole].can}.`;
         return (
             <div className="team-manager__confirm" role="group" aria-label="Confirmar mudança de acesso">
-                <p className="team-manager__confirm-text">
-                    {pending.grant
-                        ? `Dar acesso de admin a @${member.nickname}? A pessoa poderá aprovar e reprovar publicações e resolver denúncias.`
-                        : `Retirar o acesso de @${member.nickname}? A pessoa deixa de ver o painel na hora.`}
-                </p>
+                <p className="team-manager__confirm-text">{text}</p>
                 <div className="team-manager__actions">
-                    <Button variant={pending.grant ? "primary" : "danger"} size="small" onClick={confirm} isLoading={isSaving}>
-                        {pending.grant ? "Sim, dar acesso" : "Sim, retirar acesso"}
+                    <Button variant={isRevoke ? "danger" : "primary"} size="small" onClick={confirm} isLoading={isSaving}>
+                        {isRevoke ? "Sim, retirar acesso" : isChange ? "Sim, trocar papel" : "Sim, dar acesso"}
                     </Button>
                     <Button variant="secondary" size="small" onClick={() => setPending(null)}>
                         Cancelar
@@ -112,11 +138,19 @@ export function TeamManager({ initialStaff }: { initialStaff: TeamMember[] }) {
                                     </Tag>
                                 ) : (
                                     <div className="team-manager__actions">
-                                        <Tag variant="neutral">{member.role === "editor" ? "Editor" : "Admin"}</Tag>
+                                        <Tag variant="neutral">{ROLE_INFO[staffRole(member)].label}</Tag>
+                                        <Button
+                                            variant="secondary"
+                                            size="small"
+                                            onClick={() => setPending({ member, role: OTHER_ROLE[staffRole(member)] })}
+                                            aria-label={`Trocar @${member.nickname} para ${ROLE_INFO[OTHER_ROLE[staffRole(member)]].label.toLowerCase()}`}
+                                        >
+                                            Tornar {ROLE_INFO[OTHER_ROLE[staffRole(member)]].label.toLowerCase()}
+                                        </Button>
                                         <Button
                                             variant="tertiary"
                                             size="small"
-                                            onClick={() => setPending({ member, grant: false })}
+                                            onClick={() => setPending({ member, role: "member" })}
                                             aria-label={`Retirar o acesso de @${member.nickname}`}
                                         >
                                             Retirar acesso
@@ -133,7 +167,15 @@ export function TeamManager({ initialStaff }: { initialStaff: TeamMember[] }) {
             <div className="team-manager__group">
                 <div className="team-manager__intro">
                     <h2 className="team-manager__heading">Dar acesso</h2>
-                    <p className="team-manager__hint">Busque pelo apelido. A pessoa precisa ter conta no Leaks com o e-mail confirmado.</p>
+                    <p className="team-manager__hint">Busque pelo apelido. A pessoa precisa ter conta no Leaks.</p>
+                    {/* Legenda dos papéis: quem dá o acesso vê a diferença antes de escolher. */}
+                    <ul className="team-manager__roles">
+                        {(Object.keys(ROLE_INFO) as StaffRole[]).map((role) => (
+                            <li key={role} className="team-manager__role">
+                                <strong className="team-manager__role-name">{ROLE_INFO[role].label}:</strong> {ROLE_INFO[role].can}.
+                            </li>
+                        ))}
+                    </ul>
                 </div>
                 <form className="team-manager__search" onSubmit={handleSearch} role="search">
                     <div className="team-manager__field">
@@ -168,14 +210,24 @@ export function TeamManager({ initialStaff }: { initialStaff: TeamMember[] }) {
                                             />
                                             <NickName nickname={member.nickname} color={member.nickColor} paint={member.nickPaint} />
                                         </div>
-                                        <Button
-                                            variant="primary"
-                                            size="small"
-                                            onClick={() => setPending({ member, grant: true })}
-                                            aria-label={`Dar acesso de admin a @${member.nickname}`}
-                                        >
-                                            Dar acesso de admin
-                                        </Button>
+                                        <div className="team-manager__actions">
+                                            <Button
+                                                variant="secondary"
+                                                size="small"
+                                                onClick={() => setPending({ member, role: "editor" })}
+                                                aria-label={`Dar acesso de editor a @${member.nickname}`}
+                                            >
+                                                Tornar editor
+                                            </Button>
+                                            <Button
+                                                variant="primary"
+                                                size="small"
+                                                onClick={() => setPending({ member, role: "admin" })}
+                                                aria-label={`Dar acesso de admin a @${member.nickname}`}
+                                            >
+                                                Tornar admin
+                                            </Button>
+                                        </div>
                                     </div>
                                     {renderConfirm(member)}
                                 </li>
