@@ -8,3 +8,5 @@ next-env.d.ts
 .vercel
 .env*
 !.env.example
+
+guia-da-equipe.pdf
