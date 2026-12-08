@@ -13,7 +13,6 @@ import {
     createTrackingCode,
     deviceHash,
     hashTrackingCode,
-    verifyTurnstile,
 } from "@/lib/anonymous";
 import { CATEGORIES, MAX_IMAGE_SIZE_MB, MAX_IMAGES_PER_POST } from "@/lib/constants";
 import { slugify } from "@/lib/format";
@@ -81,12 +80,7 @@ export async function POST(request: Request) {
         return reply({ ok: true, trackingCode: createTrackingCode() }, 201);
     }
 
-    // 1. Pessoa de verdade (Cloudflare Turnstile, gratuito).
-    if (!(await verifyTurnstile(String(formData.get("cf-turnstile-response") ?? "")))) {
-        return reply({ ok: false, error: "Confirme que você não é um robô e tente de novo." }, 400);
-    }
-
-    // 2. Limite por dispositivo (token aleatório do navegador, nunca IP).
+    // 1. Limite por dispositivo (token aleatório do navegador, nunca IP).
     const deviceToken = request.headers.get("x-device-token") ?? "";
     if (!UUID.test(deviceToken)) {
         return reply({ ok: false, error: "Não foi possível enviar. Recarregue a página e tente de novo." }, 400);
@@ -103,7 +97,7 @@ export async function POST(request: Request) {
         return reply({ ok: false, error: `Limite de ${ANONYMOUS_DAILY_LIMIT} publicações anônimas por dia. Tente amanhã.` }, 429);
     }
 
-    // 3. Imagens recriadas antes de qualquer gravação.
+    // 2. Imagens recriadas antes de qualquer gravação.
     let processed: ProcessedImage[];
     try {
         processed = await Promise.all(
@@ -113,7 +107,7 @@ export async function POST(request: Request) {
         return reply({ ok: false, error: "Uma das imagens não pôde ser lida. Use JPG, PNG ou WebP." }, 422);
     }
 
-    // 4. Atualização só pode marcar um post público.
+    // 3. Atualização só pode marcar um post público.
     if (replyToId) {
         const { data } = await admin.from("public_posts").select("id").eq("id", replyToId).maybeSingle();
         if (!data) {
@@ -121,7 +115,7 @@ export async function POST(request: Request) {
         }
     }
 
-    // 5. Post sem autor + código (só o HMAC vai para o banco).
+    // 4. Post sem autor + código (só o HMAC vai para o banco).
     const trackingCode = createTrackingCode();
     const { data: post, error: postError } = await admin
         .from("posts")
@@ -142,7 +136,7 @@ export async function POST(request: Request) {
         return reply({ ok: false, error: "Não foi possível enviar agora. Tente de novo em instantes." }, 503);
     }
 
-    // 6. Arquivos e linhas das imagens; se algo falhar, desfaz tudo.
+    // 5. Arquivos e linhas das imagens; se algo falhar, desfaz tudo.
     if (processed.length > 0) {
         const uploaded: string[] = [];
         try {

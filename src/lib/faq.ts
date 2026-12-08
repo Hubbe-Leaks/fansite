@@ -156,8 +156,7 @@ export const FAQ_ITEMS: FaqItem[] = [
         topic: "anonymity",
         question: "E quem abusa do anonimato?",
         answer: [
-            "Como o anônimo não tem dono, não dá para banir quem abusa dele. A proteção é a fila de aprovação, o anti-spam e um limite de envios por dispositivo que não guarda o IP.",
-            "O anti-spam é o Cloudflare Turnstile: uma verificação rápida, sem desafio de imagens. Para funcionar, ele conversa direto com a Cloudflare, que vê a sua conexão como qualquer site que você abre. O Leaks não envia o seu IP para ela nem recebe o seu IP de volta.",
+            "Como o anônimo não tem dono, não dá para banir quem abusa dele. A proteção é a fila de aprovação e um limite de envios por dispositivo que não guarda o IP.",
         ],
     },
 

@@ -100,7 +100,6 @@ Segurança aplicada:
 | `SUPABASE_URL` | Project Settings → API | **não** (só servidor) |
 | `SUPABASE_ANON_KEY` | Project Settings → API | **não** (só servidor) |
 | `SUPABASE_SERVICE_ROLE_KEY` | Project Settings → API | **nunca** |
-| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY` | Cloudflare → Turnstile | só a site key |
 | `DEVICE_HASH_SALT` | gere com `openssl rand -hex 32` | **nunca** |
 | `NEXT_PUBLIC_SITE_URL` | seu domínio | sim |
 
@@ -220,12 +219,11 @@ A migration `supabase/migrations/0002_storage.sql` cria tudo (vale para o local 
 
 Fluxo de `POST /api/anonymous-posts` (o proxy não roda nesta rota e o navegador envia com `credentials: "omit"`):
 
-1. **Cloudflare Turnstile** (grátis) confirma que é uma pessoa. O IP não é enviado para a Cloudflare pelo servidor.
-2. **Limite de 5 por dia por dispositivo**: HMAC(token aleatório do navegador + dia, `DEVICE_HASH_SALT`), contado de
+1. **Limite de 5 por dia por dispositivo**: HMAC(token aleatório do navegador + dia, `DEVICE_HASH_SALT`), contado de
    forma atômica por `bump_anonymous_limit` (só a service role chama). Não é gravado junto do post e some no dia seguinte.
-3. Imagens recriadas com `sharp` (formato conferido pelo conteúdo, sem EXIF), como nas publicações com perfil.
-4. Post com `is_anonymous = true`, `author_id = null`, horário de envio **arredondado para a hora cheia**.
-5. Código `HL-XXXX-XXXX` (~1 trilhão de combinações). O banco guarda só **HMAC(código, `TRACKING_CODE_SECRET`)**:
+2. Imagens recriadas com `sharp` (formato conferido pelo conteúdo, sem EXIF), como nas publicações com perfil.
+3. Post com `is_anonymous = true`, `author_id = null`, horário de envio **arredondado para a hora cheia**.
+4. Código `HL-XXXX-XXXX` (~1 trilhão de combinações). O banco guarda só **HMAC(código, `TRACKING_CODE_SECRET`)**:
    com um vazamento do banco, ainda não dá para testar códigos sem o segredo.
 
 Rastreio (`/track`): o código vai no corpo de uma Server Action (nunca na URL, histórico ou logs) e a resposta traz só
@@ -233,8 +231,6 @@ status, motivo e link. A coluna `tracking_code_hash` nem pode ser lida por `anon
 
 Produção (tudo gratuito):
 
-- Crie um widget em Cloudflare → Turnstile e use as chaves reais em `NEXT_PUBLIC_TURNSTILE_SITE_KEY` e `TURNSTILE_SECRET_KEY`
-  (as de teste `1x000…AA` aprovam qualquer um).
 - Gere `TRACKING_CODE_SECRET` e `DEVICE_HASH_SALT` com `openssl rand -hex 32`. Trocar o `TRACKING_CODE_SECRET` invalida os
   códigos já entregues.
 - Na Vercel, não ative logs de corpo de requisição para `/api/anonymous-posts` e revise a retenção dos logs de acesso.

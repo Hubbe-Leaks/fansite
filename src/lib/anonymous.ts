@@ -49,25 +49,3 @@ export function deviceHash(deviceToken: string): string {
     const day = new Date().toISOString().slice(0, 10);
     return createHmac("sha256", secret("DEVICE_HASH_SALT")).update(`${deviceToken}:${day}`).digest("hex");
 }
-
-/**
- * Cloudflare Turnstile (gratuito): confirma que é uma pessoa, sem captcha de imagens.
- * Não enviamos o IP (o campo remoteip é opcional).
- */
-export async function verifyTurnstile(token: string): Promise<boolean> {
-    const secretKey = process.env.TURNSTILE_SECRET_KEY;
-    if (!secretKey || !token || token.length > 2048) {
-        return false;
-    }
-    try {
-        const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
-            method: "POST",
-            body: new URLSearchParams({ secret: secretKey, response: token }),
-            signal: AbortSignal.timeout(8000),
-        });
-        const result = (await response.json()) as { success?: boolean };
-        return result.success === true;
-    } catch {
-        return false;
-    }
-}
