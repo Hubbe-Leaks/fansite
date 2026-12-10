@@ -53,7 +53,6 @@ export default async function HomePage({ searchParams }: HomeProps) {
     const params = await searchParams;
     const { category, search } = parseFilters(params);
 
-    // ?replyTo= abre o formulário como atualização; ?quote= como "repostar com comentário".
     const referenceSlug = params.replyTo ?? params.quote ?? null;
     const [viewer, feed, referenceTarget] = await Promise.all([
         services.auth.getViewer(),
@@ -98,7 +97,6 @@ export default async function HomePage({ searchParams }: HomeProps) {
                 />
             )}
             <div className="feed__container">
-                {/* Coluna esquerda: busca + categorias. No celular/tablet só a busca aparece (categorias ficam no hambúrguer). */}
                 <div className="feed__sidebar">
                     <FeedSearch activeCategory={category} search={search} />
                     <div className="feed__categories">
@@ -106,7 +104,6 @@ export default async function HomePage({ searchParams }: HomeProps) {
                     </div>
                 </div>
 
-                {/* Coluna central: card de publicação + card das postagens, separados por gap. */}
                 <div className="feed__timeline">
                     <div className="feed__panel">
                         <div className="feed__heading">

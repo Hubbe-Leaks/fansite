@@ -1,4 +1,3 @@
-/* ---------- Block: my-submissions ("Em análise" no próprio perfil) ---------- */
 .my-submissions {
     display: flex;
     flex-direction: column;
@@ -37,7 +36,6 @@
     font-size: var(--font-size-xs);
 }
 
-/* Destino do link do menu (tabIndex -1): não é um controle, então sem anel de foco. */
 .my-submissions:focus {
     outline: none;
 }
@@ -60,7 +58,6 @@
     gap: var(--space-2);
 }
 
-/* Linha tracejada: ainda não é uma publicação do feed. */
 .my-submissions__item {
     display: flex;
     flex-direction: column;

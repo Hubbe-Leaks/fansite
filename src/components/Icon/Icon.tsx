@@ -1,4 +1,3 @@
-// Ícones SVG inline (traço 2px, 24x24). Decorativos por padrão: o nome acessível fica no controle.
 const PATHS = {
     heart: "M12 20s-7-4.35-7-10a4 4 0 0 1 7-2.65A4 4 0 0 1 19 10c0 5.65-7 10-7 10z",
     comment: "M4 5h16v11H8l-4 4z",
@@ -36,7 +35,6 @@ const PATHS = {
     plus: "M12 5v14M5 12h14",
     smile: "M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18zM8.5 14.5s1.3 1.5 3.5 1.5 3.5-1.5 3.5-1.5M9 9.5h.01M15 9.5h.01",
     menu: "M4 7h16M4 12h16M4 17h16",
-    // Redes sociais (traço simplificado)
     instagram: "M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zm5 13a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm5.5-9.5v.01",
     tiktok: "M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5M14 3c.5 2.5 2.5 4.5 5 4.5",
     discord: "M8 7c2.6-.8 5.4-.8 8 0l2 2c1 2.5 1.5 5 1.3 7.5-1.6 1.2-3.3 2-5 2.5L13.5 17h-3L9.7 19c-1.7-.5-3.4-1.3-5-2.5C4.5 14 5 11.5 6 9zM9.5 13.5v.01M14.5 13.5v.01",

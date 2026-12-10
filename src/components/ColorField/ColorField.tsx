@@ -5,10 +5,8 @@ import "./color-field.css";
 interface ColorFieldProps {
     id: string;
     label: string;
-    /** Cor atual (#rrggbb). */
     value: string;
     onChange: (hex: string) => void;
-    /** Texto no lugar do código da cor (ex.: "Padrão do tema" quando nada foi escolhido). */
     valueLabel?: string;
 }
 

@@ -1,4 +1,3 @@
-/* ---------- Block: editable-image (foto e banner editáveis no próprio perfil) ---------- */
 .editable-image {
     position: relative;
     display: flex;
@@ -9,7 +8,6 @@
     height: 100%;
 }
 
-/* Prévia da imagem nova enquanto salva (cobre a antiga). */
 .editable-image__preview {
     position: absolute;
     inset: 0;
@@ -26,7 +24,6 @@
     border-radius: var(--radius-flat);
 }
 
-/* Camada escura com "Trocar": invisível até o hover/foco (anima só opacity). */
 .editable-image__overlay {
     position: absolute;
     inset: 0;
@@ -52,7 +49,6 @@
     opacity: 1;
 }
 
-/* Foco por Tab no input escondido: anel laranja na própria imagem. */
 .editable-image__overlay--focus {
     outline: var(--focus-ring-width) solid var(--color-focus);
     outline-offset: var(--focus-ring-offset);
@@ -81,7 +77,6 @@
     animation: editable-image-spin 700ms linear infinite;
 }
 
-/* Remover: botão pequeno no canto (com fundo escuro para contrastar com qualquer imagem). */
 .editable-image__remove {
     position: absolute;
     z-index: 1;
@@ -123,7 +118,6 @@
     opacity: 1;
 }
 
-/* Aviso de salvo/erro logo abaixo da imagem. */
 .editable-image__status {
     position: absolute;
     top: 100%;
@@ -147,7 +141,6 @@
     }
 }
 
-/* Telas de toque (sem hover): o "Trocar" fica sempre visível, mais discreto. */
 @media (hover: none) {
     .editable-image__overlay {
         align-items: flex-end;

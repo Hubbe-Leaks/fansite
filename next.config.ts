@@ -10,7 +10,6 @@ const nextConfig: NextConfig = {
     },
     images: {
         formats: ["image/avif", "image/webp"],
-        // Só estas pastas passam pelo otimizador (bloqueia uso do /_next/image com qualquer outro caminho).
         localPatterns: [
             { pathname: "/brand/**", search: "" },
             { pathname: "/api/post-images/**", search: "" },
@@ -19,7 +18,6 @@ const nextConfig: NextConfig = {
     },
     experimental: {
         serverActions: {
-            // Até 5 imagens de 5 MB por publicação com perfil.
             bodySizeLimit: "26mb",
         },
     },

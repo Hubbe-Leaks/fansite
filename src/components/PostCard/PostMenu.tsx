@@ -7,11 +7,9 @@ import type { Viewer } from "@/types";
 
 interface PostMenuProps {
     postId: string;
-    /** "@apelido" ou "Anônimo", para o nome acessível do botão. */
     authorLabel: string;
     postAuthorId: string | null;
     viewer: Viewer | null;
-    /** Na página do post, depois de apagar volta para o feed. */
     isDetail: boolean;
 }
 

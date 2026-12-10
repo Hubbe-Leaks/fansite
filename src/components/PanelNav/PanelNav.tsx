@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import type { Role } from "@/types";
 import "./panel-nav.css";
 
-// "Posts LEAK" e "Equipe" são só da conta oficial Leaks; os demais admins moderam.
 const LINKS = [
     { href: "/panel", label: "Fila de publicações", ownerOnly: false },
     { href: "/panel/leaks", label: "Posts LEAK", ownerOnly: true },

@@ -5,9 +5,7 @@ import { Icon, type IconName } from "@/components/Icon/Icon";
 import "./inline-editor.css";
 
 interface InlineEditorProps {
-    /** Nome do botão (lápis) e título do painel, ex.: "Editar cor do nick". */
     label: string;
-    /** Ícone do botão (padrão: lápis). */
     icon?: IconName;
     children: ReactNode;
 }

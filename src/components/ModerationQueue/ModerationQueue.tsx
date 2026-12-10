@@ -40,7 +40,6 @@ export function ModerationQueue({ initialItems }: { initialItems: QueueItem[] })
         const decision = lastDecision;
         setUndoError(null);
         startUndo(async () => {
-            // Devolve a publicação para "Em análise" (até 10 minutos depois da decisão).
             const result = await undoQueueItem(decision.item.id);
             if (!result.ok) {
                 setUndoError(result.error ?? "Não foi possível desfazer.");
@@ -95,7 +94,6 @@ function QueueCard({ item, onResolved }: { item: QueueItem; onResolved: (item: Q
 
     function approve(withEdits: boolean) {
         startTransition(async () => {
-            // Com ajustes: envia o texto corrigido; o banco registra "aprovou com ajustes" só se mudou de fato.
             const result = await approveQueueItem(item.id, withEdits ? editedBody : null);
             if (!result.ok) {
                 setError(result.error ?? "Não foi possível aprovar.");
@@ -181,7 +179,6 @@ function QueueCard({ item, onResolved }: { item: QueueItem; onResolved: (item: Q
                 <ul className="queue-card__gallery">
                     {item.images.map((image) => (
                         <li key={image.id} className="queue-card__media">
-                            {/* unoptimized: imagem de post pendente só sai com a sessão da equipe (o otimizador busca sem cookies). */}
                             <Image
                                 className="queue-card__image"
                                 src={image.url}

@@ -9,7 +9,6 @@ import "./badge-showcase.css";
 interface BadgeShowcaseProps {
     badges: Badge[];
     label: string;
-    /** "end": ícones alinhados à direita a partir do tablet (card do perfil). */
     align?: "start" | "end";
 }
 
@@ -21,9 +20,7 @@ interface BadgeShowcaseProps {
 export function BadgeShowcase({ badges, label, align = "start" }: BadgeShowcaseProps) {
     const uid = useId();
     const rootRef = useRef<HTMLDivElement>(null);
-    // Nada aberto até a pessoa clicar num emblema.
     const [selectedId, setSelectedId] = useState<string | null>(null);
-    // Lado do balão: abre para o lado com mais espaço, para não sair do card.
     const [side, setSide] = useState<"left" | "right">("left");
 
     useEffect(() => {
@@ -97,7 +94,6 @@ export function BadgeShowcase({ badges, label, align = "start" }: BadgeShowcaseP
                                 </span>
                             </button>
 
-                            {/* Balão preso ao emblema, com setinha apontando para ele. */}
                             <div
                                 id={balloonId}
                                 className={`badge-showcase__balloon badge-showcase__balloon--${side}`}
@@ -112,7 +108,6 @@ export function BadgeShowcase({ badges, label, align = "start" }: BadgeShowcaseP
                 })}
             </ul>
 
-            {/* Anúncio para leitor de tela quando o balão abre. */}
             <p className="visually-hidden" aria-live="polite">
                 {selected ? `${selected.name}, ${BADGE_TIER_LABELS[selected.tier]}: ${selected.description}` : ""}
             </p>

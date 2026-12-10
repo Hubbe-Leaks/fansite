@@ -17,11 +17,8 @@ import "./post-card.css";
 interface PostCardProps {
     post: Post;
     viewer: Viewer | null;
-    /** Nível do título, para manter a hierarquia da página (h2/h3 na timeline, h1 na página do post). */
     headingLevel?: "h1" | "h2" | "h3";
-    /** Na página do post o título não é link e o tempo aparece por extenso. */
     isDetail?: boolean;
-    /** Primeiro post visível: a imagem dele pode ser o LCP, então não é lazy. */
     isAboveFold?: boolean;
 }
 
@@ -31,8 +28,6 @@ export function PostCard({ post, viewer, headingLevel = "h2", isDetail = false, 
     const isTeaser = post.teaserUntil !== null && new Date(post.teaserUntil).getTime() > Date.now();
     const authorLabel = post.author ? `@${post.author.nickname}` : "Anônimo";
     const heading = post.title;
-    // Na página do post o h1 é obrigatório: sem título, usa o começo do texto (só para leitor de tela e buscadores,
-    // já que o texto completo aparece logo abaixo).
     const hiddenHeading = !heading && isDetail ? (isTeaser ? `Leak em contagem regressiva de ${authorLabel}` : toExcerpt(post.body, 70)) : null;
     const time = formatRelative(post.publishedAt);
     const images = post.images.slice(0, 4);
@@ -103,7 +98,6 @@ export function PostCard({ post, viewer, headingLevel = "h2", isDetail = false, 
                 <div className="post-card__content">
                     {hiddenHeading && <Heading className="visually-hidden">{hiddenHeading}</Heading>}
                     {heading && (
-                        // Título é só texto: a publicação é lida inteira no próprio feed, sem abrir outra página.
                         <Heading className={`post-card__title${isDetail ? " post-card__title--detail" : ""}`}>{heading}</Heading>
                     )}
 

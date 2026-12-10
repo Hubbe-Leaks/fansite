@@ -1,5 +1,3 @@
-/* O grupo "some" do layout: botão e legenda viram itens da linha de ações do post/comentário.
-   Assim a curtida fica ao lado dos outros botões e só a legenda desce quando não couber. */
 .like-button-group {
     display: contents;
 }
@@ -10,14 +8,11 @@
     align-items: center;
     gap: var(--space-1);
     align-self: center;
-    /* mesmo recuo interno dos botões, para alinhar com os ícones quando descer de linha */
     padding: 0 var(--space-2);
     color: var(--color-text-muted);
     font-size: var(--font-size-xs);
 }
 
-/* ---------- Block: super-caption (quem deu a super curtida) ---------- */
-/* Destaque bem diferente da curtida comum: selo com a cor do estilo, ícone, "Super curtida" em negrito. */
 .super-caption {
     --super-color: var(--color-accent);
     display: inline-flex;
@@ -25,7 +20,6 @@
     align-items: center;
     align-self: center;
     gap: var(--space-1) var(--space-2);
-    /* Depois das ações (comentar, curtir, compartilhar, Super), para elas ficarem juntas na mesma linha. */
     order: 2;
     padding: var(--space-1) var(--space-3);
     border: var(--border-width) solid var(--super-color);
@@ -76,7 +70,6 @@
     font-weight: var(--font-weight-bold);
 }
 
-/* Botão de curtir estilo timeline: só ícone + número, sem borda. */
 .like-button {
     display: inline-flex;
     align-items: center;
@@ -97,7 +90,6 @@
         transform var(--transition-fast);
 }
 
-/* Vermelho de "curtir" no hover e depois de curtido; o tom de cada tema passa 4.5:1 sobre os cards. */
 .like-button:hover {
     color: var(--color-like);
 }
@@ -111,12 +103,10 @@
     font-weight: var(--font-weight-bold);
 }
 
-/* Já curtido: o hover escurece para vinho (o coração continua preenchido). */
 .like-button--active:hover {
     color: var(--color-like-hover);
 }
 
-/* Última curtida foi uma super curtida: o coração ganha a cor do estilo. */
 .like-button--blue-heart {
     color: var(--color-accent);
 }
@@ -133,13 +123,11 @@
     color: var(--color-secondary-text);
 }
 
-/* Âncora da explosão: as partículas saem do centro do coração. */
 .like-button__icon {
     position: relative;
     display: inline-flex;
 }
 
-/* ---------- Block: super-like ---------- */
 .super-like {
     display: inline-flex;
     align-items: center;
@@ -167,7 +155,6 @@
     transform: scale(0.96);
 }
 
-/* Esmaecido pela cor, não por opacity: a opacidade apagaria o confete que ainda está subindo. */
 .super-like--spent {
     color: var(--color-gray);
     cursor: not-allowed;
@@ -177,13 +164,11 @@
     color: var(--color-gray);
 }
 
-/* Âncora da explosão do botão Super. */
 .super-like__icon {
     position: relative;
     display: inline-flex;
 }
 
-/* Celular: só o ✨ e o contador; o nome completo fica no aria-label do botão. */
 .super-like__text {
     display: none;
     font-weight: var(--font-weight-bold);
@@ -193,7 +178,6 @@
     font-size: var(--font-size-xs);
 }
 
-/* ---------- Block: like-burst ---------- */
 .like-burst {
     position: absolute;
     top: 50%;
@@ -219,7 +203,6 @@
     color: var(--color-tertiary);
 }
 
-/* Fica acima dos textos vizinhos enquanto sobe; confete maior na explosão do botão Super. */
 .like-burst--up {
     z-index: 2;
     --confetti-width: 10px;
@@ -275,7 +258,6 @@
     }
 }
 
-/* Versão sem movimento: a partícula já nasce no lugar final e só some. */
 @keyframes like-burst-fade {
     0% {
         opacity: 1;
@@ -286,7 +268,6 @@
     }
 }
 
-/* Menos movimento: o confete aparece em volta e some devagar, sem voar nem girar. */
 @media (prefers-reduced-motion: reduce) {
     .like-burst__particle {
         transform: translate(-50%, -50%) rotate(var(--burst-angle)) translateY(calc(var(--burst-distance) * -1));
@@ -297,7 +278,6 @@
     }
 }
 
-/* Tablet — 768px: com espaço, mostra a palavra "Super". */
 @media (min-width: 768px) {
     .super-like__text {
         display: inline;

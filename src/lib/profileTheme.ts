@@ -1,6 +1,3 @@
-// Recompensa suprema: tema do perfil (fundo da página + cor dos blocos, como o perfil da Steam).
-// Os blocos ganham a cor escolhida e o texto, os links e as bordas são recalculados para manter o contraste
-// (WCAG AA: 4.5:1 para texto, 3:1 para bordas de campo). Funciona igual no servidor e no navegador.
 import type { CSSProperties } from "react";
 import { contrastRatio } from "@/lib/nickColor";
 
@@ -31,7 +28,6 @@ function readablePanel(chosen: string): { panel: string; raised: string; text: s
     const away = text === LIGHT_TEXT ? "#000000" : "#ffffff";
     for (let step = 0; step <= 20; step++) {
         const panel = mix(chosen, away, step * 0.05);
-        // Bloco elevado (balões, itens): um pouco mais perto da cor do texto.
         const raised = mix(panel, text, 0.06);
         if (contrastRatio(text, panel) >= 4.5 && contrastRatio(text, raised) >= 4.5) {
             return { panel, raised, text };
@@ -44,8 +40,6 @@ function readablePanel(chosen: string): { panel: string; raised: string; text: s
 function panelTokens(chosen: string): Record<string, string> {
     const { panel, raised, text } = readablePanel(chosen);
     const accent = firstReadable(raised, ["#7cc2f7", "#1268af", "#0d5189", "#b5dcfb"], 4.5, text);
-    // Fundo de áreas internas dos blocos (campos, cartões de opção): um tom mais fundo que o bloco,
-    // o mais fundo que ainda deixa o texto com 4.5:1.
     const depth = text === LIGHT_TEXT ? 0.3 : 0.05;
     const inset = [depth, (depth * 2) / 3, depth / 3].map((amount) => mix(panel, "#000000", amount)).find((color) => contrastRatio(text, color) >= 4.5) ?? panel;
     return {
@@ -67,7 +61,6 @@ function panelTokens(chosen: string): Record<string, string> {
         "--color-danger-text": firstReadable(raised, ["#ff9696", "#b3261e", "#7a1a14"], 4.5, text),
         "--color-like": firstReadable(raised, ["#ff5c5c", "#c62828", "#8e1b1b"], 4.5, text),
         "--color-focus": firstReadable(panel, ["#f7a21b", "#995900"], 3, text),
-        // Reflexo de vidro no topo dos cards: sutil no bloco escuro (o branco a 50% do tema claro apagava o texto).
         "--color-glass-shine": text === LIGHT_TEXT ? "rgb(255 255 255 / 6%)" : "rgb(255 255 255 / 45%)",
         "--color-glass-tint": text === LIGHT_TEXT ? "rgb(255 255 255 / 7%)" : "rgb(0 0 0 / 5%)",
     };

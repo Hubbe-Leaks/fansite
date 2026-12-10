@@ -40,7 +40,6 @@ export function Countdown({ target, className }: CountdownProps) {
         return () => window.clearInterval(id);
     }, [targetTime, router]);
 
-    // No servidor (e antes de hidratar) mostramos só a data, evitando divergência de HTML.
     if (remaining === null) {
         return (
             <time className={className} dateTime={target}>
@@ -54,7 +53,6 @@ export function Countdown({ target, className }: CountdownProps) {
 
     return (
         <time className={className} dateTime={target} aria-label={`Revelação em ${readable}`}>
-            {/* O texto visível muda a cada segundo; o rótulo acessível fica estável (sem anúncios repetidos). */}
             <span aria-hidden="true">
                 {days > 0 && `${days}d `}
                 {pad(hours)}:{pad(minutes)}:{pad(seconds)}

@@ -1,167 +1,142 @@
-/*
- * Tokens da marca Leaks.
- * Tema ESCURO (padrão): tons de preto e cinza (fundo #020202), com Azul e Laranja só como destaque.
- * Tema CLARO: azuis #103B5D (texto/marinho), #1268AF (principal) e #0D5189 (hover), com Laranja nas chamadas.
- * Cantos de 10px nos componentes e 5px nos pequenos; retos (--radius-flat) só nas linhas da timeline e nas imagens dos posts.
- * Contraste WCAG 2.2 AA calculado para cada tema — veja /design-system.
- */
 :root {
-    /* ---------- Paleta da marca (fixa nos dois temas) ---------- */
-    --color-primary: #1268af;          /* Azul — fundos de destaque, filtros ativos (texto branco 5.79:1) */
-    --color-primary-hover: #0d5189;    /* Azul escuro — hover (texto branco 8.22:1) */
-    --color-navy: #103b5d;             /* Azul marinho — faixas e fundos de destaque do tema claro (texto agora é preto) */
-    --color-secondary: #f7a21b;        /* Laranja — chamadas principais (CTA) e selo LEAK */
+    --color-primary: #1268af;
+    --color-primary-hover: #0d5189;
+    --color-navy: #103b5d;
+    --color-secondary: #f7a21b;
     --color-secondary-hover: #ffb443;
-    /* Degradê da marca (azul → laranja). Cores puras nas pontas e transição curta, para o meio não ficar acinzentado. */
     --gradient-brand: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary) 38%, var(--color-secondary) 62%, var(--color-secondary) 100%);
-    --color-tertiary: #3ddc97;         /* Menta — selo "raro", sucesso */
-    --color-gray: #6b6b6b;             /* Cinza — bordas neutras, estados inativos */
-    --color-gray-light: #c2c2c2;       /* Cinza claro — texto secundário no tema escuro */
-    --color-black: #1e1e1e;            /* Preto — texto sobre fundos coloridos */
+    --color-tertiary: #3ddc97;
+    --color-gray: #6b6b6b;
+    --color-gray-light: #c2c2c2;
+    --color-black: #1e1e1e;
     --color-white: #ffffff;
 
-    /* Texto sobre as cores de fundo da marca. */
     --color-on-primary: var(--color-white);
-    --color-on-secondary: var(--color-black); /* 8.05:1 */
-    --color-on-tertiary: var(--color-black);  /* 9.43:1 */
+    --color-on-secondary: var(--color-black);
+    --color-on-tertiary: var(--color-black);
     --color-leak: var(--color-secondary);
     --color-success: var(--color-tertiary);
-    --color-danger: #ff9696;                  /* fundo de perigo (texto Preto) */
-    --color-danger-hover: #ffb3b3;            /* hover do fundo de perigo (texto Preto 9.81:1) */
+    --color-danger: #ff9696;
+    --color-danger-hover: #ffb3b3;
 
-    /* ---------- Tema ESCURO (padrão): preto e cinza ---------- */
     --color-page-black: #020202;
     --color-bg: var(--color-page-black);
     --color-surface: #121212;
     --color-surface-raised: #1c1c1c;
-    --color-text: var(--color-white);              /* 20.75 / 18.73 / 17.04:1 (fundo / superfície / elevada) */
-    --color-text-muted: var(--color-gray-light);   /* 11.65 / 10.52 / 9.57:1 */
-    --color-text-hover: var(--color-gray-light);    /* hover dos botões terciários (texto/ícone): cinza; o azul é do selecionado/atual */
-    --color-divider: #333333;                      /* decorativo: separa os cards do fundo */
-    --color-border-input: #999999;                 /* 7.28 / 6.58 / 5.98:1 (mín. 3:1) */
-    --color-accent: #7cc2f7;                       /* azul claro como texto/borda: 10.79 / 9.74 / 8.86:1 */
-    --color-accent-hover: #b5dcfb;                 /* hover de botões sem fundo: 14.42 / 13.02 / 11.84:1 */
+    --color-text: var(--color-white);
+    --color-text-muted: var(--color-gray-light);
+    --color-text-hover: var(--color-gray-light);
+    --color-divider: #333333;
+    --color-border-input: #999999;
+    --color-accent: #7cc2f7;
+    --color-accent-hover: #b5dcfb;
     --color-link: var(--color-accent);
-    --color-focus: var(--color-secondary);            /* navegação por Tab: laranja da marca (10.02 / 9.04 / 8.23:1) */
-    --color-secondary-text: var(--color-secondary); /* 10.02 / 9.04 / 8.23:1 */
-    --color-success-text: var(--color-tertiary);   /* 11.74 / 10.60 / 9.64:1 */
-    --color-danger-text: var(--color-danger);      /* 9.93 / 8.97 / 8.16:1 */
-    --color-like: #ff5c5c;                         /* curtida (hover e curtido): 6.19 / 5.63 / 6.85:1 */
-    --color-like-hover: #d9536c;                   /* hover no coração já curtido (vinho legível no escuro): 4.82 / 4.39:1 */
-    --color-nick-special: #cdb0ff;                 /* 11.12 / 10.04 / 9.13:1 */
+    --color-focus: var(--color-secondary);
+    --color-secondary-text: var(--color-secondary);
+    --color-success-text: var(--color-tertiary);
+    --color-danger-text: var(--color-danger);
+    --color-like: #ff5c5c;
+    --color-like-hover: #d9536c;
+    --color-nick-special: #cdb0ff;
     --color-inverse-bg: var(--color-white);
     --color-inverse-text: var(--color-black);
     --color-overlay: rgb(2 2 2 / 85%);
-    /* Seta dos selects (cinza claro no tema escuro). */
     --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23C2C2C2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
-    /* Faixa de título do feed: cinza no escuro, azul no claro. */
     --color-banner-bg: var(--color-surface-raised);
     --color-header-bg: var(--color-bg);
     --color-banner-text: var(--color-white);
-    --color-selection-bg: var(--color-secondary);  /* seleção de texto: laranja da marca */
-    --color-selection-text: var(--color-on-secondary); /* preto sobre laranja: 8.05:1 */
-    --color-feed-banner-bg: var(--color-primary);  /* banner do feed em azul: branco sobre #1268AF 5.79:1 */
-    /* Desenhos finos do fundo do feed (decorativos, bem sutis: não alteram o contraste do texto). */
-    --color-feed-wall: var(--color-bg);           /* parede do feed: mesmo preto do fundo, só a grade em relevo aparece */
-    --color-glass-bg: rgb(18 18 18 / 88%);        /* card de vidro (filtros do feed, FAQ): quase sólido para a leitura não brigar com a parede */
-    --color-glass-border: rgb(255 255 255 / 12%); /* decorativo */
-    --color-glass-shine: rgb(255 255 255 / 6%);   /* reflexo do vidro no topo do card */
-    --color-glass-tint: rgb(255 255 255 / 7%);    /* vidro translúcido dentro de cards (vitrine de insígnias) */
+    --color-selection-bg: var(--color-secondary);
+    --color-selection-text: var(--color-on-secondary);
+    --color-feed-banner-bg: var(--color-primary);
+    --color-feed-wall: var(--color-bg);
+    --color-glass-bg: rgb(18 18 18 / 88%);
+    --color-glass-border: rgb(255 255 255 / 12%);
+    --color-glass-shine: rgb(255 255 255 / 6%);
+    --color-glass-tint: rgb(255 255 255 / 7%);
 
     color-scheme: dark;
 
-    /* ---------- Tipografia ---------- */
-    /* Corpo: Ubuntu. Títulos: Montserrat (contraste geométrico × arredondado, mesma família de sans-serif). */
     --font-family-base: var(--font-ubuntu), "Ubuntu", system-ui, -apple-system, "Segoe UI", sans-serif;
     --font-family-italic: var(--font-ubuntu-italic), var(--font-ubuntu), system-ui, sans-serif;
     --font-family-heading: var(--font-montserrat), "Montserrat", var(--font-ubuntu), system-ui, sans-serif;
     --font-weight-regular: 400;
     --font-weight-bold: 700;
 
-    /* Escala de 4 tamanhos, como no LinkedIn: */
-    --font-size-xs: 0.75rem;   /* 12px — metadados: tempo, legendas, selos */
-    --font-size-sm: 0.875rem;  /* 14px — texto base: posts, comentários, nomes, navegação */
-    --font-size-md: 1rem;      /* 16px — títulos de card e de seção, botões */
-    --font-size-lg: 1.25rem;   /* 20px — título da página (h1) e números de destaque */
+    --font-size-xs: 0.75rem;
+    --font-size-sm: 0.875rem;
+    --font-size-md: 1rem;
+    --font-size-lg: 1.25rem;
 
     --line-height-tight: 1.2;
     --line-height-base: 1.5;
 
-    /* ---------- Espaçamento ---------- */
-    --space-1: 0.25rem;  /* 4px */
-    --space-2: 0.5rem;   /* 8px */
-    --space-3: 0.75rem;  /* 12px */
-    --space-4: 1rem;     /* 16px */
-    --space-5: 1.5rem;   /* 24px */
-    --space-6: 2rem;     /* 32px */
-    --space-7: 3rem;     /* 48px */
-    --space-8: 4rem;     /* 64px */
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-5: 1.5rem;
+    --space-6: 2rem;
+    --space-7: 3rem;
+    --space-8: 4rem;
 
-    /* ---------- Formas ---------- */
-    /* Cantos: só 10px (padrão) e 5px (pequenos). Formas redondas usam --radius-circle; retos, --radius-flat. */
-    --radius: 10px;              /* padrão da marca: cards, botões, campos, painéis e menus */
-    --radius-small: 5px;         /* pequenos: etiquetas, contadores, ícones em caixa, itens dentro de menus */
-    --radius-flat: 0;            /* linhas da timeline e imagens dos posts */
-    --radius-circle: 50%;        /* formas redondas: avatares, bolinhas, spinner, número das etapas */
+    --radius: 10px;
+    --radius-small: 5px;
+    --radius-flat: 0;
+    --radius-circle: 50%;
     --border-width: 1px;
     --border-width-strong: 2px;
     --focus-ring-width: 2px;
     --focus-ring-offset: 2px;
 
-    /* ---------- Interação ---------- */
-    --touch-target: 48px;        /* área mínima de toque no mobile */
-    --select-arrow-space: 44px;  /* espaço reservado à direita do select para a seta */
+    --touch-target: 48px;
+    --select-arrow-space: 44px;
     --transition-fast: 150ms ease;
     --transition-base: 250ms ease;
-    /* Hover: só cor, fundo, borda e sublinhado mudam (sem movimento), então vale também com "reduzir movimento". */
     --transition-hover: 220ms ease-out;
 
-    /* ---------- Layout ---------- */
     --container-width: 1140px;
     --header-height: 64px;
     --timeline-avatar: 40px;
 
     --shadow-raised: 0 8px 24px rgb(0 0 0 / 35%);
-    --color-tile-bg: var(--color-surface-raised);   /* blocos pequenos dentro dos cards: números do perfil, vitrine */
+    --color-tile-bg: var(--color-surface-raised);
     --shadow-tile: none;
 }
 
-/* ---------- Tema CLARO: azuis #103B5D, #1268AF e #0D5189 ---------- */
 [data-theme="light"] {
     --color-bg: #eef3f9;
     --color-surface: var(--color-white);
     --color-surface-raised: #e3eefa;
-    --color-text: var(--color-black);              /* preto #1E1E1E (pedido: texto preto, não cinza): 14.94 / 16.67 / 14.19:1 */
-    --color-text-muted: var(--color-black);        /* textos secundários também pretos; a hierarquia fica no tamanho e no peso */
-    --color-text-hover: #5c5c5c;                    /* hover dos botões terciários (texto é preto): cinza 5.99 / 6.69 / 5.69:1 */
-    --color-divider: #d3deea;                      /* decorativo */
-    --color-border-input: #6b819b;                 /* 3.59 / 4.01 / 3.41:1 (mín. 3:1) */
-    --color-gray: #6b819b;                         /* bordas neutras no claro */
-    --color-accent: var(--color-primary);          /* #1268AF: 5.19 / 5.79 / 4.93:1 */
-    --color-accent-hover: var(--color-primary-hover); /* #0D5189: 7.37 / 8.22 / 7.00:1 */
-    --color-focus: var(--color-secondary-text);  /* Tab: laranja escuro #995900 (4.98 / 5.55 / 4.72:1, mín. 3:1) */
-    --color-secondary-text: #995900;               /* laranja escuro: 4.98:1 */
-    --color-success-text: #0b7046;                 /* 5.50:1 */
-    --color-danger-text: #b3261e;                  /* 5.86:1 */
-    --color-like: #c62828;                         /* curtida (hover e curtido): 5.62 / 4.79 / 5.04:1 */
-    --color-like-hover: #7a1424;                   /* hover no coração já curtido: vinho 10.75 / 9.64:1 */
-    --color-nick-special: #7b3fd1;                 /* 5.42:1 */
+    --color-text: var(--color-black);
+    --color-text-muted: var(--color-black);
+    --color-text-hover: #5c5c5c;
+    --color-divider: #d3deea;
+    --color-border-input: #6b819b;
+    --color-gray: #6b819b;
+    --color-accent: var(--color-primary);
+    --color-accent-hover: var(--color-primary-hover);
+    --color-focus: var(--color-secondary-text);
+    --color-secondary-text: #995900;
+    --color-success-text: #0b7046;
+    --color-danger-text: #b3261e;
+    --color-like: #c62828;
+    --color-like-hover: #7a1424;
+    --color-nick-special: #7b3fd1;
     --color-inverse-bg: var(--color-navy);
     --color-inverse-text: var(--color-white);
     --color-overlay: rgb(255 255 255 / 85%);
     --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%231E1E1E' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
-    /* Cards de destaque em azul-marinho: o azul #1268AF fica só para botões e ações. */
-    --color-header-bg: var(--color-white);         /* cabeçalho branco no tema claro */
-    --color-banner-bg: var(--color-navy);          /* branco sobre #103B5D: 11.63:1 */
+    --color-header-bg: var(--color-white);
+    --color-banner-bg: var(--color-navy);
     --color-banner-text: var(--color-white);
     --shadow-raised: 0 8px 24px rgb(16 59 93 / 15%);
-    --color-tile-bg: var(--color-white);            /* no tema claro: branco, separado do card pela sombra */
+    --color-tile-bg: var(--color-white);
     --shadow-tile: 0 2px 10px rgb(16 59 93 / 14%);
-    --color-feed-wall: var(--color-bg);           /* parede do feed no tema claro */
-    --color-glass-bg: rgb(255 255 255 / 92%);     /* card de vidro no tema claro: quase sólido para a leitura */
-    --color-glass-border: rgb(16 59 93 / 12%);    /* decorativo */
-    --color-glass-shine: rgb(255 255 255 / 50%);  /* reflexo do vidro no tema claro */
-    --color-glass-tint: rgb(18 104 175 / 7%);     /* vidro translúcido no tema claro (toque de azul da marca) */
+    --color-feed-wall: var(--color-bg);
+    --color-glass-bg: rgb(255 255 255 / 92%);
+    --color-glass-border: rgb(16 59 93 / 12%);
+    --color-glass-shine: rgb(255 255 255 / 50%);
+    --color-glass-tint: rgb(18 104 175 / 7%);
 
     color-scheme: light;
 }

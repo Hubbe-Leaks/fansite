@@ -263,3 +263,33 @@ Tudo no projeto deve ser **100% gratuito** e **não pode consumir créditos, tok
 - Processamento (imagens, desfoque, redimensionamento) feito no nosso servidor com ferramentas gratuitas (ex.: `sharp`).
 - Respeitar os limites do plano gratuito (ex.: Supabase Free: 500 MB de banco, 1 GB de Storage; projetos inativos são pausados).
 - Se algo só existir pago, **avisar antes** e propor uma alternativa gratuita.
+
+## 9. Comentários no código
+
+Comentário só para **explicar o que uma função faz** (um resumo curto acima da função, em pt-BR).
+
+- **Não** comentar o óbvio nem marcar seções: nada de `/* Block: icon */`, `/* Estilos do header */` ou `// botão de enviar`. O DevTools (F12) e os nomes BEM já mostram isso.
+- **Não** comentar cada linha, propriedade CSS ou bloco de JSX.
+- Regra de negócio, segurança ou contraste que não dá para entender só lendo o código vai na descrição da função, não espalhada pelo arquivo.
+
+❌ **Errado:**
+
+```css
+/* ---------- Block: post-poll ---------- */
+.post-poll {
+    display: flex; /* coluna */
+}
+```
+
+✅ **Correto:**
+
+```css
+.post-poll {
+    display: flex;
+}
+```
+
+```ts
+/** Lê as opções da enquete enviadas no formulário e devolve as opções limpas ou a mensagem de erro. */
+export function parsePollOptions(values: FormDataEntryValue[]) {
+```

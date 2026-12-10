@@ -1,12 +1,3 @@
--- =====================================================================
--- Leaks — painel da equipe (moderação, denúncias, posts LEAK).
---
--- Cada ação é uma função que: (1) confere que quem chama é da equipe, (2) faz a mudança,
--- (3) grava no registro de ações e (4) avisa o autor — tudo na mesma transação.
--- Assim não existe decisão sem registro, e o painel não precisa da service role.
--- Publicações anônimas: o rótulo do registro é sempre "Anônimo"; não existe autor para registrar nem avisar.
--- =====================================================================
-
 -- Rótulo de uma publicação para o registro: nunca revela quem enviou uma anônima.
 create function moderation_label(p_post posts) returns text
 language sql stable security definer set search_path = public as $$
@@ -45,7 +36,6 @@ begin
             update posts set body = p_body where id = p_post;
             edited := true;
         end if;
-        -- O guard_post_update preenche approved_at.
         update posts set status = 'approved', rejection_reason = null where id = p_post;
         action_name := case when edited then 'approved_with_edits' else 'approved' end;
     elsif p_decision = 'reject' then
@@ -62,7 +52,6 @@ begin
     insert into moderation_log (actor_id, action, target_type, target_id, target_label)
     values (auth.uid(), action_name, 'post', p_post, moderation_label(target));
 
-    -- Aviso só para publicações com perfil (anônimas não têm dono; o status sai no /track).
     if not target.is_anonymous and target.author_id is not null then
         insert into notifications (user_id, kind, payload)
         values (
@@ -177,7 +166,6 @@ begin
 end;
 $$;
 
--- Só contas logadas podem chamar (e cada função recusa quem não é da equipe).
 revoke all on function moderation_label(posts) from public, anon, authenticated;
 revoke all on function moderate_post(uuid, text, rejection_reason, text) from public, anon;
 revoke all on function undo_moderation(uuid) from public, anon;
@@ -188,15 +176,8 @@ grant execute on function undo_moderation(uuid) to authenticated;
 grant execute on function resolve_comment_reports(uuid, boolean) to authenticated;
 grant execute on function create_leak_post(text, text, text, post_category, timestamptz, timestamptz, date, calendar_type, text) to authenticated;
 
--- ---------------------------------------------------------------------
--- Correção de segurança: no Postgres, toda função nasce executável por PUBLIC, e o Supabase expõe as
--- funções do schema public na API. Estas são internas (rodam como dono e ignoram a RLS) e NÃO podem ser
--- chamadas por visitantes nem contas comuns — senão alguém se daria insígnias ou recompensas.
--- Elas continuam funcionando dentro dos triggers e do pg_cron, que rodam como dono.
--- ---------------------------------------------------------------------
 revoke all on function grant_badge(uuid, text) from public, anon, authenticated;
 revoke all on function evaluate_progress(uuid) from public, anon, authenticated;
--- Super curtida: só contas logadas (as funções já recusam visitante, isto só fecha a porta antes).
 revoke all on function give_super_like(uuid) from public, anon;
 revoke all on function super_likes_left() from public, anon;
 grant execute on function give_super_like(uuid) to authenticated;

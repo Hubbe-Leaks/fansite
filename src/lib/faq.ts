@@ -1,5 +1,3 @@
-// Conteúdo da página Infos e FAQ (/faq): regras, anonimato e dúvidas gerais num lugar só.
-// Texto com marcação mínima: **negrito** e [rótulo](/caminho). Fica em texto puro para a busca funcionar no servidor.
 import type { IconName } from "@/components/Icon/Icon";
 import { CATEGORIES, CATEGORY_LABELS, MAX_IMAGES_PER_POST, MAX_IMAGE_SIZE_MB, NICK_REWARDS } from "@/lib/constants";
 
@@ -19,7 +17,6 @@ export function isFaqTopic(value: string | undefined): value is FaqTopic {
     return FAQ_TOPICS.some((topic) => topic.id === value);
 }
 
-/** Parágrafo, lista (com ou sem número) ou destaque. */
 export type FaqBlock = string | { list: string[]; ordered?: boolean } | { highlight: string };
 
 export interface FaqItem {
@@ -30,7 +27,6 @@ export interface FaqItem {
 }
 
 export const FAQ_ITEMS: FaqItem[] = [
-    // ---------- Primeiros passos ----------
     {
         id: "what-is-leaks",
         topic: "start",
@@ -63,7 +59,6 @@ export const FAQ_ITEMS: FaqItem[] = [
         answer: ["Não. Nada é pago e nada é aleatório: insígnias, cores de nick e curtidas personalizadas são desbloqueadas participando."],
     },
 
-    // ---------- Publicações ----------
     {
         id: "how-to-post",
         topic: "posting",
@@ -105,7 +100,6 @@ export const FAQ_ITEMS: FaqItem[] = [
         ],
     },
 
-    // ---------- Anonimato ----------
     {
         id: "who-knows",
         topic: "anonymity",
@@ -160,7 +154,6 @@ export const FAQ_ITEMS: FaqItem[] = [
         ],
     },
 
-    // ---------- Regras ----------
     {
         id: "golden-rule",
         topic: "rules",
@@ -205,7 +198,6 @@ export const FAQ_ITEMS: FaqItem[] = [
         ],
     },
 
-    // ---------- Denúncias ----------
     {
         id: "how-to-report",
         topic: "reports",
@@ -222,7 +214,6 @@ export const FAQ_ITEMS: FaqItem[] = [
         answer: ["Não. Quem denunciou nunca aparece para o denunciado."],
     },
 
-    // ---------- Insígnias ----------
     {
         id: "earn-badges",
         topic: "badges",
@@ -244,7 +235,6 @@ export const FAQ_ITEMS: FaqItem[] = [
         ],
     },
 
-    // ---------- Conta e privacidade ----------
     {
         id: "change-nickname",
         topic: "account",

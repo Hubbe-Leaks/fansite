@@ -1,8 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 
-// MOCK: guarda as fotos e banners enviados na memória do servidor (somem ao reiniciar).
-// Com o Supabase, as imagens vão para o bucket `profile-media` (veja docs/backend.md).
 const globalStore = globalThis as typeof globalThis & { __leaksMockMedia?: Map<string, Buffer> };
 const store = (globalStore.__leaksMockMedia ??= new Map<string, Buffer>());
 

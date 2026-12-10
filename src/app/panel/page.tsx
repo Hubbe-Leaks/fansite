@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { ModerationQueue } from "@/components/ModerationQueue/ModerationQueue";
 import { services } from "@/lib/services";
+import { requireStaff } from "./requireStaff";
 
 export const metadata: Metadata = { title: "Fila de publicações" };
 
 export default async function PanelQueuePage() {
+    await requireStaff();
     const items = await services.moderation.listQueue();
 
     return (

@@ -13,7 +13,6 @@ import "./site-header.css";
 interface SiteHeaderProps {
     viewer: Viewer | null;
     theme: Theme;
-    /** Avisos não lidos de quem está logado. */
     unreadNotifications?: number;
 }
 

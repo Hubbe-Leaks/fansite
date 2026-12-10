@@ -9,18 +9,14 @@ export interface OptionsMenuItem {
     id: string;
     label: string;
     icon: IconName;
-    /** Ações destrutivas ficam em vermelho e pedem confirmação. */
     isDanger?: boolean;
-    /** Texto da etapa de confirmação (prevenção de erro). Sem ele, executa direto. */
     confirmText?: string;
     confirmLabel?: string;
-    /** Mensagem mostrada quando a ação dá certo; o item some do menu depois disso. */
     successMessage: string;
     onSelect: () => Promise<{ ok: boolean; error?: string }>;
 }
 
 interface OptionsMenuProps {
-    /** Nome acessível do botão ⋯, ex.: "Mais opções da publicação de @Leaks". */
     label: string;
     items: OptionsMenuItem[];
     className?: string;
@@ -107,7 +103,6 @@ export function OptionsMenu({ label, items, className }: OptionsMenuProps) {
                 aria-expanded={isOpen}
                 aria-controls={panelId}
                 aria-label={label}
-                // Balão informativo: com um item só, diz a ação (ex.: "Denunciar publicação"); com mais, "Mais opções".
                 data-tooltip={isOpen ? undefined : items.length === 1 ? items[0].label : "Mais opções"}
                 onClick={() => (isOpen ? close() : setIsOpen(true))}
             >

@@ -1,10 +1,3 @@
--- =====================================================================
--- Dados de exemplo do Leaks — SÓ para o Supabase local (npm run db:reset).
--- NUNCA rode em produção: as contas abaixo têm a senha pública "leaks123".
--- (`supabase db push` não envia este arquivo para a nuvem.)
--- =====================================================================
-
--- Funções internas (guard de perfil, anti-farm) aceitam escrita do sistema com esta flag.
 select set_config('leaks.system', 'on', false);
 
 -- ---------------------------------------------------------------------
@@ -41,16 +34,13 @@ select pg_temp.seed_user('00000000-0000-4000-a000-000000000006', 'solido@leaks.c
 select pg_temp.seed_user('00000000-0000-4000-a000-000000000007', 'brilho@leaks.com', 'Nina.Brilho');
 select pg_temp.seed_user('00000000-0000-4000-a000-000000000008', 'gradiente@leaks.com', 'LendaDoHotel');
 
--- Contas antigas (o anti-farm ignora contas com menos de 24 h)
 update profiles set created_at = now() - interval '200 days';
 
--- Papéis e cores fixas
 update profiles set role = 'admin', nick_color = 'staff', is_owner = true where nickname = 'Leaks';
 update profiles set role = 'editor', nick_color = 'staff' where nickname = 'DudaEditora';
 update profiles set nick_color = 'blue' where nickname = 'Rafa.Raros';
 update profiles set nick_color = 'mint' where nickname = 'BiaFofoca';
 
--- Insígnias
 insert into user_badges (user_id, badge_id)
 select p.id, b.badge
 from profiles p
@@ -68,10 +58,8 @@ join (values
     ('LendaDoHotel', 'sharp_tongue'), ('LendaDoHotel', 'veteran')
 ) as b (nickname, badge) on b.nickname = p.nickname;
 
--- Recompensas que as insígnias liberam (mesma regra de evaluate_progress)
 select evaluate_progress(id) from profiles;
 
--- Cores escolhidas pelas contas de exemplo (níveis 1, 2 e 3)
 update profiles set nick_color = 'custom', nick_color_from = '#ff6b9a' where nickname = 'Mari.Cores';
 update profiles set nick_color = 'glow', nick_color_from = '#21b4f3' where nickname = 'Nina.Brilho';
 update profiles set nick_color = 'gradient', nick_color_from = '#f7a21b', nick_color_to = '#b45cff' where nickname = 'LendaDoHotel';
@@ -126,9 +114,6 @@ select pg_temp.seed_post('evento-baile-de-mascaras-confirmado', 'Baile de másca
     'A staff confirmou no quarto de eventos: o baile de máscaras volta no sábado, com prêmio para a fantasia mais criativa.',
     'event', 'Nina.Brilho', 6);
 
--- ---------------------------------------------------------------------
--- Comentários, curtidas e calendário
--- ---------------------------------------------------------------------
 insert into comments (id, post_id, parent_id, author_id, body, created_at)
 select c.id::uuid, (select id from posts where slug = c.slug), c.parent::uuid, (select id from profiles where nickname = c.author), c.body,
        now() - make_interval(mins => c.mins_ago)
@@ -142,7 +127,6 @@ from (values
     ('10000000-0000-4000-a000-000000000007', 'quarto-neon-da-lenda', null, 'Mari.Cores', 'Que quarto lindo! Já passei lá e bati o recorde da pista.', 100)
 ) as c (id, slug, parent, author, body, mins_ago);
 
--- Curtidas: o trigger registra a última curtida de cada post
 insert into post_likes (post_id, user_id)
 select (select id from posts where slug = l.slug), (select id from profiles where nickname = l.nickname)
 from (values
@@ -153,7 +137,6 @@ from (values
     ('evento-baile-de-mascaras-confirmado', 'LendaDoHotel')
 ) as l (slug, nickname);
 
--- Uma super curtida de exemplo (Coração azul do Rafa no post fixado)
 insert into super_likes (user_id, post_id, style)
 select (select id from profiles where nickname = 'Rafa.Raros'), id, 'blue_heart' from posts where slug = 'novo-raro-chega-sexta';
 update post_last_like set user_id = (select id from profiles where nickname = 'Rafa.Raros'), style = 'blue_heart'
@@ -171,9 +154,6 @@ from (values
     (33, 'event', 'Gincana de férias')
 ) as d (days, type, title);
 
--- ---------------------------------------------------------------------
--- Conta de vitrine: TUDO desbloqueado e em uso (inclui a recompensa suprema "Fundo do perfil")
--- ---------------------------------------------------------------------
 select pg_temp.seed_user('00000000-0000-4000-a000-000000000009', 'supremo@leaks.com', 'Supremo');
 update profiles
 set created_at = now() - interval '400 days',
@@ -183,7 +163,6 @@ set created_at = now() - interval '400 days',
     hubbe_verified_at = now()
 where nickname = 'Supremo';
 
--- Coleção completa: todas as insígnias (o trigger da 0013 libera o fundo do perfil) e todas as recompensas.
 insert into user_badges (user_id, badge_id)
 select (select id from profiles where nickname = 'Supremo'), id from badges
 on conflict do nothing;
@@ -191,7 +170,6 @@ insert into user_rewards (user_id, reward_id)
 select (select id from profiles where nickname = 'Supremo'), id from rewards
 on conflict do nothing;
 
--- Tudo em uso: nick gradiente, curtida Fundador e tema do perfil (fundo roxo + blocos roxo-noite).
 update profiles
 set nick_color = 'gradient', nick_color_from = '#f7a21b', nick_color_to = '#21b4f3',
     like_style = 'founder',
@@ -199,7 +177,6 @@ set nick_color = 'gradient', nick_color_from = '#f7a21b', nick_color_to = '#21b4
     profile_panel_bg = '#1b1030'
 where nickname = 'Supremo';
 
--- Uma publicação com enquete, para o perfil não ficar vazio.
 insert into posts (slug, title, body, category, is_anonymous, author_id, status, submitted_at, approved_at)
 values ('colecao-completa-do-supremo', 'Coleção completa!',
         'Consegui todas as insígnias do Leaks e liberei o fundo do perfil. Qual raro vocês querem ver na próxima vitrine?',

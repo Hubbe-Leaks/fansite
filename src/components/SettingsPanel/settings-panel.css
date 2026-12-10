@@ -1,5 +1,3 @@
-/* ---------- Block: settings-panel ---------- */
-/* Base — 414px */
 .settings-panel__container {
     display: flex;
     flex-direction: column;
@@ -76,7 +74,6 @@
     font-weight: var(--font-weight-bold);
 }
 
-/* Tablet — 768px */
 @media (min-width: 768px) {
     .settings-panel__container {
         padding-left: 6%;
@@ -84,7 +81,6 @@
     }
 }
 
-/* Desktop */
 @media (min-width: 1200px) {
     .settings-panel__container {
         display: grid;

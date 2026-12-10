@@ -2,10 +2,6 @@ import { timingSafeEqual } from "node:crypto";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseEnabled } from "@/lib/supabase/env";
 
-// Limpeza diária do Storage (Cron da Vercel, gratuito no Hobby: veja vercel.json).
-// Apaga pela API do Storage os arquivos que o banco colocou na fila (posts reprovados/apagados, contas excluídas).
-// Protegida por CRON_SECRET: a Vercel envia "Authorization: Bearer <CRON_SECRET>".
-
 export const dynamic = "force-dynamic";
 
 const BATCH = 100;
@@ -18,7 +14,6 @@ function authorized(request: Request): boolean {
     }
     const expected = Buffer.from(`Bearer ${secret}`);
     const received = Buffer.from(header);
-    // Comparação em tempo constante: não dá para descobrir o segredo medindo a resposta.
     return expected.length === received.length && timingSafeEqual(expected, received);
 }
 
@@ -33,7 +28,6 @@ export async function GET(request: Request) {
     const admin = createSupabaseAdminClient();
     let removed = 0;
     let failed = 0;
-    // Alguns lotes por execução, sem estourar o tempo da função.
     for (let round = 0; round < 10; round++) {
         const { data: batch, error } = await admin.rpc("claim_storage_cleanup", { p_limit: BATCH });
         if (error) {
@@ -50,7 +44,7 @@ export async function GET(request: Request) {
             }
             const { error: removeError } = await admin.storage.from(bucket).remove(items.map((item) => item.path));
             if (removeError) {
-                failed += items.length; // ficam na fila e tentam de novo amanhã (até 5 vezes)
+                failed += items.length;
             } else {
                 done.push(...items.map((item) => item.id));
             }

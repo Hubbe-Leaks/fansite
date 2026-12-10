@@ -1,4 +1,3 @@
-// Formatadores pt-BR com fuso fixo, para o HTML do servidor e do cliente baterem (sem erro de hidratação).
 const TIME_ZONE = "America/Sao_Paulo";
 
 const dateTimeFormatter = new Intl.DateTimeFormat("pt-BR", {

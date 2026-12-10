@@ -1,4 +1,3 @@
-/* ---------- Block: options-menu (⋯) ---------- */
 .options-menu {
     position: relative;
 }
@@ -9,7 +8,6 @@
     justify-content: center;
     width: var(--touch-target);
     height: var(--touch-target);
-    /* Área de toque de 48px sem empurrar a linha (cabeçalho do post ou do comentário) para baixo. */
     margin-top: -12px;
     margin-bottom: -12px;
     border: 0;
@@ -20,7 +18,6 @@
     transition: color var(--transition-hover);
 }
 
-/* Ícone de ação: hover azul com balão de texto (mesmo padrão de comentar/repostar). */
 .options-menu__toggle:hover {
     color: var(--color-accent);
 }
@@ -72,7 +69,6 @@
     color: var(--color-danger-text);
 }
 
-/* Perigo continua vermelho no hover; o sublinhado marca a interação. */
 .options-menu__item--danger:hover {
     color: var(--color-danger-text);
     text-decoration: underline;

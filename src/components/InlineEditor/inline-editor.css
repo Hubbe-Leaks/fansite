@@ -1,10 +1,8 @@
-/* ---------- Block: inline-editor (lápis + painel flutuante no próprio perfil) ---------- */
 .inline-editor {
     position: relative;
     display: inline-flex;
 }
 
-/* Botão terciário (só ícone): hover cinza; aberto = azul. */
 .inline-editor__toggle {
     display: inline-flex;
     align-items: center;

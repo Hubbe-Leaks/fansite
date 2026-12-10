@@ -11,7 +11,6 @@ export async function markNotificationsRead(): Promise<void> {
         return;
     }
     await services.notifications.markAllRead();
-    // Atualiza o contador do sino em todas as páginas.
     revalidatePath("/", "layout");
 }
 
@@ -21,7 +20,6 @@ export async function fetchNotifications(): Promise<{ items: AppNotification[]; 
     if (!viewer) {
         return { items: [], unread: 0 };
     }
-    // Sem página de avisos: o painel do sino mostra tudo (até 50, com rolagem).
     const [items, unread] = await Promise.all([services.notifications.list(50), services.notifications.unreadCount()]);
     return { items, unread };
 }

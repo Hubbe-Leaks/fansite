@@ -1,4 +1,3 @@
-// Utilitários de calendário compartilhados (fuso fixo de São Paulo, para servidor e cliente baterem).
 import type { IconName } from "@/components/Icon/Icon";
 import type { CalendarDateType } from "@/types";
 
@@ -28,7 +27,6 @@ export function dayKey(value: string | Date): string {
 
 export interface MonthRef {
     year: number;
-    /** 1 a 12 */
     month: number;
 }
 

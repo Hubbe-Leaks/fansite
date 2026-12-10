@@ -4,9 +4,7 @@ import { useEffect, useId, useState } from "react";
 import "./info-tip.css";
 
 interface InfoTipProps {
-    /** Texto do balão (também é a descrição acessível do botão). */
     text: string;
-    /** Nome do botão para leitor de tela, ex.: "Mais sobre Tema do perfil". */
     label: string;
 }
 

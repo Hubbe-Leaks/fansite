@@ -1,5 +1,3 @@
-// Dados falsos para desenvolver o front-end sem backend.
-// Substituídos pelo Supabase ao trocar a implementação em src/lib/services/index.ts.
 import type {
     Badge,
     CalendarDate,
@@ -28,7 +26,6 @@ export const mockAuthors: Record<string, PublicAuthor> = {
     rafa: { id: "u-rafa", nickname: "Rafa.Raros", nickColor: "blue", role: "member" },
     duda: { id: "u-duda", nickname: "DudaEditora", nickColor: "staff", role: "editor" },
     lucas: { id: "u-lucas", nickname: "lucas_bug", nickColor: "default", role: "member" },
-    // Exemplos das recompensas de cor: cor sólida livre e nick gradiente (recompensa máxima).
     mari: { id: "u-mari", nickname: "Mari.Cores", nickColor: "custom", nickPaint: { from: "#ff6b9a", to: null }, role: "member" },
     nina: { id: "u-nina", nickname: "Nina.Brilho", nickColor: "glow", nickPaint: { from: "#21b4f3", to: null }, role: "member" },
     lenda: { id: "u-lenda", nickname: "LendaDoHotel", nickColor: "gradient", nickPaint: { from: "#f7a21b", to: "#b45cff" }, role: "member" },
@@ -358,7 +355,6 @@ function profileOf(
     };
 }
 
-/** E-mails das contas de exemplo (o login mock usa o prefixo; veja app/actions/auth.ts). */
 export const mockEmails: Record<string, string> = {
     "u-leaks": "admin@leaks.com",
     "u-duda": "editor@leaks.com",
@@ -372,7 +368,7 @@ const badgesById = (...ids: string[]) => mockBadges.filter((badge) => ids.includ
 
 export const mockProfiles: Profile[] = [
     profileOf(mockAuthors.leaks, {
-        rewards: NO_REWARDS, // equipe tem cor e selo próprios, que ninguém desbloqueia
+        rewards: NO_REWARDS,
         joinedAt: daysFromNow(-200),
         commentCount: 57,
         likeCount: 980,
@@ -426,7 +422,6 @@ export const mockProfiles: Profile[] = [
         profileBg: null,
         profilePanelBg: null,
     }),
-    // Cor sólida livre desbloqueada (3+ insígnias Bronze).
     profileOf(mockAuthors.mari, {
         rewards: { solidColor: true, glowColor: false, gradientColor: false, profileBackground: false },
         joinedAt: daysFromNow(-90),
@@ -438,7 +433,6 @@ export const mockProfiles: Profile[] = [
         profileBg: null,
         profilePanelBg: null,
     }),
-    // Nick brilhante desbloqueado (2+ insígnias Prata ou Ouro).
     profileOf(mockAuthors.nina, {
         rewards: { solidColor: true, glowColor: true, gradientColor: false, profileBackground: false },
         joinedAt: daysFromNow(-150),
@@ -450,7 +444,6 @@ export const mockProfiles: Profile[] = [
         profileBg: null,
         profilePanelBg: null,
     }),
-    // Nick gradiente desbloqueado (2+ insígnias Ouro) — recompensa máxima.
     profileOf(mockAuthors.lenda, {
         rewards: { solidColor: true, glowColor: true, gradientColor: true, profileBackground: false },
         joinedAt: daysFromNow(-420),

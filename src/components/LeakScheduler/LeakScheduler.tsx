@@ -57,7 +57,6 @@ export function LeakScheduler() {
         // datetime-local não tem fuso: converte aqui, no fuso de quem preenche, antes de enviar.
         const toIso = (value: FormDataEntryValue | null) => (value ? new Date(String(value)).toISOString() : null);
         const revealAt = hasTeaser ? toIso(data.get("revealAt")) : null;
-        // Troca as datas locais por ISO com fuso; o resto (inclusive as imagens) vai como está.
         data.set("publishAt", toIso(publishAt || null) ?? "");
         data.set("revealAt", revealAt ?? "");
         if (!hasCalendarDate) {

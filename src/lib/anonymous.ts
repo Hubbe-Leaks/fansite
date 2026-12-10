@@ -1,13 +1,9 @@
 import "server-only";
 import { createHmac, randomInt } from "node:crypto";
 
-// Peças da publicação anônima. Regra de ouro: nada aqui recebe ou guarda IP, conta, cookie ou e-mail.
-
-/** Sem 0/O e 1/I, para ninguém confundir ao digitar. 32 símbolos × 8 posições ≈ 1 trilhão de códigos. */
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const CODE_PATTERN = /^HL-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/;
 
-/** Envios anônimos por dispositivo por dia. */
 export const ANONYMOUS_DAILY_LIMIT = 5;
 
 function secret(name: "TRACKING_CODE_SECRET" | "DEVICE_HASH_SALT"): string {
@@ -27,7 +23,6 @@ export function createTrackingCode(): string {
 /** Normaliza o que a pessoa digitou (minúsculas, espaços, sem hífen do meio). Devolve null se não for um código. */
 export function normalizeTrackingCode(input: string): string | null {
     const compact = input.toUpperCase().replace(/[^A-Z0-9]/g, "");
-    // Aceita com ou sem o "HL" do começo (o código em si também pode começar com HL).
     const body = compact.length === 10 && compact.startsWith("HL") ? compact.slice(2) : compact;
     if (body.length !== 8) {
         return null;

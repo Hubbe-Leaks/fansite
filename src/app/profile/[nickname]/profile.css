@@ -1,16 +1,8 @@
-/* Perfil personalizado: banner grande, card de identidade sobre o banner e duas colunas (estilo perfil de jogo). */
-
-/* Base — 414px */
-
-/* A cor do texto recomeça aqui: com o tema do perfil (recompensa suprema), os textos sem cor própria
-   herdam a cor calculada para os blocos, e não a do <body>. */
 .profile {
     color: var(--color-text);
-    /* O banner vai de borda a borda (100vw); clip evita a barra de rolagem horizontal causada pela barra vertical. */
     overflow-x: clip;
 }
 
-/* Parede do hotel atrás do perfil (mesma do feed). Recompensa suprema: --profile-bg tinge a parede. */
 .profile::before {
     content: "";
     position: fixed;
@@ -27,22 +19,18 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-5);
-    /* O banner encosta no cabeçalho do site (sem espaço em cima). */
     padding-top: 0;
     padding-bottom: var(--space-8);
     padding-left: 4%;
     padding-right: 4%;
 }
 
-/* Banner e card no mesmo grid: o card sobe 48px por cima do banner. */
 .profile__hero {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto var(--space-7) auto;
 }
 
-/* Banner de largura total: sai do container até as bordas da tela (o card continua alinhado ao conteúdo).
-   Imagem de borda a borda fica reta, como as imagens da timeline. */
 .profile__banner {
     grid-row: 1 / 3;
     grid-column: 1;
@@ -98,7 +86,6 @@
     min-width: 0;
 }
 
-/* Nick + lápis de edição (só para a dona). */
 .profile__name-row {
     display: flex;
     flex-wrap: wrap;
@@ -135,14 +122,6 @@
     font-size: var(--font-size-sm);
 }
 
-/* Contador de insígnias (o "nível" do perfil). A cor da borda é reforço: o número e o texto dizem tudo. */
-
-
-
-
-
-
-/* Vitrine de insígnias dentro do card, à direita. */
 .profile__badges {
     grid-area: badges;
     align-self: center;
@@ -250,7 +229,6 @@
     font-weight: var(--font-weight-bold);
 }
 
-/* Card sólido: títulos e textos da coluna não ficam direto sobre a parede do fundo. */
 .profile__main {
     display: flex;
     flex-direction: column;
@@ -294,7 +272,6 @@
     text-align: center;
 }
 
-/* Tablet — 768px */
 @media (min-width: 768px) {
     .profile__container {
         padding-left: 6%;
@@ -319,7 +296,6 @@
     }
 }
 
-/* Desktop */
 @media (min-width: 1200px) {
     .profile__container {
         width: var(--container-width);

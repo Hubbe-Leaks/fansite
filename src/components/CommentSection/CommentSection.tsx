@@ -15,17 +15,14 @@ import "./comment-section.css";
 
 type SortMode = "relevant" | "recent";
 
-/** Quantas respostas aparecem antes do "Ver respostas anteriores". */
 const VISIBLE_REPLIES = 2;
 
 interface CommentSectionProps {
     postId: string;
-    /** Autor da publicação, para o selo "Autor" (nulo em publicações anônimas). */
     postAuthorId: string | null;
     initialComments: Comment[];
     viewer: Viewer | null;
     loginHref: string;
-    /** Título visível (página do post) ou só para leitores de tela (feed). */
     showTitle?: boolean;
     autoFocus?: boolean;
     onCountChange?: (delta: number) => void;
@@ -187,7 +184,6 @@ interface ItemProps {
     isReply?: boolean;
     replyCount?: number;
     isReplying?: boolean;
-    /** Tem respostas (ou campo de resposta) abaixo: desenha a linha saindo do avatar. */
     hasThread?: boolean;
     onReplyClick?: () => void;
 }
@@ -380,7 +376,6 @@ function CommentComposer({ postId, parentId, viewer, replyingTo, autoFocus = fal
     }
 
     function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
-        // Ctrl/Cmd + Enter publica; Esc cancela a resposta.
         if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
             event.preventDefault();
             submit();
@@ -390,7 +385,6 @@ function CommentComposer({ postId, parentId, viewer, replyingTo, autoFocus = fal
         }
     }
 
-    // O rótulo completo vai para leitores de tela; o placeholder é curto para caber numa linha no celular.
     const label = replyingTo ? `Responder a @${replyingTo}` : "Adicionar comentário";
     const placeholder = replyingTo ? "Escreva uma resposta…" : "Escreva um comentário…";
     const sendLabel = isPending ? "Publicando…" : replyingTo ? `Enviar resposta a @${replyingTo}` : "Publicar comentário";
@@ -425,7 +419,6 @@ function CommentComposer({ postId, parentId, viewer, replyingTo, autoFocus = fal
                         />
                     </div>
                     <EmojiPicker onSelect={insertEmoji} label={replyingTo ? "Inserir emoji na resposta" : "Inserir emoji no comentário"} />
-                    {/* Sempre visível (como no modelo); sem texto fica desativado, mas continua focável e explica o motivo. */}
                     <button
                         type="submit"
                         className="comment-composer__send"

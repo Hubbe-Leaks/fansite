@@ -1,7 +1,5 @@
 "use server";
 
-// Personalização do perfil: cor do nick, curtida personalizada, foto e banner.
-// Valida aqui (feedback rápido) e no banco (trigger guard_profile_update), que é a garantia real.
 import { revalidatePath } from "next/cache";
 import { isLikeStyleUnlocked, LIKE_STYLE_OPTIONS, MAX_PROFILE_IMAGE_SIZE_MB, PROFILE_IMAGE_TYPES } from "@/lib/constants";
 import { toSafeWebp } from "@/lib/images";
@@ -48,7 +46,6 @@ export async function saveNickColor(choice: NickChoice): Promise<SaveNickResult>
         choice.kind === "default" ? null : { from: choice.from.toLowerCase(), to: choice.kind === "gradient" ? choice.to.toLowerCase() : null };
     await services.profiles.updateNickColor(viewer.id, choice.kind, nickPaint);
 
-    // Atualiza todas as telas (cabeçalho, feed, perfil) com a nova cor.
     revalidatePath("/", "layout");
     return { ok: true };
 }
@@ -94,7 +91,6 @@ export async function saveProfileTheme(background: string | null, panel: string 
     return { ok: true };
 }
 
-/** Tamanho final de cada imagem: a foto é quadrada; o banner é 3:1. */
 const IMAGE_SIZES: Record<ProfileImageKind, { width: number; height: number }> = {
     avatar: { width: 320, height: 320 },
     banner: { width: 1500, height: 500 },

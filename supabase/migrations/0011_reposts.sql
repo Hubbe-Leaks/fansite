@@ -1,13 +1,3 @@
--- =====================================================================
--- Leaks — repostar publicações (como no Twitter/LinkedIn).
---
--- - Repostar: compartilha a publicação no feed com "@apelido repostou". Não cria conteúdo novo,
---   então não passa pela fila. Uma vez por pessoa; dá para desfazer.
--- - Repostar com comentário: é uma publicação nova (passa pela fila) que cita outra (quote_of_id).
---   Diferente de "atualização" (reply_to_id), que marca uma novidade/correção da mesma história.
--- - O feed passa a ordenar pela atividade: o repost mais recente sobe a publicação para o topo.
--- =====================================================================
-
 create table reposts (
     user_id uuid not null references profiles (id) on delete cascade,
     post_id uuid not null references posts (id) on delete cascade,
@@ -18,7 +8,6 @@ create index reposts_post_idx on reposts (post_id, created_at desc);
 
 alter table reposts enable row level security;
 
--- Quem repostou é público (como as curtidas).
 create policy "reposts públicos" on reposts for select using (true);
 create policy "membro reposta" on reposts for insert to authenticated with check (
     user_id = auth.uid()
@@ -27,11 +16,9 @@ create policy "membro reposta" on reposts for insert to authenticated with check
 );
 create policy "membro desfaz repost" on reposts for delete using (user_id = auth.uid());
 
--- Publicação que cita outra ("repostar com comentário").
 alter table posts add column quote_of_id uuid references posts (id) on delete set null;
 create index posts_quote_idx on posts (quote_of_id);
 
--- Mesmas colunas de antes + as novas no fim (create or replace só permite acrescentar).
 create or replace view public_posts with (security_barrier = true) as
 select
     p.id,

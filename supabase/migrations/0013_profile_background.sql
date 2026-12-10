@@ -1,11 +1,3 @@
--- =====================================================================
--- Leaks — recompensa suprema: cor de fundo da página de perfil inteira.
---
--- - Desbloqueia ao completar a coleção: TODAS as insígnias (decidido pela usuária em 10/12/2026).
--- - A pessoa escolhe qualquer cor (#rrggbb); a grade do hotel continua por cima, tingida. null = fundo padrão.
--- - Só muda quem tem a recompensa (trigger abaixo); o servidor (service role / SQL) pode tudo.
--- =====================================================================
-
 alter table rewards drop constraint rewards_kind_check;
 alter table rewards add constraint rewards_kind_check
     check (kind in ('nick_color', 'like_style', 'nickname_change', 'profile_background'));
@@ -15,7 +7,6 @@ values ('profile_background', 'Fundo do perfil (recompensa suprema)', 'profile_b
 
 alter table profiles add column profile_bg text check (profile_bg ~ '^#[0-9a-f]{6}$');
 
--- Visão pública: mesmas colunas + a cor de fundo no fim (create or replace só permite acrescentar).
 create or replace view public_profiles with (security_barrier = true) as
 select id, nickname, nick_color, nick_color_from, nick_color_to, avatar_path, banner_path, like_style, role, created_at, hubbe_nickname, hubbe_motto, hubbe_verified_at is not null as hubbe_verified,
        (suspended_until is not null and suspended_until > now()) as is_suspended,
@@ -53,7 +44,6 @@ end;
 $$;
 create trigger user_badges_supreme_reward after insert on user_badges for each row execute function grant_supreme_reward();
 
--- Quem já tem a coleção completa recebe agora.
 insert into user_rewards (user_id, reward_id)
 select ub.user_id, 'profile_background'
 from user_badges ub

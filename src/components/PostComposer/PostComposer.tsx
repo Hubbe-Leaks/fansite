@@ -10,6 +10,7 @@ import { EmojiPicker } from "@/components/EmojiPicker/EmojiPicker";
 import { Icon } from "@/components/Icon/Icon";
 import { QuotedPost } from "@/components/QuotedPost/QuotedPost";
 import { Switch } from "@/components/Switch/Switch";
+import { useToast } from "@/components/Toast/ToastProvider";
 import { CATEGORIES, CATEGORY_LABELS, MAX_IMAGE_SIZE_MB, MAX_IMAGES_PER_POST } from "@/lib/constants";
 import { POLL_MAX_OPTIONS, POLL_MIN_OPTIONS, POLL_OPTION_MAX_LENGTH } from "@/lib/poll";
 import type { PostCategory, PublishMode, QuotedPostSummary, SubmitResult, Viewer } from "@/types";
@@ -18,7 +19,6 @@ import "./post-composer.css";
 interface PostComposerProps {
     viewer: Viewer | null;
     replyTo?: QuotedPostSummary | null;
-    /** "Repostar com comentário": publicação citada. */
     quoteOf?: QuotedPostSummary | null;
 }
 
@@ -43,7 +43,6 @@ function getDeviceToken(): string {
 }
 
 async function submitAnonymous(formData: FormData): Promise<SubmitResult> {
-    // credentials: "omit" — a publicação anônima nunca leva os cookies de login.
     const response = await fetch("/api/anonymous-posts", {
         method: "POST",
         body: formData,
@@ -54,20 +53,26 @@ async function submitAnonymous(formData: FormData): Promise<SubmitResult> {
 }
 
 export function PostComposer({ viewer, replyTo = null, quoteOf = null }: PostComposerProps) {
-    // A chave remonta o formulário depois de cada envio: a escolha nunca é lembrada.
     const [formKey, setFormKey] = useState(0);
-    const [outcome, setOutcome] = useState<Outcome | null>(null);
+    const toast = useToast();
+
+    function announce(outcome: Outcome) {
+        if (outcome.kind === "anonymous") {
+            toast({ title: "Recebemos sua publicação!", message: <SuccessMessage outcome={outcome} />, duration: null, autoFocus: true });
+        } else {
+            toast({ title: "Recebemos sua publicação!", message: <SuccessMessage outcome={outcome} />, duration: 8000 });
+        }
+    }
 
     return (
         <div className="post-composer">
-            {outcome && <ComposerSuccess outcome={outcome} onDismiss={() => setOutcome(null)} />}
             <ComposerForm
                 key={formKey}
                 viewer={viewer}
                 replyTo={replyTo}
                 quoteOf={quoteOf}
                 onSubmitted={(result) => {
-                    setOutcome(result);
+                    announce(result);
                     setFormKey((value) => value + 1);
                 }}
             />
@@ -75,52 +80,37 @@ export function PostComposer({ viewer, replyTo = null, quoteOf = null }: PostCom
     );
 }
 
-function ComposerSuccess({ outcome, onDismiss }: { outcome: Outcome; onDismiss: () => void }) {
-    const ref = useRef<HTMLDivElement>(null);
-
-    useEffect(() => {
-        ref.current?.focus();
-    }, []);
-
+/** Texto do aviso de publicação enviada: com perfil, onde acompanhar; anônima, o código que não dá para recuperar. */
+function SuccessMessage({ outcome }: { outcome: Outcome }) {
+    if (outcome.kind === "anonymous") {
+        return (
+            <>
+                <p className="post-composer__success-text">
+                    Ela vai para a fila da equipe. Use este código para{" "}
+                    <Link className="post-composer__success-link" href="/track">
+                        acompanhar a aprovação
+                    </Link>
+                    :
+                </p>
+                <p className="post-composer__code">{outcome.trackingCode}</p>
+                <p className="post-composer__warning">
+                    <Icon name="lock" size={20} className="post-composer__warning-icon" />
+                    <span>
+                        <strong className="post-composer__warning-title">Guarde este código agora: não dá para recuperar.</strong> Ele não fica salvo
+                        em lugar nenhum. Anote ou tire um print antes de fechar este aviso.
+                    </span>
+                </p>
+            </>
+        );
+    }
     return (
-        <div ref={ref} className="post-composer__success" role="status" tabIndex={-1}>
-            <Icon name="check" size={24} />
-            <div className="post-composer__success-content">
-                <p className="post-composer__success-title">Recebemos sua publicação!</p>
-                {outcome.kind === "anonymous" ? (
-                    <>
-                        <p className="post-composer__success-text">
-                            Ela vai para a fila da equipe. Use este código para{" "}
-                            <Link className="post-composer__success-link" href="/track">
-                                acompanhar a aprovação
-                            </Link>
-                            :
-                        </p>
-                        {/* Código em caixa própria, grande e selecionável, para ser fácil de copiar ou fotografar. */}
-                        <p className="post-composer__code">{outcome.trackingCode}</p>
-                        {/* Aviso em contraste invertido: o código não fica salvo e não tem como ser recuperado. */}
-                        <p className="post-composer__warning">
-                            <Icon name="lock" size={20} className="post-composer__warning-icon" />
-                            <span>
-                                <strong className="post-composer__warning-title">Guarde este código agora: não dá para recuperar.</strong> Ele não fica
-                                salvo em lugar nenhum. Anote ou tire um print antes de fechar este aviso.
-                            </span>
-                        </p>
-                    </>
-                ) : (
-                    <p className="post-composer__success-text">
-                        Ela vai para a fila da equipe. Acompanhe o status em{" "}
-                        <Link className="post-composer__success-link" href={`/profile/${encodeURIComponent(outcome.nickname)}`}>
-                            Em análise, no seu perfil
-                        </Link>
-                        . Quando a equipe decidir, chega um aviso no sino.
-                    </p>
-                )}
-            </div>
-            <button type="button" className="post-composer__dismiss" onClick={onDismiss} aria-label="Fechar aviso">
-                <Icon name="close" />
-            </button>
-        </div>
+        <p className="post-composer__success-text">
+            Ela vai para a fila da equipe. Acompanhe o status em{" "}
+            <Link className="post-composer__success-link" href={`/profile/${encodeURIComponent(outcome.nickname)}`}>
+                Em análise, no seu perfil
+            </Link>
+            . Quando a equipe decidir, chega um aviso no sino.
+        </p>
     );
 }
 
@@ -148,7 +138,6 @@ function ComposerForm({ viewer, replyTo, quoteOf, onSubmitted }: ComposerFormPro
     const [body, setBody] = useState("");
     const [category, setCategory] = useState<PostCategory | "">("");
     const [images, setImages] = useState<SelectedImage[]>([]);
-    // Deslogado só publica como Anônimo; logado começa com o perfil (o botão "Publicar como…" deixa a escolha explícita).
     const [mode, setMode] = useState<PublishMode>(viewer ? "profile" : "anonymous");
     const [pollOptions, setPollOptions] = useState<string[] | null>(null);
     const [errors, setErrors] = useState<{ body?: string; category?: string; images?: string; poll?: string; form?: string }>({});
@@ -156,12 +145,10 @@ function ComposerForm({ viewer, replyTo, quoteOf, onSubmitted }: ComposerFormPro
     const fileInputRef = useRef<HTMLInputElement>(null);
     const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-    // Libera as URLs de prévia ao desmontar.
     const imagesRef = useRef(images);
     imagesRef.current = images;
     useEffect(() => () => imagesRef.current.forEach((image) => URL.revokeObjectURL(image.previewUrl)), []);
 
-    // Atualização e repost com comentário já abrem com o foco no texto.
     useEffect(() => {
         if (replyTo || quoteOf) {
             textareaRef.current?.focus();
@@ -351,7 +338,6 @@ function ComposerForm({ viewer, replyTo, quoteOf, onSubmitted }: ComposerFormPro
                 </div>
             )}
 
-            {/* Quem publica (muda para o avatar anônimo quando o liga/desliga está ligado) + texto. */}
             <div className="post-composer__main">
                 <Avatar
                     nickname={isAnonymous ? null : (viewer?.nickname ?? null)}
@@ -447,7 +433,6 @@ function ComposerForm({ viewer, replyTo, quoteOf, onSubmitted }: ComposerFormPro
                 </fieldset>
             )}
 
-            {/* Barra: ferramentas à esquerda; liga/desliga do anônimo e Publicar à direita. */}
             <div className="post-composer__toolbar">
                 <div className="post-composer__tools">
                     <label
@@ -525,9 +510,7 @@ function ComposerForm({ viewer, replyTo, quoteOf, onSubmitted }: ComposerFormPro
                 </p>
             )}
 
-            {/* Explica o efeito do liga/desliga (e o motivo de estar bloqueado para quem não entrou). */}
             <div id={ids.modeHint} aria-live="polite">
-                {/* A key troca o elemento ao ligar/desligar: o aviso novo entra com animação. */}
                 {isAnonymous ? (
                     <div key="anonymous" className="post-composer__notice">
                         <Icon name="lock" size={20} className="post-composer__notice-icon post-composer__notice-icon--code" />

@@ -1,4 +1,3 @@
-/* Base — 414px. O painel é pensado primeiro para o celular. */
 .panel__container {
     display: flex;
     flex-direction: column;
@@ -57,7 +56,6 @@
     line-height: var(--line-height-tight);
 }
 
-/* Tablet — 768px */
 @media (min-width: 768px) {
     .panel__container {
         padding-left: 6%;
@@ -65,7 +63,6 @@
     }
 }
 
-/* Desktop */
 @media (min-width: 1200px) {
     .panel__container {
         width: var(--container-width);

@@ -18,7 +18,6 @@ const STATUS: Record<MySubmission["status"], { label: string; variant: "neutral"
  */
 export function MySubmissions({ submissions }: { submissions: MySubmission[] }) {
     return (
-        // tabIndex -1: o link "Em análise" do menu leva o foco até aqui.
         <div id="em-analise" className="my-submissions" tabIndex={-1}>
             <div className="my-submissions__header">
                 <h2 className="my-submissions__title">

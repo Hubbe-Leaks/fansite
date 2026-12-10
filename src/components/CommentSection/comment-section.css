@@ -1,4 +1,3 @@
-/* ---------- Block: comment-section (estilo LinkedIn) ---------- */
 .comment-section {
     display: flex;
     flex-direction: column;
@@ -69,12 +68,6 @@
     gap: var(--space-4);
 }
 
-/* ---------- Block: comment-thread (comentário + respostas) ----------
-   Geometria do conector (avatar de 40px):
-   - a linha vertical fica no centro do avatar do comentário principal (x = 19px, 2px de largura);
-   - cada resposta tem um "cotovelo" curvo que sai da linha e entra no avatar dela (y = 32px);
-   - a linha termina no cotovelo da última linha, sem encostar no próximo comentário.
-   O espaço vertical entre as linhas é padding (não gap), para a linha não ter falhas. */
 .comment-thread {
     display: flex;
     flex-direction: column;
@@ -91,7 +84,6 @@
     padding-left: 52px;
 }
 
-/* Trecho vertical da linha atravessando a linha inteira. */
 .comment-thread__row::before {
     content: "";
     position: absolute;
@@ -102,12 +94,10 @@
     background-color: var(--color-divider);
 }
 
-/* Na última linha o trecho vertical acaba no cotovelo. */
 .comment-thread__row--last::before {
     display: none;
 }
 
-/* Cotovelo curvo que liga a linha ao avatar da resposta. */
 .comment-thread__row--branch::after {
     content: "";
     position: absolute;
@@ -146,14 +136,12 @@
     flex-direction: column;
 }
 
-/* ---------- Block: comment ---------- */
 .comment {
     display: grid;
     grid-template-columns: var(--timeline-avatar) minmax(0, 1fr);
     gap: var(--space-3);
 }
 
-/* Coluna do avatar: no comentário com respostas, a linha sai de baixo do avatar. */
 .comment__side {
     display: flex;
     flex-direction: column;
@@ -205,7 +193,6 @@
     text-decoration-color: currentColor;
 }
 
-/* Selo "Autor": cinza discreto, como no LinkedIn. */
 .comment__badge {
     padding: 0 var(--space-2);
     border-radius: var(--radius-small);
@@ -260,7 +247,6 @@
         color var(--transition-hover);
 }
 
-/* Responder: hover azul com balão de texto (mesmo padrão dos ícones de ação do post). */
 .comment__action:hover {
     color: var(--color-accent);
 }
@@ -283,7 +269,6 @@
     font-size: var(--font-size-sm);
     font-style: italic;
 }
-/* ---------- Block: comment-composer ("Adicionar comentário…") ---------- */
 .comment-composer {
     display: grid;
     grid-template-columns: var(--timeline-avatar) minmax(0, 1fr);
@@ -302,26 +287,22 @@
     display: flex;
     flex: 1 1 auto;
     min-width: 0;
-    /* Sem fundo: a borda identifica o campo (contraste de 3:1, WCAG 1.4.11). */
     border: var(--border-width) solid var(--color-border-input);
     border-radius: var(--radius);
     background-color: transparent;
     transition: border-color var(--transition-hover);
 }
 
-/* Foco: só a cor da borda muda (sem anel por fora). Laranja da navegação por Tab (3:1 ou mais nos dois temas). */
 .comment-composer__field:focus-within {
     border-color: var(--color-accent);
 }
 
-/* Campo + emoji + enviar na mesma linha; os botões ficam embaixo quando o texto cresce. */
 .comment-composer__row {
     display: flex;
     align-items: flex-end;
     gap: 0;
 }
 
-/* Enviar: botão sem fundo, só o ícone. Hover muda a cor do ícone. */
 .comment-composer__send {
     display: inline-flex;
     flex-shrink: 0;
@@ -341,7 +322,6 @@
     color: var(--color-accent-hover);
 }
 
-/* Sem texto: apagado e sem hover (continua focável para o leitor de tela anunciar). */
 .comment-composer__send[aria-disabled="true"] {
     cursor: not-allowed;
     opacity: 0.45;
@@ -386,8 +366,6 @@
     gap: var(--space-2);
 }
 
-
-
 .comment-composer__cancel {
     min-height: var(--touch-target);
     padding: 0 var(--space-3);
@@ -405,7 +383,6 @@
     color: var(--color-text-hover);
 }
 
-/* Tablet/desktop (mouse): ícones de emoji e enviar mais próximos. No celular ficam com 48px de toque. */
 @media (min-width: 768px) {
     .comment-composer__send {
         width: 36px;

@@ -1,19 +1,7 @@
--- =====================================================================
--- Leaks — tela "Equipe" e conta oficial (dona do site).
---
--- Regras:
--- - Só a CONTA OFICIAL (is_owner) concede ou retira acesso ao painel e publica posts LEAK.
--- - Os demais admins/editores moderam: aprovam e reprovam publicações, resolvem denúncias.
--- - Ninguém se promove sozinho, nem um admin promove outro: a troca de papel passa por set_member_role,
---   que confere se quem chama é a conta oficial. A marca is_owner só muda pelo servidor (service role / SQL).
--- =====================================================================
-
 alter table profiles add column is_owner boolean not null default false;
 
--- No máximo UMA conta oficial.
 create unique index profiles_single_owner on profiles (is_owner) where is_owner;
 
--- A conta oficial é o perfil "Leaks" (admin) que já publica os posts LEAK.
 update profiles set is_owner = true where lower(nickname) = 'leaks' and role = 'admin';
 
 create function current_user_is_owner() returns boolean
@@ -29,15 +17,12 @@ grant execute on function current_user_is_owner() to authenticated;
 create or replace function guard_profile_update() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
-    -- Servidor (service role / SQL do painel do Supabase) e funções internas podem tudo.
     if auth.uid() is null or current_setting('leaks.system', true) = 'on' then
         return new;
     end if;
-    -- A marca de conta oficial só muda pelo servidor.
     if new.is_owner is distinct from old.is_owner then
         raise exception 'Campo não pode ser alterado pelo usuário';
     end if;
-    -- Papel: só via set_member_role (que liga leaks.team = on depois de conferir a conta oficial).
     if new.role <> old.role and current_setting('leaks.team', true) is distinct from 'on' then
         raise exception 'Só a conta oficial Leaks pode mudar o acesso da equipe';
     end if;
@@ -58,7 +43,6 @@ begin
     elsif new.nickname_changes_left <> old.nickname_changes_left then
         raise exception 'Campo não pode ser alterado pelo usuário';
     end if;
-    -- Trocar o tipo ou as cores escolhidas exige a recompensa correspondente (custom/gradient).
     if (new.nick_color <> old.nick_color
         or new.nick_color_from is distinct from old.nick_color_from
         or new.nick_color_to is distinct from old.nick_color_to)

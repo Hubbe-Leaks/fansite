@@ -1,7 +1,5 @@
 import { useSyncExternalStore } from "react";
 
-// Saldo de super curtidas compartilhado entre todos os posts da tela:
-// gastar uma num post atualiza o número exibido nos outros. O servidor é quem decide o valor.
 let remaining: number | null = null;
 const listeners = new Set<() => void>();
 

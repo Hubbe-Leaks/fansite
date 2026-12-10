@@ -23,7 +23,6 @@ export default async function FaqPage({ searchParams }: FaqPageProps) {
     const isFiltered = Boolean(topic || search);
     const items = filterFaq(topic, search);
 
-    // Agrupa por tópico, na ordem dos tópicos.
     const groups = FAQ_TOPICS.map((entry) => ({ ...entry, items: items.filter((item) => item.topic === entry.id) })).filter(
         (group) => group.items.length > 0,
     );
@@ -31,7 +30,6 @@ export default async function FaqPage({ searchParams }: FaqPageProps) {
     return (
         <section className="faq">
             <div className="faq__container">
-                {/* Coluna esquerda: busca + tópicos (mesmo card de vidro do feed). */}
                 <div className="faq__sidebar">
                     <FaqSearch activeTopic={topic} search={search} />
                     <FaqTopicNav activeTopic={topic} search={search} />
@@ -61,7 +59,6 @@ export default async function FaqPage({ searchParams }: FaqPageProps) {
                                 </h2>
                                 <div className="faq__list">
                                     {group.items.map((item) => (
-                                        // Lista filtrada já abre as respostas; sem filtro, só as perguntas (mais fácil de escanear).
                                         <FaqItem key={item.id} item={item} isOpen={isFiltered} />
                                     ))}
                                 </div>

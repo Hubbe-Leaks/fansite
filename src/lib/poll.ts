@@ -1,4 +1,3 @@
-// Regras da enquete (as mesmas que o banco confere em 0012_polls.sql).
 export const POLL_MIN_OPTIONS = 2;
 export const POLL_MAX_OPTIONS = 4;
 export const POLL_OPTION_MAX_LENGTH = 60;

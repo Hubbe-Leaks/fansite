@@ -1,12 +1,7 @@
 import "server-only";
 import sharp from "sharp";
 
-// Processamento de imagens enviadas pela comunidade. Sempre no servidor (grátis: nada de
-// transformação paga do Supabase). O arquivo original nunca é guardado.
-
-/** Formatos aceitos, conferidos pelo CONTEÚDO do arquivo (não pela extensão nem pelo tipo informado). */
 const ACCEPTED_FORMATS = new Set(["jpeg", "png", "webp"]);
-/** Limite de pixels: barra "bombas de descompressão" (arquivo pequeno que vira imagem gigante na memória). */
 const MAX_INPUT_PIXELS = 40_000_000;
 
 export interface ProcessedImage {
@@ -20,7 +15,6 @@ export interface ProcessedImage {
  * descartados no próprio arquivo, não escondidos por CSS), então não dá para "tirar o desfoque".
  */
 export async function toBlurredWebp(processed: Buffer): Promise<Buffer> {
-    // 1º reduz para no máximo 48 px (os detalhes somem de verdade); 2º amplia de volta e suaviza.
     const tiny = await sharp(processed).resize(48, 48, { fit: "inside" }).toBuffer();
     return sharp(tiny).resize(480, 480, { fit: "inside", kernel: "cubic" }).blur(12).webp({ quality: 50 }).toBuffer();
 }

@@ -3,18 +3,11 @@
 import "./switch.css";
 
 interface SwitchProps {
-    /** Texto visível ao lado (também é o nome acessível). Ignorado quando há `stateLabels`. */
     label?: string;
-    /**
-     * Texto que muda com o lado (ex.: "@apelido" desligado, "Anônimo" ligado). Nesse caso o texto já diz o estado,
-     * então vira um botão comum cujo nome é "<prefixo> <estado>. Trocar para <outro>" (inclui o texto visível, WCAG 2.5.3).
-     */
     stateLabels?: { on: string; off: string; prefix: string };
     checked: boolean;
     onChange: (checked: boolean) => void;
-    /** Bloqueado (ex.: deslogado só publica como Anônimo). Continua focável para o motivo ser anunciado. */
     isDisabled?: boolean;
-    /** id de um texto que explica o efeito (aria-describedby). */
     describedBy?: string;
 }
 

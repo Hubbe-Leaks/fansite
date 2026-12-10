@@ -1,6 +1,3 @@
-// Configuração do Supabase lida só no servidor. As variáveis NÃO têm NEXT_PUBLIC_,
-// então nunca entram no JavaScript enviado ao navegador.
-
 /** true quando o site deve usar o Supabase (LEAKS_DATA_SOURCE=supabase e chaves preenchidas). */
 export function isSupabaseEnabled(): boolean {
     return process.env.LEAKS_DATA_SOURCE === "supabase" && Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_ANON_KEY);
@@ -23,11 +20,6 @@ export function supabaseEnv(): { url: string; anonKey: string } {
     return { url, anonKey };
 }
 
-/**
- * Cookies da sessão: httpOnly (o JavaScript da página não lê o token, o que barra roubo via XSS),
- * SameSite=Lax (barra envio por outros sites em POST) e Secure em produção.
- * Funciona porque o site só fala com o Supabase pelo servidor (não há cliente no navegador).
- */
 export const SESSION_COOKIE_OPTIONS = {
     httpOnly: true,
     sameSite: "lax" as const,

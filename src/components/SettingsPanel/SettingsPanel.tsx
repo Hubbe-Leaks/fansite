@@ -79,7 +79,6 @@ export function SettingsPanel({ viewer }: SettingsPanelProps) {
                     </form>
                 </SettingsCard>
 
-                {/* Integração com o hotel ainda não existe (decisão em aberto): botão desativado com "Em breve". */}
                 <SettingsCard
                     title="Conta do hotel"
                     description="Em breve você vai poder vincular sua conta do hotel para comprovar que o nick é seu e ganhar a insígnia Verificado. Não afeta publicações anônimas."

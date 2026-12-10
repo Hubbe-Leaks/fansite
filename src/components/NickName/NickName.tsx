@@ -5,7 +5,6 @@ import "./nick-name.css";
 interface NickNameProps {
     nickname: string;
     color: NickColor;
-    /** Cor (ou gradiente) escolhida pelo usuário, quando color é "custom", "glow" ou "gradient". */
     paint?: NickPaint | null;
     role?: Role;
 }

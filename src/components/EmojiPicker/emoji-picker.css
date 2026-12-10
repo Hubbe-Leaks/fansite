@@ -1,10 +1,8 @@
-/* ---------- Block: emoji-picker ---------- */
 .emoji-picker {
     position: relative;
     display: inline-flex;
 }
 
-/* Botão sem fundo: hover só muda a cor do ícone. */
 .emoji-picker__toggle {
     display: inline-flex;
     align-items: center;
@@ -20,17 +18,14 @@
     transition: color var(--transition-hover);
 }
 
-/* Ícone de ação: hover azul com balão de texto (mesmo padrão de comentar/repostar). */
 .emoji-picker__toggle:hover {
     color: var(--color-accent);
 }
 
-/* Aberto: azul (o painel aberto ao lado é o outro sinal). */
 .emoji-picker__toggle--open {
     color: var(--color-accent);
 }
 
-/* Abre para cima: o campo de comentário costuma ficar no fim da tela. */
 .emoji-picker__panel {
     position: absolute;
     right: 0;
@@ -46,7 +41,6 @@
     box-shadow: var(--shadow-raised);
 }
 
-/* Abre para baixo, alinhado à esquerda (barra de ferramentas da publicação). */
 .emoji-picker__panel--down-left {
     top: 100%;
     right: auto;
@@ -58,7 +52,6 @@
     display: none;
 }
 
-/* Emoji é o próprio conteúdo: no hover ele cresce (transform), sem fundo. */
 .emoji-picker__option {
     display: inline-flex;
     align-items: center;
@@ -78,13 +71,11 @@
     transform: scale(1.2);
 }
 
-/* Tablet/desktop (mouse): botão mais estreito, para ficar perto do campo e do enviar. */
 @media (min-width: 768px) {
     .emoji-picker__toggle {
         width: 36px;
     }
 
-    /* Na barra de ferramentas: só o tamanho do ícone; o espaço entre os itens vem do gap da barra. */
     .emoji-picker__toggle--compact {
         width: 24px;
     }

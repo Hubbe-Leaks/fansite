@@ -5,7 +5,6 @@ interface SettingsCardProps {
     title: string;
     description?: string;
     isDanger?: boolean;
-    /** Nível do título; no perfil os cartões ficam sob um h2. */
     headingLevel?: "h2" | "h3";
     children: ReactNode;
 }

@@ -6,11 +6,9 @@ import { services } from "@/lib/services";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const base = siteUrl();
     const { pinned, posts } = await services.posts.listFeed({});
-    // Posts em teaser não entram antes da revelação.
     const visible = [...pinned, ...posts].filter((post) => !post.teaserUntil || new Date(post.teaserUntil).getTime() <= Date.now());
     const latest = visible.reduce<string | undefined>((max, post) => (!max || post.publishedAt > max ? post.publishedAt : max), undefined);
 
-    // Perfis entram só quando têm publicação com perfil (página com conteúdo próprio).
     const authors = new Map<string, string>();
     for (const post of visible) {
         if (post.author && !post.author.isDeleted) {

@@ -16,7 +16,6 @@ import type { Comment, LikeStyle, Viewer } from "@/types";
 interface PostActionsProps {
     postId: string;
     slug: string;
-    /** Título ou começo do texto, para o compartilhamento nativo do celular. */
     shareTitle: string;
     postAuthorId: string | null;
     commentCount: number;
@@ -27,7 +26,6 @@ interface PostActionsProps {
     repostCount: number;
     viewerHasReposted: boolean;
     viewer: Viewer | null;
-    /** Na página do post os comentários já aparecem abaixo; aqui o botão só leva até eles. */
     isDetail: boolean;
 }
 

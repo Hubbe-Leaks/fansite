@@ -1,6 +1,5 @@
 "use server";
 
-// Carrega os comentários de um post sob demanda (ao expandir a conversa no feed).
 import { services } from "@/lib/services";
 import type { Comment } from "@/types";
 

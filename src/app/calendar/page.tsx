@@ -22,7 +22,6 @@ export const metadata: Metadata = {
     title: "Calendário do hotel",
     description:
         "Calendário do hotel: datas de lançamento de raros, eventos, reuniões da staff e novidades, mês a mês, atualizado pela comunidade.",
-    // Meses e filtros (?month, ?type) apontam para a mesma página canônica.
     alternates: { canonical: "/calendar" },
 };
 
@@ -200,7 +199,6 @@ export default async function CalendarPage({ searchParams }: CalendarPageProps) 
                     </p>
                 </div>
 
-                {/* Grade do mês (tablet e desktop) */}
                 <div className="calendar-page__grid-wrapper">
                     <table className="calendar-page__grid">
                         <caption className="visually-hidden">{label}</caption>
@@ -270,7 +268,6 @@ export default async function CalendarPage({ searchParams }: CalendarPageProps) 
                     </table>
                 </div>
 
-                {/* Agenda do mês (celular: única visualização; desktop: resumo abaixo da grade) */}
                 <div className="calendar-page__agenda">
                     <h2 className="calendar-page__agenda-title">Agenda de {label.toLowerCase()}</h2>
                     {dates.length === 0 ? (

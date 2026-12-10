@@ -60,7 +60,6 @@ export function LoginForm({ redirectTo }: { redirectTo?: string }) {
 export function SignupForm() {
     const [state, action, isPending] = useActionState(signup, INITIAL_STATE);
 
-    // Cadastro enviado: troca o formulário pelo próximo passo (confirmar o e-mail).
     if (state.notice) {
         return (
             <div className="auth-form">

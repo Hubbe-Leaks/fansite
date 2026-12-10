@@ -22,12 +22,10 @@
     transition: border-color var(--transition-hover);
 }
 
-/* Selecionado (clique): borda azul. Pelo Tab: laranja (regra global em base.css). Sem anel por fora. */
 .text-field__input:focus {
     outline: none;
     border-color: var(--color-accent);
 }
-
 
 .text-field__input--invalid {
     border-color: var(--color-danger-text);

@@ -19,7 +19,6 @@ export async function createSupabaseServerClient() {
                 try {
                     list.forEach(({ name, value, options }) => store.set(name, value, { ...options, ...SESSION_COOKIE_OPTIONS }));
                 } catch {
-                    // Server Component não grava cookie; o proxy renova a sessão na próxima requisição.
                 }
             },
         },

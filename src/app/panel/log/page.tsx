@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { formatDateTime } from "@/lib/format";
 import { services } from "@/lib/services";
+import { requireStaff } from "../requireStaff";
 import type { ModerationLogEntry } from "@/types";
 import "./log.css";
 
@@ -24,6 +25,7 @@ const ACTION_LABELS: Record<ModerationLogEntry["action"], string> = {
 };
 
 export default async function PanelLogPage() {
+    await requireStaff();
     const entries = await services.moderation.listLog();
 
     return (

@@ -11,12 +11,7 @@ type BaseProps = {
     size?: "default" | "small";
     fullWidth?: boolean;
     isLoading?: boolean;
-    /** Desativa sem remover do foco (aria-disabled), para a legenda continuar acessível. */
     isDisabled?: boolean;
-    /**
-     * Estado selecionado (botão de alternar ou opção ativa). Em <button> vira aria-pressed;
-     * em link vira aria-current="page". Sem a prop, o botão não é de alternar.
-     */
     isSelected?: boolean;
     icon?: ReactNode;
     className?: string;

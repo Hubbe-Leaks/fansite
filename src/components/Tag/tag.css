@@ -1,6 +1,3 @@
-/* Selos com fundo em tom pastel da própria cor (--tag-color), borda e texto na mesma família.
-   Fundo: 14% da cor sobre a superfície (pastel no claro, tom escuro discreto no escuro, segue o tema do perfil).
-   Texto: a cor puxada 20% para a cor do texto, para passar 4.5:1 sobre o pastel (mín. 4.98:1 nos dois temas). */
 .tag {
     --tag-color: var(--color-text);
     display: inline-flex;
@@ -36,7 +33,7 @@
 }
 
 .tag--pinned {
-    --tag-color: var(--color-text);
+    --tag-color: var(--color-secondary-text);
 }
 
 .tag--neutral {

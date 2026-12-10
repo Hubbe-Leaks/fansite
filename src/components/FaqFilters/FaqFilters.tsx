@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Icon, type IconName } from "@/components/Icon/Icon";
 import { FAQ_TOPICS, type FaqTopic } from "@/lib/faq";
-// Mesmo visual da busca e das categorias do feed: reaproveita os blocos feed-search e category-nav.
 import "@/components/FeedFilters/feed-filters.css";
 
 function buildHref(topic?: FaqTopic, search?: string): string {

@@ -30,6 +30,5 @@ export async function GET(request: NextRequest) {
     if (!ok) {
         return failure;
     }
-    // Destino fixo (não vem da URL): evita redirecionamento aberto.
     return NextResponse.redirect(new URL("/?welcome=1", origin));
 }

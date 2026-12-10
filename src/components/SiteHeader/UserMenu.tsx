@@ -27,7 +27,6 @@ export function UserMenu({ viewer }: UserMenuProps) {
     const panelRef = useRef<HTMLDivElement>(null);
     const profileHref = `/profile/${encodeURIComponent(viewer.nickname)}`;
 
-    // Fecha ao trocar de página.
     const [lastPath, setLastPath] = useState(pathname);
     if (pathname !== lastPath) {
         setLastPath(pathname);
@@ -90,7 +89,6 @@ export function UserMenu({ viewer }: UserMenuProps) {
                         </Link>
                     </li>
                     <li>
-                        {/* Status das publicações com perfil (o "código de acompanhamento" de quem publica com a conta). */}
                         <Link className="user-menu__item" href={`${profileHref}#em-analise`}>
                             <Icon name="clock" size={18} />
                             Em análise

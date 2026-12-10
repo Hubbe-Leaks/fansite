@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import { PostReportList } from "@/components/ReportList/PostReportList";
 import { ReportList } from "@/components/ReportList/ReportList";
 import { services } from "@/lib/services";
+import { requireStaff } from "../requireStaff";
 
 export const metadata: Metadata = { title: "Denúncias" };
 
 export default async function PanelReportsPage() {
-    const [viewer, postReports, commentReports] = await Promise.all([
-        services.auth.getViewer(),
+    const viewer = await requireStaff();
+    const [postReports, commentReports] = await Promise.all([
         services.moderation.listPostReports(),
         services.moderation.listReports(),
     ]);
@@ -24,7 +25,7 @@ export default async function PanelReportsPage() {
                 <h2 className="panel__subtitle">
                     Publicações denunciadas
                 </h2>
-                <PostReportList initialReports={postReports} canDelete={viewer?.role === "admin"} />
+                <PostReportList initialReports={postReports} canDelete={viewer.role === "admin"} />
             </div>
             <div className="panel__section">
                 <h2 className="panel__subtitle">

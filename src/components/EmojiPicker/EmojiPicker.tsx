@@ -4,7 +4,6 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { Icon } from "@/components/Icon/Icon";
 import "./emoji-picker.css";
 
-/** Emojis nativos do sistema (sem biblioteca nem imagens: zero peso extra na página). */
 const EMOJIS: { char: string; name: string }[] = [
     { char: "😀", name: "sorrindo" },
     { char: "😂", name: "chorando de rir" },
@@ -48,16 +47,12 @@ const EMOJIS: { char: string; name: string }[] = [
     { char: "💯", name: "cem" },
 ];
 
-// Precisa bater com o grid-template-columns do CSS (6 × 48px cabe em telas de 320px).
 const COLUMNS = 6;
 
 interface EmojiPickerProps {
     onSelect: (emoji: string) => void;
-    /** Nome acessível do botão, ex.: "Inserir emoji no comentário". */
     label?: string;
-    /** Para onde o painel abre: "up-right" (padrão, campo no fim da tela) ou "down-left" (barra no topo, à esquerda). */
     placement?: "up-right" | "down-left";
-    /** Botão só do tamanho do ícone no tablet/desktop (barra de ferramentas com espaçamento por gap). */
     isCompact?: boolean;
 }
 

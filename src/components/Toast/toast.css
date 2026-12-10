@@ -1,0 +1,108 @@
+.toast-region {
+    position: fixed;
+    top: var(--space-3);
+    left: 50%;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+    width: min(640px, calc(100vw - 2 * var(--space-3)));
+    transform: translateX(-50%);
+    pointer-events: none;
+}
+
+.toast {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    width: 100%;
+    padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-raised);
+    font-size: var(--font-size-sm);
+    pointer-events: auto;
+    animation: toast-in 240ms ease-out;
+}
+
+.toast:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus);
+    outline-offset: var(--focus-ring-offset);
+}
+
+.toast--success {
+    background-color: var(--color-tertiary);
+    color: var(--color-on-tertiary);
+}
+
+.toast--error {
+    background-color: var(--color-danger);
+    color: var(--color-black);
+}
+
+.toast--info {
+    background-color: var(--color-primary);
+    color: var(--color-on-primary);
+}
+
+.toast__icon {
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.toast__content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.toast__title {
+    font-family: var(--font-family-heading);
+    font-weight: var(--font-weight-bold);
+}
+
+.toast__message {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.toast__close {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-small);
+    background-color: transparent;
+    color: inherit;
+    cursor: pointer;
+    transition: opacity var(--transition-hover);
+}
+
+.toast__close:hover {
+    opacity: 0.7;
+}
+
+@keyframes toast-in {
+    from {
+        opacity: 0;
+        transform: translateY(-12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .toast {
+        animation: none;
+    }
+}

@@ -1,7 +1,5 @@
 "use server";
 
-// Interações da comunidade. Cada função valida a sessão; no Supabase, a RLS e os triggers do banco
-// conferem de novo (a contagem de insígnias/recompensas acontece lá, nunca no navegador).
 import { revalidatePath } from "next/cache";
 import { MIN_COMMENT_LENGTH, REJECTION_REASON_LABELS, SUPER_LIKES_ENABLED } from "@/lib/constants";
 
@@ -99,7 +97,6 @@ export async function addComment(postId: string, body: string, parentId: string 
         if (text.length > MAX_COMMENT_LENGTH) {
             throw new Error(`Use no máximo ${MAX_COMMENT_LENGTH} caracteres.`);
         }
-        // Comentários com menos de MIN_COMMENT_LENGTH caracteres são aceitos, mas não contam para insígnias (regra no banco).
         await services.interactions.addComment(String(postId), text, parentId ? String(parentId) : null);
     });
 }
@@ -107,7 +104,6 @@ export async function addComment(postId: string, body: string, parentId: string 
 export async function reportComment(commentId: string): Promise<ActionResult> {
     return run(async () => {
         await requireViewer();
-        // 3 denúncias escondem o comentário (trigger no banco).
         await services.interactions.reportComment(String(commentId));
     });
 }
@@ -175,7 +171,6 @@ export async function undoQueueItem(itemId: string): Promise<ActionResult> {
 export async function resolveReport(reportId: string, keepHidden: boolean): Promise<ActionResult> {
     return run(async () => {
         await requireStaff();
-        // keepHidden = remover o comentário de vez; senão, ele volta a aparecer.
         await services.moderation.resolveReport(String(reportId), Boolean(keepHidden));
         revalidatePath("/", "layout");
     });

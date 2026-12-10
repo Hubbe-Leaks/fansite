@@ -1,5 +1,3 @@
-/* Reset mínimo + estilos de base. Única exceção à regra "só classes BEM":
-   resets de elementos, que não têm classe por natureza. */
 *,
 *::before,
 *::after {
@@ -9,7 +7,6 @@
 html {
     -webkit-text-size-adjust: 100%;
     scroll-behavior: smooth;
-    /* Mesma cor de barra de rolagem na página e em todas as áreas roláveis (herdada). */
     scrollbar-color: var(--color-border-input) transparent;
 }
 
@@ -27,7 +24,6 @@ body {
     -webkit-font-smoothing: antialiased;
 }
 
-/* Seleção de texto na cor da marca: laranja com texto preto (8.05:1), igual nos dois temas. */
 ::selection {
     background-color: var(--color-selection-bg);
     color: var(--color-selection-text);
@@ -82,8 +78,6 @@ select {
     color: inherit;
 }
 
-/* Seta própria nos selects: a nativa fica colada na borda e ignora o padding.
-   Cada classe de select reserva --select-arrow-space à direita. */
 select {
     appearance: none;
     background-image: var(--select-arrow);
@@ -115,7 +109,6 @@ a {
     }
 }
 
-/* Utilitário: esconde visualmente, mas mantém para leitores de tela. */
 .visually-hidden {
     position: absolute;
     width: 1px;
@@ -128,7 +121,6 @@ a {
     border: 0;
 }
 
-/* Link "pular para o conteúdo" (WCAG 2.4.1). */
 .skip-link {
     position: absolute;
     top: var(--space-2);
@@ -158,8 +150,6 @@ a {
     outline: none;
 }
 
-/* ---------- Transição entre páginas (View Transitions, ver app/template.tsx) ---------- */
-/* Só opacity e transform. A página antiga sai rápido; a nova entra subindo de leve. */
 ::view-transition {
     pointer-events: none;
 }
@@ -172,7 +162,6 @@ a {
     animation: page-fade-in-up 240ms ease-out 80ms both;
 }
 
-/* Cabeçalho parado durante a troca: é a referência fixa de quem navega. */
 ::view-transition-group(site-header) {
     z-index: 100;
     animation: none;
@@ -214,15 +203,12 @@ a {
     }
 }
 
-/* Menos movimento: mantém só o fade, sem deslocamento. */
 @media (prefers-reduced-motion: reduce) {
     ::view-transition-new(.page-enter) {
         animation-name: page-fade-in;
     }
 }
 
-/* Campos chegando pelo Tab: borda laranja (cor do foco do teclado). Clicando, fica a borda azul de cada campo.
-   data-modality vem do componente FocusModality. */
 [data-modality="keyboard"] :is(input, textarea, select):focus {
     border-color: var(--color-focus);
 }
@@ -231,8 +217,6 @@ a {
     border-color: var(--color-focus);
 }
 
-/* Balão de texto curto nos ícones de ação (data-tooltip="Comentar"): aparece no hover e no foco do teclado.
-   Só visual: o nome acessível já está no aria-label do botão. */
 [data-tooltip] {
     position: relative;
 }

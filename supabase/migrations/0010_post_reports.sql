@@ -1,11 +1,3 @@
--- =====================================================================
--- Leaks — denúncia de publicações e exclusão de publicação pelo admin.
---
--- - Quem está logado denuncia uma publicação pública (uma vez por publicação).
--- - A equipe vê as denúncias no Painel → Denúncias e decide: manter (arquiva as denúncias) ou apagar.
--- - Só admin apaga publicação (menu ⋯ do post ou pelo painel). Fica registrado no log.
--- =====================================================================
-
 create table post_reports (
     post_id uuid references posts (id) on delete cascade,
     reporter_id uuid references profiles (id) on delete cascade,
@@ -16,14 +8,11 @@ create table post_reports (
 
 alter table post_reports enable row level security;
 
--- Só denuncia o que está publicado; a equipe lê. Resolver é só pelas funções abaixo.
 create policy "membro denuncia publicação" on post_reports for insert to authenticated
     with check (reporter_id = auth.uid() and exists (select 1 from public_posts pp where pp.id = post_id));
 create policy "equipe vê denúncias de publicações" on post_reports for select using (current_role_is_staff());
 
--- ---------------------------------------------------------------------
 -- Apagar publicação (só admin). Imagens vão para a fila de limpeza do Storage (trigger da 0006).
--- ---------------------------------------------------------------------
 create function delete_post(p_post uuid) returns void
 language plpgsql security definer set search_path = public as $$
 declare
@@ -44,9 +33,7 @@ $$;
 revoke all on function delete_post(uuid) from public, anon;
 grant execute on function delete_post(uuid) to authenticated;
 
--- ---------------------------------------------------------------------
 -- Manter a publicação denunciada: arquiva as denúncias pendentes (equipe).
--- ---------------------------------------------------------------------
 create function dismiss_post_reports(p_post uuid) returns void
 language plpgsql security definer set search_path = public as $$
 declare

@@ -1,7 +1,5 @@
 "use server";
 
-// Autenticação. Com LEAKS_DATA_SOURCE=supabase usa o Supabase Auth (sessão em cookies httpOnly);
-// sem isso, cai no login de exemplo (mock), que aceita qualquer senha.
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { mockAuthors } from "@/lib/mock/data";
@@ -13,9 +11,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 export interface AuthFormState {
     error?: string;
     fieldErrors?: Partial<Record<"email" | "password" | "nickname" | "age" | "terms", string>>;
-    /** Valores enviados (sem senha), para o formulário não perder o que foi digitado. */
     values?: { email?: string; nickname?: string };
-    /** Cadastro feito, mas o Supabase ainda pede confirmação de e-mail (configuração antiga do projeto). */
     notice?: string;
 }
 
@@ -27,7 +23,7 @@ function safeRedirect(value: FormDataEntryValue | null): string {
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const NICKNAME_PATTERN = /^[A-Za-z0-9._-]{3,20}$/;
-const MAX_PASSWORD_LENGTH = 72; // limite do bcrypt usado pelo Supabase Auth
+const MAX_PASSWORD_LENGTH = 72;
 
 async function startMockSession(authorId: string) {
     const store = await cookies();
@@ -65,7 +61,6 @@ export async function login(_state: AuthFormState, formData: FormData): Promise<
             if (error.status === 429) {
                 return { error: "Muitas tentativas seguidas. Espere alguns minutos e tente de novo.", values: { email } };
             }
-            // Mensagem única para e-mail inexistente e senha errada: não revela quais e-mails têm conta.
             return { error: "E-mail ou senha incorretos.", values: { email } };
         }
         redirect(safeRedirect(formData.get("redirectTo")));
@@ -75,9 +70,6 @@ export async function login(_state: AuthFormState, formData: FormData): Promise<
         return { error: "O login está temporariamente indisponível enquanto o site é configurado. Tente mais tarde.", values: { email } };
     }
 
-    // Mock — contas de exemplo (qualquer senha com 8+ caracteres):
-    // admin@ → Admin (Leaks) · editor@ → Editora · solido@ → cor sólida · brilho@ → nick brilhante · gradiente@ → nick gradiente
-    // qualquer outro e-mail → membro comum (Rafa.Raros).
     const prefix = email.split("@")[0].toLowerCase();
     const byPrefix: Record<string, (typeof mockAuthors)[string]> = {
         admin: mockAuthors.leaks,
@@ -120,7 +112,6 @@ export async function signup(_state: AuthFormState, formData: FormData): Promise
 
     if (isSupabaseEnabled()) {
         const supabase = await createSupabaseServerClient();
-        // Apelido é público: dá para avisar que já existe sem expor nada. (O banco também tem índice único.)
         const { data: taken } = await supabase
             .from("public_profiles")
             .select("id")
@@ -130,7 +121,6 @@ export async function signup(_state: AuthFormState, formData: FormData): Promise
             return { fieldErrors: { nickname: "Esse apelido já está em uso. Escolha outro." }, values: { email, nickname } };
         }
 
-        // Sem confirmação de e-mail (desligada no Supabase): o cadastro já devolve a sessão e a pessoa entra direto.
         const { data, error } = await supabase.auth.signUp({
             email,
             password,
@@ -155,7 +145,6 @@ export async function signup(_state: AuthFormState, formData: FormData): Promise
         if (data.session) {
             redirect("/?welcome=1");
         }
-        // Só chega aqui se a confirmação de e-mail ainda estiver ligada no projeto do Supabase.
         return {
             notice: `Quase lá! Enviamos um link de confirmação para ${email}. Abra o e-mail para ativar a conta.`,
             values: { email, nickname },
@@ -172,7 +161,6 @@ export async function signup(_state: AuthFormState, formData: FormData): Promise
 export async function logout() {
     if (isSupabaseEnabled()) {
         const supabase = await createSupabaseServerClient();
-        // scope "local": encerra só este navegador.
         await supabase.auth.signOut({ scope: "local" });
         redirect("/");
     }

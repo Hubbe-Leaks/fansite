@@ -21,20 +21,17 @@ export async function proxy(request: NextRequest) {
                 list.forEach(({ name, value }) => request.cookies.set(name, value));
                 response = NextResponse.next({ request });
                 list.forEach(({ name, value, options }) => response.cookies.set(name, value, { ...options, ...SESSION_COOKIE_OPTIONS }));
-                // Cabeçalhos anti-cache que a biblioteca pede ao renovar o token.
                 Object.entries(headers ?? {}).forEach(([key, value]) => response.headers.set(key, value));
             },
         },
     });
 
-    // Valida o JWT e, se preciso, troca o token vencido pelo novo (grava nos cookies acima).
     await supabase.auth.getClaims();
     return response;
 }
 
 export const config = {
     matcher: [
-        // Fora: arquivos estáticos, imagens, a rota anônima (nunca toca em sessão) e as imagens do mock.
         "/((?!_next/static|_next/image|favicon.ico|icon.png|apple-icon.png|opengraph-image|robots.txt|sitemap.xml|brand/|api/anonymous-posts|api/mock-media|api/cron).*)",
     ],
 };

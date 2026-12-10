@@ -1,4 +1,3 @@
-/* ---------- Block: moderation-queue ---------- */
 .moderation-queue {
     display: flex;
     flex-direction: column;
@@ -32,7 +31,6 @@
     gap: var(--space-4);
 }
 
-/* ---------- Block: queue-card ---------- */
 .queue-card {
     display: flex;
     flex-direction: column;
@@ -105,7 +103,6 @@
     transition: border-color var(--transition-hover);
 }
 
-/* Selecionado (clique): borda azul. Pelo Tab: laranja (regra global em base.css). Sem anel por fora. */
 .queue-card__textarea:focus {
     outline: none;
     border-color: var(--color-accent);
@@ -121,7 +118,6 @@
     transition: border-color var(--transition-hover);
 }
 
-/* Selecionado (clique): borda azul. Pelo Tab: laranja (regra global em base.css). Sem anel por fora. */
 .queue-card__select:focus {
     outline: none;
     border-color: var(--color-accent);
@@ -167,14 +163,12 @@
     }
 }
 
-/* Aviso de desfazer + erro, um abaixo do outro. */
 .moderation-queue__status {
     display: flex;
     flex-direction: column;
     gap: var(--space-2);
 }
 
-/* Enquete na fila: a equipe revisa o texto das opções junto com o post. */
 .queue-card__poll {
     display: flex;
     flex-direction: column;

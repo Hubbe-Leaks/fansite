@@ -1,7 +1,5 @@
 "use server";
 
-// Consulta do código de acompanhamento. Vai no corpo de um POST (Server Action), nunca na URL:
-// assim o código não fica no histórico, em logs de acesso nem no Referer de links.
 import { services } from "@/lib/services";
 import type { TrackingStatus } from "@/types";
 

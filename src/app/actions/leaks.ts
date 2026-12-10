@@ -1,6 +1,5 @@
 "use server";
 
-// Post LEAK (só a conta oficial Leaks). O banco confere de novo (create_leak_post) e grava no registro de ações.
 import { revalidatePath } from "next/cache";
 import { CALENDAR_TYPE_LABELS, CATEGORIES, MAX_IMAGE_SIZE_MB, MAX_IMAGES_PER_POST } from "@/lib/constants";
 import { toBlurredWebp, toSafeWebp } from "@/lib/images";

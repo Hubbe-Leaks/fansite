@@ -38,7 +38,6 @@ function normalize(text: string): string {
         .toLowerCase();
 }
 
-// MOCK: super curtidas dadas hoje, por pessoa (o dia vira no horário de Brasília).
 const superLikeStore = globalThis as typeof globalThis & { __leaksSuperLikes?: Map<string, { day: string; postIds: string[] }> };
 const superLikes = (superLikeStore.__leaksSuperLikes ??= new Map());
 
@@ -103,7 +102,6 @@ export const mockServices: Services = {
     },
     calendar: {
         async listUpcoming() {
-            // Datas de posts em teaser só aparecem depois da revelação.
             const teaserSlugs = new Set(mockPosts.filter((post) => isTeaserActive(post.teaserUntil)).map((post) => post.slug));
             return mockCalendarDates.filter((date) => !teaserSlugs.has(date.postSlug) && new Date(date.date).getTime() >= Date.now() - DAY_MS);
         },
@@ -123,7 +121,6 @@ export const mockServices: Services = {
             return mockBadges;
         },
         async updateNickColor(userId, color, paint) {
-            // O autor e o perfil são objetos separados no mock: atualiza os dois.
             const author = Object.values(mockAuthors).find((item) => item.id === userId);
             const profile = mockProfiles.find((item) => item.id === userId);
             for (const target of [author, profile]) {
@@ -165,7 +162,6 @@ export const mockServices: Services = {
         },
     },
     interactions: {
-        // MOCK: as interações só respondem na tela (atualização otimista); nada é gravado.
         async togglePostLike() {},
         async toggleRepost() {},
         async votePoll() {},
@@ -188,7 +184,6 @@ export const mockServices: Services = {
         async listLog() {
             return mockLog;
         },
-        // MOCK: as decisões só mudam a tela; nada é gravado.
         async approve() {},
         async reject() {},
         async undo() {},
@@ -201,7 +196,6 @@ export const mockServices: Services = {
     },
     auth: {
         async getViewer(): Promise<Viewer | null> {
-            // Publicado (Vercel): ninguém entra pelo cookie de exemplo, que qualquer um poderia forjar.
             if (!isMockLoginAllowed()) {
                 return null;
             }
@@ -309,7 +303,6 @@ export const mockServices: Services = {
     },
 };
 
-/** Conta oficial no mock (perfil "Leaks"). */
 const OWNER_ID = "u-leaks";
 const mockRoleOverrides = new Map<string, Role>();
 

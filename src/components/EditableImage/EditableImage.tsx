@@ -10,7 +10,6 @@ import "./editable-image.css";
 interface EditableImageProps {
     kind: ProfileImageKind;
     hasImage: boolean;
-    /** A imagem (ou o avatar) como aparece para todo mundo. */
     children: ReactNode;
 }
 
@@ -29,13 +28,11 @@ export function EditableImage({ kind, hasImage, children }: EditableImageProps) 
     const uid = useId();
     const copy = COPY[kind];
     const [isActive, setIsActive] = useState(false);
-    // Foco por teclado no input escondido: o anel aparece na imagem.
     const [isKeyboardFocus, setIsKeyboardFocus] = useState(false);
     const [preview, setPreview] = useState<string | null>(null);
     const [status, setStatus] = useState<Status>(null);
     const [isSaving, startSaving] = useTransition();
 
-    // Libera a prévia local quando ela deixa de ser usada.
     useEffect(() => {
         return () => {
             if (preview) {
@@ -58,7 +55,6 @@ export function EditableImage({ kind, hasImage, children }: EditableImageProps) 
             setStatus({ kind: "error", message: `A imagem passa de ${MAX_PROFILE_IMAGE_SIZE_MB} MB. Escolha uma menor.` });
             return;
         }
-        // Mostra a imagem nova na hora e salva em seguida (sem etapa de confirmação).
         setPreview(URL.createObjectURL(file));
         setStatus(null);
         const data = new FormData();
@@ -106,7 +102,6 @@ export function EditableImage({ kind, hasImage, children }: EditableImageProps) 
                 <img className={`editable-image__preview editable-image__preview--${kind}`} src={preview} alt="" />
             )}
 
-            {/* O rótulo cobre a imagem inteira: clicar em qualquer ponto abre o seletor de arquivo. */}
             <label className={overlayClass} htmlFor={`${uid}-file`}>
                 <span className="editable-image__chip">
                     {isSaving ? <span className="editable-image__spinner" aria-hidden="true" /> : <Icon name="image" size={20} />}

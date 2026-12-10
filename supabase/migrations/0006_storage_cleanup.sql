@@ -1,11 +1,3 @@
--- =====================================================================
--- Leaks — limpeza de arquivos do Storage que deixaram de ser usados.
---
--- Por que uma fila: apagar a linha de storage.objects pelo SQL NÃO apaga o arquivo em si (ele continuaria
--- ocupando o 1 GB gratuito). Quem apaga é a rota /api/cron/storage-cleanup, pela API do Storage,
--- agendada no Cron da Vercel (gratuito no plano Hobby). O banco só anota o que pode ser apagado.
--- =====================================================================
-
 create table storage_cleanup_queue (
     id bigint generated always as identity primary key,
     bucket text not null check (bucket in ('post-images', 'profile-media')),
@@ -14,7 +6,7 @@ create table storage_cleanup_queue (
     attempts int not null default 0,
     unique (bucket, path)
 );
-alter table storage_cleanup_queue enable row level security;  -- sem políticas: só a service role
+alter table storage_cleanup_queue enable row level security;
 
 -- Imagem de post removida (post apagado pelo cron de 30 dias, pela equipe ou por reprovação) → arquivos na fila.
 create function queue_post_image_files() returns trigger
@@ -77,7 +69,6 @@ language sql security definer set search_path = public as $$
     select count(*)::int from removed;
 $$;
 
--- Só a service role (a rota de limpeza) chama.
 revoke all on function queue_post_image_files() from public, anon, authenticated;
 revoke all on function queue_profile_files() from public, anon, authenticated;
 revoke all on function claim_storage_cleanup(int) from public, anon, authenticated;

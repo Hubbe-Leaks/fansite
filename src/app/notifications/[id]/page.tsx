@@ -32,7 +32,6 @@ export default async function NotificationDetailPage({ params }: NotificationDet
         notFound();
     }
     const { notification, post } = detail;
-    // Aprovada: o melhor "detalhe" é a própria publicação no ar.
     if (notification.kind === "post_approved") {
         redirect(notification.postSlug ? `/post/${notification.postSlug}` : "/");
     }

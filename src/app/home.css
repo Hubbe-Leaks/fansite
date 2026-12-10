@@ -1,9 +1,3 @@
-/* Layout estilo Twitter, sem calendário (ele tem página própria em /calendar).
-   Base — 414px: uma coluna (busca e timeline). As categorias ficam no menu hambúrguer. */
-/* Fundo do feed: papel de parede em losangos isométricos com relevo, para lembrar a parede de um quarto do hotel.
-   O SVG traz só sombra e brilho translúcidos; a cor da parede vem do token, então acompanha o tema.
-   Camada fixa na tela, atrás de toda a página (z-index -1 no contexto raiz): a parede fica parada e só o feed
-   rola por cima. Cabeçalho, cards e rodapé têm fundo próprio e cobrem a camada; os menus do post não são recortados. */
 .feed::before {
     content: "";
     position: fixed;
@@ -29,9 +23,6 @@
     padding-right: 4%;
 }
 
-/* Card de filtros (busca + categorias) com efeito vidro: fundo translúcido com um reflexo suave no topo.
-   Sem backdrop-filter: qualquer desfoque apaga as linhas de 1px da parede e o card parece sólido.
-   O texto fica sobre um tom próximo ao fundo do tema, então o contraste continua o mesmo dos cards sólidos. */
 .feed__sidebar {
     grid-area: sidebar;
     display: flex;
@@ -45,12 +36,10 @@
     background-image: linear-gradient(180deg, var(--color-glass-shine), transparent 40%);
 }
 
-/* Categorias só no desktop; abaixo de 1200px ficam no menu hambúrguer. */
 .feed__categories {
     display: none;
 }
 
-/* Coluna central: dois cards (publicar / postagens) com respiro entre eles. */
 .feed__timeline {
     grid-area: timeline;
     display: flex;
@@ -67,7 +56,6 @@
     background-color: var(--color-surface);
 }
 
-/* Sem borda inferior própria: a linha do último post (ou do estado vazio) fecha o card, sem linha dupla. */
 .feed__posts {
     display: flex;
     flex-direction: column;
@@ -84,7 +72,6 @@
     padding: var(--space-4);
     border-bottom: 4px solid var(--color-secondary);
     background-color: var(--color-feed-banner-bg);
-    /* Piso em losango (mesmo desenho da parede do feed), bem suave sobre o azul. */
     background-image: url("/brand/feed-wall.svg");
     background-size: 44px 22px;
     color: var(--color-banner-text);
@@ -143,15 +130,12 @@
     color: var(--color-text-muted);
 }
 
-/* Tablet — 768px */
 @media (min-width: 768px) {
     .feed__container {
         padding-left: 6%;
         padding-right: 6%;
     }
 
-    /* Decoração em pixel art (caixas de mobi e brilhos) à direita; o texto ganha espaço para não ficar por baixo dela.
-       Só a partir do tablet: no celular a largura vai toda para o título. */
     .feed__heading {
         min-height: 112px;
         justify-content: center;
@@ -163,7 +147,6 @@
     }
 }
 
-/* Desktop — 2 colunas: busca e categorias | feed (o feed ocupa o espaço que era do calendário). */
 @media (min-width: 1200px) {
     .feed__container {
         width: var(--container-width);

@@ -1,11 +1,9 @@
-/* ---------- Block: color-field (seletor de cor circular) ---------- */
 .color-field {
     display: flex;
     align-items: center;
     gap: var(--space-3);
 }
 
-/* Círculo de 48px com borda: aparece mesmo quando a cor escolhida é igual ao fundo (contraste 3:1 da borda). */
 .color-field__input {
     flex-shrink: 0;
     width: var(--touch-target);
@@ -18,7 +16,6 @@
     appearance: none;
 }
 
-/* Camadas internas do input de cor nativo (Chrome/Edge/Safari e Firefox). */
 .color-field__input::-webkit-color-swatch-wrapper {
     padding: 0;
 }

@@ -1,4 +1,3 @@
-/* Post em linha de timeline: avatar | conteúdo, separado por linha divisória. */
 .post-card {
     display: grid;
     grid-template-columns: var(--timeline-avatar) minmax(0, 1fr);
@@ -8,7 +7,6 @@
     background-color: transparent;
 }
 
-/* "@apelido repostou": linha acima do post, ocupando as duas colunas. */
 .post-card__reposted {
     grid-column: 1 / -1;
     display: flex;
@@ -146,7 +144,6 @@
     font-variant-numeric: tabular-nums;
 }
 
-/* Imagens compactas: largura máxima de 360px e grade de até 4 miniaturas. */
 .post-card__gallery {
     display: grid;
     grid-template-columns: 1fr;
@@ -199,7 +196,6 @@
     font-weight: var(--font-weight-bold);
 }
 
-/* Celular: ações mais juntas para caberem na mesma linha (cada uma já tem 48 px de área de toque). */
 .post-card__footer {
     display: flex;
     flex-wrap: wrap;
@@ -231,12 +227,10 @@
     font-weight: var(--font-weight-bold);
 }
 
-/* Ações do post (comentar, repostar): hover azul, pedido da usuária (exceção ao cinza dos terciários). */
 .post-card__action:hover {
     color: var(--color-accent);
 }
 
-/* Sempre no fim do rodapé, encostado à direita do card (depois do "passou por aqui", que tem order 2). */
 .post-card__update {
     order: 3;
     margin-left: auto;
@@ -262,7 +256,6 @@
     text-decoration-color: currentColor;
 }
 
-/* Conversa expandida dentro do card (estilo LinkedIn). */
 .post-card__comments {
     display: flex;
     flex-direction: column;
@@ -280,9 +273,6 @@
 }
 
 @media (min-width: 768px) {
-    .post-card__footer {
-        /* column-gap: var(--space-4); */
-    }
 
     .post-card {
         padding-left: var(--space-5);

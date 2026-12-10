@@ -1,7 +1,5 @@
 "use server";
 
-// Publicação COM PERFIL. Usa a sessão do usuário — ao contrário da anônima,
-// que vai para /api/anonymous-posts sem cookies. Entra como "nova" e só aparece depois da aprovação.
 import { parsePollOptions } from "@/lib/poll";
 import { CATEGORIES, MAX_IMAGE_SIZE_MB, MAX_IMAGES_PER_POST } from "@/lib/constants";
 import { toSafeWebp, type ProcessedImage } from "@/lib/images";
@@ -36,7 +34,6 @@ export async function submitProfilePost(formData: FormData): Promise<SubmitResul
         return { ok: false, error: `Cada imagem pode ter no máximo ${MAX_IMAGE_SIZE_MB} MB.` };
     }
 
-    // Recria cada imagem em WebP (até 1600 px de largura, sem EXIF/localização) antes de qualquer gravação.
     let processed: ProcessedImage[];
     try {
         processed = await Promise.all(

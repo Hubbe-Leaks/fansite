@@ -6,7 +6,6 @@ import { services } from "@/lib/services";
 export const metadata: Metadata = { title: "Posts LEAK" };
 
 export default async function PanelLeaksPage() {
-    // Só a conta oficial publica LEAK (o banco também confere).
     const viewer = await services.auth.getViewer();
     if (!viewer?.isOwner) {
         redirect("/panel");

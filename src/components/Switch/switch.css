@@ -1,6 +1,3 @@
-/* ---------- Block: switch (liga/desliga) ---------- */
-/* Botão sem fundo. Trilho e bolinha usam a cor do texto (currentColor):
-   no hover só a cor muda, sem fundo. */
 .switch {
     display: inline-flex;
     align-items: center;
@@ -22,7 +19,6 @@
     color: var(--color-text-hover);
 }
 
-/* Ligado: texto, trilho e bolinha em azul. */
 .switch--on {
     color: var(--color-accent);
 }
@@ -43,7 +39,6 @@
     border-radius: var(--radius);
 }
 
-/* Desligado: bolinha vazada à esquerda. */
 .switch__thumb {
     width: 14px;
     height: 14px;
@@ -52,7 +47,6 @@
     transition: transform var(--transition-fast);
 }
 
-/* Ligado: bolinha cheia à direita (posição e preenchimento, não só a cor). */
 .switch__thumb--on {
     background-color: currentColor;
     transform: translateX(16px);

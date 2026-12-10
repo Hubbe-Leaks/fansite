@@ -1,6 +1,3 @@
-/* ---------- Block: post-composer (publicar) ----------
-   Compacto: avatar + texto; barra com ícones (imagem, enquete, emoji), categoria,
-   liga/desliga do Anônimo e Publicar. Canto reto, como as linhas do feed. */
 .post-composer {
     display: flex;
     flex-direction: column;
@@ -16,7 +13,6 @@
     background-color: transparent;
 }
 
-/* Avatar + campo de texto. */
 .post-composer__main {
     display: grid;
     grid-template-columns: var(--timeline-avatar) minmax(0, 1fr);
@@ -24,7 +20,6 @@
     gap: var(--space-3);
 }
 
-/* Barra: ferramentas à esquerda, Anônimo + Publicar à direita; quebra de linha no celular. */
 .post-composer__toolbar {
     display: flex;
     flex-wrap: wrap;
@@ -47,14 +42,12 @@
     margin-left: auto;
 }
 
-/* Ícone de ferramenta: botão sem fundo; hover muda só a cor do ícone. */
 .post-composer__tool {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     width: var(--touch-target);
     height: var(--touch-target);
-    /* Sem o padding padrão do <button>: o ícone mantém os 22px mesmo no botão de 24px. */
     padding: 0;
     border: 0;
     border-radius: var(--radius);
@@ -64,18 +57,15 @@
     transition: color var(--transition-hover);
 }
 
-/* Ícone de ação: hover azul com balão de texto (mesmo padrão de comentar/repostar). */
 .post-composer__tool:hover {
     color: var(--color-accent);
 }
 
-/* O input de arquivo fica escondido dentro do rótulo: o foco por Tab aparece no ícone. */
 .post-composer__tool:focus-within {
     outline: var(--focus-ring-width) solid var(--color-focus);
     outline-offset: var(--focus-ring-offset);
 }
 
-/* Enquete aberta: azul + aria-pressed (o editor da enquete aberto é o outro sinal). */
 .post-composer__tool--active {
     color: var(--color-accent);
 }
@@ -85,7 +75,6 @@
     opacity: 0.45;
 }
 
-/* ---------- Editor da enquete ---------- */
 .post-composer__poll {
     display: flex;
     flex-direction: column;
@@ -120,7 +109,6 @@
     transition: border-color var(--transition-hover);
 }
 
-/* Selecionado (clique): borda azul. Pelo Tab: laranja (regra global em base.css). Sem anel por fora. */
 .post-composer__poll-input:focus {
     outline: none;
     border-color: var(--color-accent);
@@ -191,7 +179,6 @@
     transition: border-color var(--transition-hover);
 }
 
-/* Selecionado (clique): borda azul. Pelo Tab: laranja (regra global em base.css). Sem anel por fora. */
 .post-composer__textarea:focus {
     outline: none;
     border-color: var(--color-accent);
@@ -217,7 +204,6 @@
     transition: border-color var(--transition-hover);
 }
 
-/* Selecionado (clique): borda azul. Pelo Tab: laranja (regra global em base.css). Sem anel por fora. */
 .post-composer__select:focus {
     outline: none;
     border-color: var(--color-accent);
@@ -264,7 +250,6 @@
     display: flex;
     align-items: flex-start;
     gap: var(--space-2);
-    /* Sem fundo nem barra: o destaque é o título em negrito na cor da marca. */
     animation: post-composer-notice-in 320ms ease-out;
 }
 
@@ -277,7 +262,6 @@
     font-size: var(--font-size-sm);
 }
 
-/* Anônimo: título e ícone laranja (cor de alerta da marca). */
 .post-composer__notice-icon--code {
     color: var(--color-secondary-text);
 }
@@ -287,7 +271,6 @@
     font-weight: var(--font-weight-bold);
 }
 
-/* Com perfil: título e ícone azuis (depois da regra base para valer). */
 .post-composer__notice-title--profile {
     color: var(--color-accent);
 }
@@ -315,32 +298,6 @@
     font-weight: var(--font-weight-bold);
 }
 
-.post-composer__success {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--space-3);
-    padding: var(--space-4);
-    background-color: var(--color-tertiary);
-    color: var(--color-on-tertiary);
-}
-
-.post-composer__success:focus-visible {
-    outline-color: var(--color-black);
-}
-
-.post-composer__success-content {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    flex: 1 1 auto;
-    min-width: 0;
-}
-
-.post-composer__success-title {
-    font-family: var(--font-family-heading);
-    font-weight: var(--font-weight-bold);
-}
-
 .post-composer__success-text {
     font-size: var(--font-size-sm);
 }
@@ -350,7 +307,6 @@
     font-weight: var(--font-weight-bold);
 }
 
-/* Código em destaque: caixa branca com borda preta, grande e espaçado para anotar sem erro. */
 .post-composer__code {
     align-self: flex-start;
     max-width: 100%;
@@ -367,7 +323,6 @@
     user-select: all;
 }
 
-/* Aviso de que o código não pode ser recuperado: contraste invertido (branco sobre preto, 16.67:1) para chamar atenção. */
 .post-composer__warning {
     display: flex;
     align-items: flex-start;
@@ -389,30 +344,11 @@
     font-weight: var(--font-weight-bold);
 }
 
-.post-composer__dismiss {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: var(--touch-target);
-    height: var(--touch-target);
-    border: 0;
-    border-radius: var(--radius);
-    background-color: transparent;
-    color: var(--color-black);
-    cursor: pointer;
-}
-
-.post-composer__dismiss:focus-visible {
-    outline-color: var(--color-black);
-}
-
 @media (min-width: 768px) {
     .post-composer__form {
         padding: var(--space-4) var(--space-5);
     }
 
-    /* Espaçamento padronizado (~16px visíveis) entre todos os itens da barra:
-       ícones só do tamanho do desenho e o espaço vem do gap. No celular ficam com 48px de toque. */
     .post-composer__tools {
         gap: var(--space-4);
     }
@@ -421,12 +357,10 @@
         width: 24px;
     }
 
-    /* O liga/desliga já tem 4px de respiro interno: 12px + 4px = mesmos ~16px até o Publicar. */
     .post-composer__submit {
         gap: var(--space-3);
     }
 
-    /* Tablet/desktop (mouse): categoria mais fina e discreta. No celular fica com 48px de toque. */
     .post-composer__select {
         min-height: 34px;
         padding-left: var(--space-2);
@@ -434,7 +368,6 @@
     }
 }
 
-/* Entrada do aviso ao ligar/desligar o Anônimo: desliza e aparece (só opacity e transform). */
 @keyframes post-composer-notice-in {
     from {
         opacity: 0;
@@ -447,7 +380,6 @@
     }
 }
 
-/* Quem prefere menos movimento: o aviso aparece direto. */
 @media (prefers-reduced-motion: reduce) {
     .post-composer__notice {
         animation: none;

@@ -1,7 +1,5 @@
 "use server";
 
-// Tela Equipe: só a conta oficial Leaks concede ou retira acesso ao painel.
-// A tela confere aqui e o banco confere de novo (set_member_role), então ninguém contorna pelo navegador.
 import { revalidatePath } from "next/cache";
 import { services } from "@/lib/services";
 import type { Role, TeamMember } from "@/types";

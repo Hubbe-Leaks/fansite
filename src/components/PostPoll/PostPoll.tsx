@@ -27,12 +27,10 @@ export function PostPoll({ postId, slug, poll, isLoggedIn }: PostPollProps) {
     const [isPending, startTransition] = useTransition();
 
     const total = options.reduce((sum, option) => sum + option.votes, 0);
-    // Deslogado vê o resultado; logado vê depois de votar.
     const showResults = myVote !== null || !isLoggedIn;
 
     function vote(optionId: string | null) {
         const previous = { options, myVote };
-        // Otimista: atualiza a contagem na hora e desfaz se o servidor recusar.
         setOptions((current) =>
             current.map((option) => ({
                 ...option,

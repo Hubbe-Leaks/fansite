@@ -53,7 +53,6 @@ function renderBlock(block: FaqBlock, index: number): ReactNode {
 
 interface FaqItemProps {
     item: FaqItemData;
-    /** Abre a resposta de início (quando a lista está filtrada). */
     isOpen?: boolean;
 }
 

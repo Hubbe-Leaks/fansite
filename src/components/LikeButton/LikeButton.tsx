@@ -17,15 +17,11 @@ interface LikeButtonProps {
     count: number;
     liked: boolean;
     isLoggedIn: boolean;
-    /** Ação de servidor que persiste a curtida. */
     onToggle: (liked: boolean) => Promise<{ ok: boolean; error?: string }>;
-    /** Quem curtiu por último e com qual estilo ("default" = curtida normal). */
     lastLike?: { nickname: string; style: LikeStyle } | null;
     viewerNickname?: string;
     label?: string;
-    /** Super curtida (só em posts e só para quem escolheu um estilo no perfil). */
     superLike?: { style: SuperStyle; initialRemaining: number; onSuper: () => Promise<SuperLikeResult> } | null;
-    /** Ações entre o coração e o Super (ex.: Compartilhar). Ficam aqui para a ordem do Tab seguir a ordem visual. */
     actionsBeforeSuper?: ReactNode;
 }
 
@@ -53,15 +49,12 @@ export function LikeButton({
     const [state, setState] = useState<LikeState>({ count, liked, lastLike });
     const [error, setError] = useState<string | null>(null);
     const [burstKey, setBurstKey] = useState(0);
-    // Explosão que sobe do próprio botão "Super" ao clicar.
     const [superBurstKey, setSuperBurstKey] = useState(0);
     const buttonRef = useRef<HTMLElement>(null);
     const remaining = useSuperLikesLeft(superLike?.initialRemaining ?? 0);
     const lastStyle = state.lastLike?.style;
     const hasSuperLast = isSuper(lastStyle);
 
-    // A super curtida que já estava no post "explode" uma vez quando ele aparece na tela.
-    // (A que a pessoa acabou de dar já explode no botão Super; não repete no coração.)
     const hadSuperOnLoad = isSuper(lastLike?.style);
     useEffect(() => {
         const element = buttonRef.current;
@@ -84,7 +77,6 @@ export function LikeButton({
     const styleClass = hasSuperLast ? ` like-button--${lastStyle.replace("_", "-")}` : "";
     const replay = hasSuperLast ? () => setBurstKey((key) => key + 1) : undefined;
 
-    // Super curtida = selo em destaque (cor do estilo, ícone e negrito); curtida comum = linha discreta.
     const caption = state.lastLike ? (
         hasSuperLast ? (
             <span className={`super-caption super-caption--${lastStyle.replace("_", "-")}`}>
@@ -130,8 +122,6 @@ export function LikeButton({
     function handleClick() {
         const previous = state;
         const nextLiked = !state.liked;
-        // Atualização otimista: a interface responde na hora e volta atrás se o servidor recusar.
-        // Curtida normal vira "última curtida" simples; super curtida anterior continua até outra super.
         setState({
             count: state.count + (nextLiked ? 1 : -1),
             liked: nextLiked,
@@ -183,8 +173,6 @@ export function LikeButton({
         });
     }
 
-    // Curtido (normal ou super) = coração vermelho preenchido, sempre. A cor do estilo da super curtida só tinge
-    // o coração de quem ainda não curtiu; o destaque da super curtida fica no selo ao lado.
     const showSuperColor = hasSuperLast && !state.liked;
     const classes = ["like-button", state.liked && "like-button--active", showSuperColor && styleClass.trim()].filter(Boolean).join(" ");
     const superLook = superLike ? SUPER_LIKE_LOOKS[superLike.style] : null;

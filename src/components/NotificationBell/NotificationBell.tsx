@@ -37,7 +37,6 @@ export function NotificationBell({ unread }: { unread: number }) {
     const rootRef = useRef<HTMLDivElement>(null);
     const buttonRef = useRef<HTMLButtonElement>(null);
 
-    // O servidor recalcula o contador a cada navegação.
     useEffect(() => setCount(unread), [unread]);
 
     useEffect(() => {
@@ -68,7 +67,6 @@ export function NotificationBell({ unread }: { unread: number }) {
         setIsOpen(next);
         setMessage(null);
         if (next) {
-            // Sempre busca de novo ao abrir: a lista fica em dia sem recarregar a página.
             startLoading(async () => {
                 const result = await fetchNotifications();
                 setItems(result.items);

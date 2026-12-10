@@ -1,6 +1,3 @@
-/* ---------- Block: faq-item ---------- */
-/* Pergunta em acordeão. A seta é o ::after do próprio details (sem seletor combinado):
-   aponta para baixo fechado e para cima aberto. pointer-events: none deixa o clique passar para o summary. */
 .faq-item {
     position: relative;
     border: var(--border-width) solid var(--color-divider);
@@ -45,7 +42,6 @@
     cursor: pointer;
 }
 
-/* Esconde o triângulo padrão do navegador (a seta própria fica no ::after do details). */
 .faq-item__question::-webkit-details-marker {
     display: none;
 }

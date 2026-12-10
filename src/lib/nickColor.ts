@@ -1,12 +1,8 @@
-// Cores do nick escolhidas pelo usuário, com ajuste automático de contraste (WCAG 2.2 AA, 4.5:1).
-// Uma mesma cor não passa nos dois temas (escura demais no preto ou clara demais no branco),
-// então guardamos a cor escolhida e derivamos uma versão para cada tema, mantendo o matiz.
 import type { CSSProperties } from "react";
 import type { NickColor, NickPaint } from "@/types";
 
 export const MIN_CONTRAST = 4.5;
 
-/** Fundo mais difícil de cada tema (a superfície mais clara do escuro e a mais escura do claro). */
 const WORST_DARK_BG = "#1c1c1c";
 const WORST_LIGHT_BG = "#e3eefa";
 

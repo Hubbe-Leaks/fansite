@@ -1,12 +1,3 @@
-// Rota da publicação ANÔNIMA — a parte mais sensível do site.
-//
-// Garantias (não mude sem reler docs/backend.md, passo 5):
-// - nunca lê cookies, sessão, IP ou cabeçalhos de identificação (o proxy nem roda aqui; o navegador chama com
-//   credentials: "omit"). O único cabeçalho lido é o token aleatório do dispositivo, usado só no limite diário;
-// - grava com author_id = null e is_anonymous = true, sem nada que ligue a uma conta;
-// - imagens recriadas com sharp (sem EXIF, nome aleatório);
-// - devolve só o código de acompanhamento; o banco guarda apenas o HMAC dele;
-// - não registra nada em log sobre quem enviou.
 import { randomUUID } from "node:crypto";
 import {
     ANONYMOUS_DAILY_LIMIT,
@@ -25,7 +16,6 @@ import type { PostCategory, SubmitResult } from "@/types";
 export const dynamic = "force-dynamic";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-/** 5 imagens de 5 MB + texto: acima disso, recusa antes de ler o corpo. */
 const MAX_BODY_BYTES = (MAX_IMAGES_PER_POST * MAX_IMAGE_SIZE_MB + 1) * 1024 * 1024;
 
 function reply(result: SubmitResult, status = 200) {
@@ -55,7 +45,6 @@ export async function POST(request: Request) {
     const body = String(formData.get("body") ?? "").trim();
     const category = String(formData.get("category") ?? "") as PostCategory;
     const replyToId = String(formData.get("replyToId") ?? "") || null;
-    // Atualização e citação são excludentes: a atualização tem prioridade.
     const quoteOfId = replyToId ? null : String(formData.get("quoteOfId") ?? "") || null;
     const poll = parsePollOptions(formData.getAll("pollOptions"));
     const images = formData.getAll("images").filter((item): item is File => item instanceof File && item.size > 0);
@@ -82,12 +71,10 @@ export async function POST(request: Request) {
         return reply({ ok: false, error: "A publicação marcada é inválida." }, 422);
     }
 
-    // Sem Supabase: modo de exemplo (nada é gravado).
     if (!isSupabaseEnabled()) {
         return reply({ ok: true, trackingCode: createTrackingCode() }, 201);
     }
 
-    // 1. Limite por dispositivo (token aleatório do navegador, nunca IP).
     const deviceToken = request.headers.get("x-device-token") ?? "";
     if (!UUID.test(deviceToken)) {
         return reply({ ok: false, error: "Não foi possível enviar. Recarregue a página e tente de novo." }, 400);
@@ -104,7 +91,6 @@ export async function POST(request: Request) {
         return reply({ ok: false, error: `Limite de ${ANONYMOUS_DAILY_LIMIT} publicações anônimas por dia. Tente amanhã.` }, 429);
     }
 
-    // 2. Imagens recriadas antes de qualquer gravação.
     let processed: ProcessedImage[];
     try {
         processed = await Promise.all(
@@ -114,7 +100,6 @@ export async function POST(request: Request) {
         return reply({ ok: false, error: "Uma das imagens não pôde ser lida. Use JPG, PNG ou WebP." }, 422);
     }
 
-    // 3. Atualização e citação só podem marcar um post público.
     if (replyToId || quoteOfId) {
         const { data } = await admin.from("public_posts").select("id").eq("id", (replyToId ?? quoteOfId) as string).maybeSingle();
         if (!data) {
@@ -122,7 +107,6 @@ export async function POST(request: Request) {
         }
     }
 
-    // 4. Post sem autor + código (só o HMAC vai para o banco).
     const trackingCode = createTrackingCode();
     const { data: post, error: postError } = await admin
         .from("posts")
@@ -144,7 +128,6 @@ export async function POST(request: Request) {
         return reply({ ok: false, error: "Não foi possível enviar agora. Tente de novo em instantes." }, 503);
     }
 
-    // 5. Enquete (opções passam pela fila junto com o texto); se falhar, desfaz o post.
     if (poll.options.length > 0) {
         const { error } = await admin.from("poll_options").insert(poll.options.map((label, position) => ({ post_id: post.id, position, label })));
         if (error) {
@@ -153,7 +136,6 @@ export async function POST(request: Request) {
         }
     }
 
-    // 6. Arquivos e linhas das imagens; se algo falhar, desfaz tudo.
     if (processed.length > 0) {
         const uploaded: string[] = [];
         try {

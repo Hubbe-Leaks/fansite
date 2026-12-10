@@ -1,4 +1,3 @@
-/* Contexto discreto da resposta: o destaque fica com a publicação, não com o post respondido. */
 .quoted-post {
     display: flex;
     flex-direction: column;
@@ -16,7 +15,6 @@
     transition: color var(--transition-hover);
 }
 
-/* Hover só troca a cor do texto (padrão do site), sem fundo. */
 .quoted-post--link:hover {
     color: var(--color-text);
 }
@@ -28,7 +26,6 @@
     font-size: var(--font-size-xs);
 }
 
-/* Uma linha só: o trecho é lembrete, não conteúdo. O texto completo está no link. */
 .quoted-post__excerpt {
     overflow: hidden;
     font-size: var(--font-size-xs);

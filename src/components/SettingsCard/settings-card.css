@@ -1,4 +1,3 @@
-/* ---------- Block: settings-card ---------- */
 .settings-card {
     display: flex;
     flex-direction: column;
@@ -29,7 +28,6 @@
     font-size: var(--font-size-sm);
 }
 
-/* Tablet — 768px */
 @media (min-width: 768px) {
     .settings-card {
         padding: var(--space-5);

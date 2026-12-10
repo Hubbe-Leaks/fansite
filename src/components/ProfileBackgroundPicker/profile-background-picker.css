@@ -1,4 +1,3 @@
-/* ---------- Block: bg-picker (recompensa suprema: fundo do perfil) ---------- */
 .bg-picker {
     display: flex;
     flex-direction: column;
@@ -47,7 +46,6 @@
     color: var(--color-danger-text);
 }
 
-/* Bloqueada: explica como desbloquear e mostra o progresso. */
 .bg-picker__locked {
     display: flex;
     align-items: flex-start;

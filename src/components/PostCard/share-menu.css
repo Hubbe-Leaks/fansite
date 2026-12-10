@@ -1,11 +1,9 @@
-/* ---------- Block: share-menu ("Compartilhar" do post) ---------- */
 .share-menu {
     position: relative;
     display: inline-flex;
     flex-direction: column;
 }
 
-/* Mesmo visual das outras ações do post (comentários, curtir). */
 .share-menu__toggle {
     display: inline-flex;
     align-items: center;
@@ -27,12 +25,10 @@
     color: var(--color-text-hover);
 }
 
-/* Já repostado: azul + ícone de check (sinal além da cor). */
 .share-menu__toggle--active {
     color: var(--color-accent);
 }
 
-/* Repostar: hover azul como o comentar (o Compartilhar segue o hover cinza dos terciários). */
 .share-menu__toggle--repost:hover {
     color: var(--color-accent);
 }
@@ -42,7 +38,6 @@
     font-weight: var(--font-weight-bold);
 }
 
-/* No celular só o ícone (o nome acessível continua sendo "Compartilhar"). */
 .share-menu__label {
     position: absolute;
     width: 1px;
@@ -116,17 +111,6 @@
     font-size: var(--font-size-xs);
 }
 
-.share-menu__status {
-    color: var(--color-success-text);
-    font-size: var(--font-size-xs);
-    font-weight: var(--font-weight-bold);
-}
-
-.share-menu__status--error {
-    color: var(--color-danger-text);
-}
-
-/* Tablet — 768px: com espaço, mostra o texto "Compartilhar" ao lado do ícone. */
 @media (min-width: 768px) {
     .share-menu__label {
         position: static;

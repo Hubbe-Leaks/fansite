@@ -24,13 +24,11 @@ import { services } from "@/lib/services";
 import type { BadgeTier, Profile } from "@/types";
 import "./profile.css";
 
-/** Ouro primeiro na vitrine. */
 const TIER_ORDER: Record<BadgeTier, number> = { gold: 0, silver: 1, bronze: 2 };
 
 /** Recompensas desbloqueadas, em texto e com ícone (só aparecem as que a conta já tem). */
 function unlockedRewards(profile: Profile): { label: string; iconUrl: string | null; info?: string }[] {
     const list: { label: string; iconUrl: string | null; info?: string }[] = [];
-    // Recompensa suprema (só a dona vê as próprias recompensas; para os outros, a cor de fundo já é a prova).
     if (profile.rewards.profileBackground || profile.profileBg) {
         list.push({
             label: "Tema do perfil",
@@ -72,7 +70,6 @@ export async function generateMetadata({ params }: ProfilePageProps): Promise<Me
         title,
         description,
         alternates: { canonical: url },
-        // Perfil suspenso não aparece na busca.
         robots: profile.isSuspended ? { index: false, follow: true } : undefined,
         openGraph: {
             title,
@@ -95,7 +92,6 @@ export default async function ProfilePage({ params }: ProfilePageProps) {
 
     const [viewer, posts] = await Promise.all([services.auth.getViewer(), services.posts.listByAuthor(profile.id)]);
     const isOwner = viewer?.id === profile.id;
-    // "Em análise" e o total de insígnias (progresso da recompensa suprema): só no próprio perfil.
     const [submissions, totalBadges] = isOwner
         ? await Promise.all([services.posts.listMySubmissions(), services.profiles.listAllBadges().then((all) => all.length)])
         : [[], 0];
@@ -105,7 +101,6 @@ export default async function ProfilePage({ params }: ProfilePageProps) {
     return (
         <section
             className="profile"
-            // Recompensa suprema (tema do perfil, como a Steam): fundo tingido e cor dos blocos com texto legível.
             style={profileThemeStyle(profile.profileBg, profile.profilePanelBg)}
         >
             <JsonLd
@@ -213,7 +208,6 @@ export default async function ProfilePage({ params }: ProfilePageProps) {
                                 )}
                             </ul>
                         </div>
-                        {/* Insígnias no espaço livre à direita do card (antes ficavam num painel da lateral). */}
                         <div className="profile__badges">
                             <h2 className="visually-hidden">
                                 Insígnias ({formatNumber(profile.badges.length)})
@@ -222,7 +216,6 @@ export default async function ProfilePage({ params }: ProfilePageProps) {
                         </div>
                     </div>
                 </header>
-
 
                 <div className="profile__layout">
                     <aside className="profile__aside" aria-label={`Sobre @${profile.nickname}`}>

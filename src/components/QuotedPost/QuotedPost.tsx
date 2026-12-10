@@ -5,9 +5,7 @@ import "./quoted-post.css";
 
 interface QuotedPostProps {
     quote: QuotedPostSummary;
-    /** Sem link quando já estamos dentro de um formulário (prévia do composer). */
     isStatic?: boolean;
-    /** "reply" = atualização que marca a original; "quote" = repost com comentário. */
     kind?: "reply" | "quote";
 }
 

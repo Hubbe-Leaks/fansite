@@ -6,7 +6,6 @@ import { services } from "@/lib/services";
 export const metadata: Metadata = { title: "Equipe" };
 
 export default async function PanelTeamPage() {
-    // Só a conta oficial Leaks gerencia a equipe (o banco também confere em set_member_role).
     const viewer = await services.auth.getViewer();
     if (!viewer?.isOwner) {
         redirect("/panel");

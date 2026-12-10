@@ -5,14 +5,10 @@ import type { NickColor, NickPaint } from "@/types";
 import "./avatar.css";
 
 interface AvatarProps {
-    /** null = Anônimo. */
     nickname: string | null;
     color?: NickColor;
-    /** Cor (ou gradiente) escolhida para o nick; o avatar usa a mesma pintura. */
     paint?: NickPaint | null;
-    /** Foto de perfil. Sem foto, mostra a inicial na cor do nick. */
     imageUrl?: string | null;
-    /** "xl" = cabeçalho do perfil (128px). */
     size?: "default" | "large" | "xl";
 }
 
@@ -57,7 +53,6 @@ export function Avatar({ nickname, color = "default", paint, imageUrl, size = "d
     }
 
     const isPainted = isPaintedNick(color) && Boolean(paint);
-    // O avatar do nível brilhante usa a mesma pintura da cor sólida.
     const variant = isPainted ? (color === "glow" ? "custom" : color) : isPaintedNick(color) ? "default" : color;
 
     return (

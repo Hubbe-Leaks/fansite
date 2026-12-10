@@ -1,9 +1,7 @@
 import type { LikeStyle, NickColor } from "@/types";
 
-/** Ícones em pixel art (WebP 96×96, fundo transparente) em public/badges/. */
 const ICON_DIR = "/badges";
 
-/** Ícone de cada insígnia, pelo id do banco (ex.: "first_word"). */
 const BADGE_ICON_FILES: Record<string, string> = {
     newcomer: "envelope",
     first_word: "speech-bubble",
@@ -21,14 +19,12 @@ const BADGE_ICON_FILES: Record<string, string> = {
     verified: "rosette-star",
 };
 
-/** Ícones das recompensas de cor do nick. */
 const NICK_REWARD_ICON_FILES: Partial<Record<NickColor, string>> = {
     custom: "nick-card-solid",
     glow: "nick-card-glow",
     gradient: "nick-card-gradient",
 };
 
-/** Ícones dos estilos de curtida. */
 const LIKE_STYLE_ICON_FILES: Partial<Record<LikeStyle, string>> = {
     blue_heart: "heart-blue",
     leak_magnifier: "magnifier",

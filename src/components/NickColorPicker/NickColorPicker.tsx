@@ -13,10 +13,8 @@ import "./nick-color-picker.css";
 
 type Mode = "default" | "custom" | "glow" | "gradient";
 
-/** Cor inicial do seletor quando a pessoa ainda não escolheu nenhuma. */
 const DEFAULT_SOLID = "#21b4f3";
 
-/** Cores iniciais do degradê quando a pessoa ainda não escolheu nenhuma. */
 const DEFAULT_GRADIENT = { from: "#f7a21b", to: "#b45cff" };
 
 interface NickColorPickerProps {
@@ -32,7 +30,6 @@ export function NickColorPicker({ viewer }: NickColorPickerProps) {
     const isStaff = viewer.role !== "member";
     const initialMode: Mode = isPaintedNick(viewer.nickColor) ? viewer.nickColor : "default";
     const [mode, setMode] = useState<Mode>(initialMode);
-    // A cor sólida é compartilhada entre os níveis 1 e 2: trocar de nível mantém a cor escolhida.
     const [solid, setSolid] = useState(
         (viewer.nickColor === "custom" || viewer.nickColor === "glow") && viewer.nickPaint ? viewer.nickPaint.from : DEFAULT_SOLID,
     );

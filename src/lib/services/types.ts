@@ -1,5 +1,3 @@
-// Contratos da camada de dados. O front-end só conhece estas interfaces;
-// para integrar o Supabase, basta criar outra implementação (veja docs/backend.md).
 import type {
     AppNotification,
     NotificationDetail,
@@ -75,7 +73,6 @@ export interface ProfileService {
     updateProfileImage(userId: string, kind: ProfileImageKind, image: Buffer | null): Promise<string | null>;
 }
 
-/** Dados de um post LEAK criado pela equipe. Datas em ISO; vazias = publicar agora / sem teaser / sem calendário. */
 export interface LeakInput {
     title: string;
     body: string;
@@ -83,11 +80,9 @@ export interface LeakInput {
     publishAt: string | null;
     teaserUntil: string | null;
     calendar: { date: string; type: CalendarDateType; title: string } | null;
-    /** Imagens já processadas; cada uma com a versão desfocada usada durante o teaser. */
     images: { original: ProcessedImage; blurred: Buffer }[];
 }
 
-/** Painel da equipe. No Supabase, cada ação é uma função do banco que confere o papel e grava o registro. */
 export interface ModerationService {
     listQueue(): Promise<QueueItem[]>;
     listReports(): Promise<CommentReport[]>;
@@ -115,25 +110,17 @@ export interface TrackingService {
     getStatus(code: string): Promise<TrackingStatus>;
 }
 
-/** Ações de quem está logado. O usuário vem SEMPRE da sessão verificada, nunca de um parâmetro. */
 export interface InteractionService {
     togglePostLike(postId: string, liked: boolean): Promise<void>;
     toggleCommentLike(commentId: string, liked: boolean): Promise<void>;
     addComment(postId: string, body: string, parentId: string | null): Promise<void>;
     reportComment(commentId: string): Promise<void>;
     reportPost(postId: string): Promise<void>;
-    /**
-     * Publicação com perfil: entra como "nova" e só aparece depois da aprovação da equipe.
-     * As imagens chegam já processadas (WebP, sem EXIF) por toSafeWebp.
-     */
     submitProfilePost(input: {
         body: string;
         category: PostCategory;
-        /** Atualização: marca uma novidade/correção da publicação. */
         replyToId: string | null;
-        /** "Repostar com comentário": cita a publicação. */
         quoteOfId: string | null;
-        /** Opções da enquete já validadas (vazio = sem enquete). */
         pollOptions: string[];
         images: ProcessedImage[];
     }): Promise<void>;
@@ -143,7 +130,6 @@ export interface InteractionService {
     toggleRepost(postId: string, reposted: boolean): Promise<void>;
 }
 
-/** Avisos da própria pessoa logada (a RLS só libera os dela). */
 export interface NotificationService {
     list(limit?: number): Promise<AppNotification[]>;
     /** Um aviso da própria pessoa, com a publicação (null se não existir ou não for dela). */
@@ -155,7 +141,6 @@ export interface NotificationService {
     clearRead(): Promise<void>;
 }
 
-/** Tela Equipe: só a conta oficial altera; o banco confere de novo (set_member_role). */
 export interface TeamService {
     /** Conta oficial, admins e editores. */
     listStaff(): Promise<TeamMember[]>;

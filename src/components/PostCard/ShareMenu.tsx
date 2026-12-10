@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { Icon } from "@/components/Icon/Icon";
+import { useToast } from "@/components/Toast/ToastProvider";
 import "./share-menu.css";
 
 interface ShareMenuProps {
     slug: string;
-    /** Título ou começo do texto, usado no compartilhamento nativo do celular. */
     title: string;
 }
 
@@ -19,7 +19,7 @@ export function ShareMenu({ slug, title }: ShareMenuProps) {
     const menuId = useId();
     const [isOpen, setIsOpen] = useState(false);
     const [canShareNatively, setCanShareNatively] = useState(false);
-    const [status, setStatus] = useState<string | null>(null);
+    const toast = useToast();
     const rootRef = useRef<HTMLDivElement>(null);
     const buttonRef = useRef<HTMLButtonElement>(null);
     const path = `/post/${slug}`;
@@ -28,7 +28,6 @@ export function ShareMenu({ slug, title }: ShareMenuProps) {
         setCanShareNatively(typeof navigator !== "undefined" && typeof navigator.share === "function");
     }, []);
 
-    // Menu acessível: foco no primeiro item ao abrir, Esc fecha e devolve o foco, clique fora fecha.
     useEffect(() => {
         if (!isOpen) {
             return;
@@ -57,9 +56,9 @@ export function ShareMenu({ slug, title }: ShareMenuProps) {
         const url = new URL(path, window.location.origin).toString();
         try {
             await navigator.clipboard.writeText(url);
-            setStatus("Link copiado!");
+            toast({ message: "Link copiado!" });
         } catch {
-            setStatus("Não deu para copiar. O link é: " + url);
+            toast({ kind: "error", message: `Não deu para copiar. O link é: ${url}`, duration: null });
         }
         setIsOpen(false);
         buttonRef.current?.focus();
@@ -70,7 +69,6 @@ export function ShareMenu({ slug, title }: ShareMenuProps) {
         try {
             await navigator.share({ title, url: new URL(path, window.location.origin).toString() });
         } catch {
-            // Pessoa cancelou o compartilhamento: nada a fazer.
         }
     }
 
@@ -83,7 +81,6 @@ export function ShareMenu({ slug, title }: ShareMenuProps) {
                 aria-expanded={isOpen}
                 aria-controls={menuId}
                 onClick={() => {
-                    setStatus(null);
                     setIsOpen((value) => !value);
                 }}
             >
@@ -115,10 +112,6 @@ export function ShareMenu({ slug, title }: ShareMenuProps) {
                     </button>
                 )}
             </div>
-
-            <span className="share-menu__status" role="status">
-                {status}
-            </span>
         </div>
     );
 }

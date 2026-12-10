@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { toggleRepost } from "@/app/actions/interactions";
 import { Icon } from "@/components/Icon/Icon";
+import { useToast } from "@/components/Toast/ToastProvider";
 import { formatNumber } from "@/lib/format";
 import "./share-menu.css";
 
@@ -25,7 +26,7 @@ export function RepostMenu({ postId, slug, count: initialCount, isReposted: init
     const [isOpen, setIsOpen] = useState(false);
     const [isReposted, setIsReposted] = useState(initialReposted);
     const [count, setCount] = useState(initialCount);
-    const [status, setStatus] = useState<{ kind: "success" | "error"; text: string } | null>(null);
+    const toast = useToast();
     const [isPending, startTransition] = useTransition();
     const rootRef = useRef<HTMLDivElement>(null);
     const buttonRef = useRef<HTMLButtonElement>(null);
@@ -72,7 +73,6 @@ export function RepostMenu({ postId, slug, count: initialCount, isReposted: init
 
     function toggle() {
         const next = !isReposted;
-        // Otimista: muda na hora e desfaz se o servidor recusar.
         setIsReposted(next);
         setCount((value) => value + (next ? 1 : -1));
         setIsOpen(false);
@@ -82,10 +82,10 @@ export function RepostMenu({ postId, slug, count: initialCount, isReposted: init
             if (!result.ok) {
                 setIsReposted(!next);
                 setCount((value) => value + (next ? -1 : 1));
-                setStatus({ kind: "error", text: result.error ?? "Não foi possível repostar agora." });
+                toast({ kind: "error", message: result.error ?? "Não foi possível repostar agora." });
                 return;
             }
-            setStatus({ kind: "success", text: next ? "Repostado no seu perfil e no feed." : "Repost desfeito." });
+            toast({ message: next ? "Repostado no seu perfil e no feed." : "Repost desfeito." });
         });
     }
 
@@ -100,13 +100,11 @@ export function RepostMenu({ postId, slug, count: initialCount, isReposted: init
                 aria-controls={menuId}
                 aria-label={`Repostar (${countLabel}${isReposted ? ", você repostou" : ""})`}
                 onClick={() => {
-                    setStatus(null);
                     setIsOpen((value) => !value);
                 }}
             >
                 <Icon name="repost" />
                 <span aria-hidden="true">{formatNumber(count)}</span>
-                {/* Sinal além da cor: o check aparece quando você já repostou. */}
                 {isReposted && <Icon name="check" size={14} />}
             </button>
 
@@ -128,10 +126,6 @@ export function RepostMenu({ postId, slug, count: initialCount, isReposted: init
                     </span>
                 </Link>
             </div>
-
-            <span className={status?.kind === "error" ? "share-menu__status share-menu__status--error" : "share-menu__status"} role="status">
-                {status?.text}
-            </span>
         </div>
     );
 }

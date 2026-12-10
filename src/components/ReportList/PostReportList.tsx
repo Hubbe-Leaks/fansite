@@ -10,7 +10,6 @@ import "./report-list.css";
 
 interface PostReportListProps {
     initialReports: PostReport[];
-    /** Só admin apaga publicação; editores podem manter (arquivar as denúncias). */
     canDelete: boolean;
 }
 

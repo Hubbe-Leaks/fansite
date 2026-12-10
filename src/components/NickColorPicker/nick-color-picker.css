@@ -10,7 +10,6 @@
     gap: var(--space-2);
 }
 
-/* Selo em linha própria, alinhado à esquerda com o título e a descrição do card. */
 .nick-picker__premium {
     align-self: flex-start;
     padding: 0 var(--space-2);
@@ -58,7 +57,6 @@
     gap: var(--space-2);
 }
 
-/* As amostras usam as cores fixas de cada tema, independente do tema atual da página. */
 .nick-picker__sample {
     display: flex;
     flex-direction: column;

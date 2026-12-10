@@ -13,7 +13,6 @@ import "./team-manager.css";
 
 type StaffRole = Exclude<Role, "member">;
 
-/** O que cada papel pode fazer (mesmas permissões do banco). */
 const ROLE_INFO: Record<StaffRole, { label: string; can: string }> = {
     editor: {
         label: "Editor",
@@ -29,7 +28,6 @@ const OTHER_ROLE: Record<StaffRole, StaffRole> = { editor: "admin", admin: "edit
 
 interface Pending {
     member: TeamMember;
-    /** Papel novo: editor ou admin dão (ou trocam) o acesso; member retira. */
     role: Role;
 }
 
@@ -168,7 +166,6 @@ export function TeamManager({ initialStaff }: { initialStaff: TeamMember[] }) {
                 <div className="team-manager__intro">
                     <h2 className="team-manager__heading">Dar acesso</h2>
                     <p className="team-manager__hint">Busque pelo apelido. A pessoa precisa ter conta no Leaks.</p>
-                    {/* Legenda dos papéis: quem dá o acesso vê a diferença antes de escolher. */}
                     <ul className="team-manager__roles">
                         {(Object.keys(ROLE_INFO) as StaffRole[]).map((role) => (
                             <li key={role} className="team-manager__role">

@@ -26,7 +26,6 @@ export function MobileMenu({ isStaff }: MobileMenuProps) {
     const buttonRef = useRef<HTMLButtonElement>(null);
     const panelRef = useRef<HTMLDivElement>(null);
 
-    // Fecha ao trocar de página ou de categoria.
     const location = `${pathname}?${searchParams.toString()}`;
     const [lastLocation, setLastLocation] = useState(location);
     if (location !== lastLocation) {
@@ -38,7 +37,6 @@ export function MobileMenu({ isStaff }: MobileMenuProps) {
         if (!isOpen) {
             return;
         }
-        // Leva o foco para o primeiro link ao abrir.
         panelRef.current?.querySelector<HTMLElement>("a")?.focus();
 
         function handleKey(event: KeyboardEvent) {

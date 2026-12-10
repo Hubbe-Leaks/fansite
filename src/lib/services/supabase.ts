@@ -31,9 +31,6 @@ import type {
 import type { Database } from "@/types/supabase";
 import type { Services } from "./types";
 
-// Implementação real com o Supabase. Toda leitura/escrita usa o cliente COM a sessão de quem navega
-// (chave anon + RLS). A service role não é usada aqui.
-
 type PostRow = Database["public"]["Views"]["public_posts"]["Row"];
 type ProfileRow = Database["public"]["Views"]["public_profiles"]["Row"];
 type Client = Awaited<ReturnType<typeof createSupabaseServerClient>>;
@@ -150,7 +147,6 @@ async function hydratePosts(supabase: Client, rows: PostRow[]): Promise<Post[]> 
     const viewer = await getVerifiedUserId();
 
     const [images, lastLikes, quoted, mine, myReposts, pollOptions, myVotes] = await Promise.all([
-        // View que já escolhe o caminho: desfocado durante o teaser, original depois da revelação.
         supabase.from("public_post_images").select("post_id, path, width, height, alt, position").in("post_id", ids).order("position"),
         supabase.from("post_last_like").select("post_id, user_id, style").in("post_id", ids),
         quotedSummaries(supabase, posts.flatMap((row) => [row.reply_to_id, row.quote_of_id])),
@@ -189,7 +185,6 @@ async function hydratePosts(supabase: Client, rows: PostRow[]): Promise<Post[]> 
                 .filter((image) => image.post_id === id && image.path)
                 .map((image, index) => ({
                     id: `${id}-${index}`,
-                    // Bucket privado: a rota confere se o post é público antes de entregar a imagem.
                     url: `/api/post-images/${image.path}`,
                     width: image.width ?? 1,
                     height: image.height ?? 1,
@@ -206,7 +201,6 @@ async function hydratePosts(supabase: Client, rows: PostRow[]): Promise<Post[]> 
             updateCount: Number(row.update_count ?? 0),
             repostCount: Number(row.repost_count ?? 0),
             viewerHasReposted: repostedByMe.has(id),
-            // Só marca "repostou" quando o repost é mais recente que a publicação (foi ele que trouxe o post para o topo).
             repostedBy: row.reposted_by && row.reposted_at && row.reposted_at > (row.published_at ?? "") ? row.reposted_by : null,
             likeCount: Number(row.like_count ?? 0),
             commentCount: Number(row.comment_count ?? 0),
@@ -259,7 +253,6 @@ export const supabaseServices: Services = {
                 return [];
             }
             const supabase = await createSupabaseServerClient();
-            // Publicações da pessoa + as que ela repostou (como a aba de atividade do LinkedIn).
             const [own, reposts, profile] = await Promise.all([
                 supabase.from("public_posts").select(POST_COLUMNS).eq("author_id", authorId).order("published_at", { ascending: false }).limit(FEED_LIMIT),
                 supabase.from("reposts").select("post_id, created_at").eq("user_id", authorId).order("created_at", { ascending: false }).limit(FEED_LIMIT),
@@ -288,8 +281,6 @@ export const supabaseServices: Services = {
                 return [];
             }
             const supabase = await createSupabaseServerClient();
-            // RLS "autor vê as próprias": só as publicações de quem está logado.
-            // Reprovadas somem sozinhas depois de 30 dias (cron delete-unapproved-posts).
             const { data, error } = await supabase
                 .from("posts")
                 .select("id, title, body, status, submitted_at, rejection_reason")
@@ -346,7 +337,6 @@ export const supabaseServices: Services = {
                     replies: [],
                 };
             };
-            // Árvore de 1 nível: respostas ficam dentro do comentário principal.
             const top = comments.filter((row) => !row.parent_id).map(toComment);
             const byId = new Map(top.map((comment) => [comment.id, comment]));
             for (const row of comments.filter((item) => item.parent_id)) {
@@ -372,7 +362,6 @@ export const supabaseServices: Services = {
             const { error } = liked
                 ? await supabase.from("post_likes").insert({ post_id: postId, user_id: user.id })
                 : await supabase.from("post_likes").delete().eq("post_id", postId).eq("user_id", user.id);
-            // 23505 = já curtido (clique duplo): não é erro para quem usa.
             if (error && error.code !== "23505") {
                 throw friendlyError(error, "Não foi possível curtir agora.");
             }
@@ -389,7 +378,6 @@ export const supabaseServices: Services = {
                 return;
             }
             assertUuid(optionId, "Opção");
-            // Um voto por pessoa por enquete: votar de novo troca a opção.
             const { error } = await supabase
                 .from("poll_votes")
                 .upsert({ post_id: postId, option_id: optionId, user_id: user.id }, { onConflict: "post_id,user_id" });
@@ -404,7 +392,6 @@ export const supabaseServices: Services = {
             const { error } = reposted
                 ? await supabase.from("reposts").insert({ post_id: postId, user_id: user.id })
                 : await supabase.from("reposts").delete().eq("post_id", postId).eq("user_id", user.id);
-            // 23505 = já repostado (clique duplo): não é erro para quem usa.
             if (error && error.code !== "23505") {
                 throw friendlyError(error, "Não foi possível repostar agora.");
             }
@@ -460,7 +447,6 @@ export const supabaseServices: Services = {
             const user = await requireUser();
             const supabase = await createSupabaseServerClient();
 
-            // Atualização e citação só podem apontar para um post público.
             for (const referenceId of [replyToId, quoteOfId]) {
                 if (!referenceId) {
                     continue;
@@ -475,7 +461,6 @@ export const supabaseServices: Services = {
             const quoteOf = replyTo ? null : quoteOfId || null;
 
             const slug = `${slugify(body).slice(0, 60) || "publicacao"}-${randomUUID().slice(0, 6)}`;
-            // Insert com a sessão: a RLS garante autor = quem está logado e status "new".
             const { data: post, error } = await supabase
                 .from("posts")
                 .insert({ slug, body: body.slice(0, 2000), category, is_anonymous: false, author_id: user.id, status: "new", reply_to_id: replyTo, quote_of_id: quoteOf })
@@ -485,7 +470,6 @@ export const supabaseServices: Services = {
                 throw friendlyError(error ?? { message: "sem retorno" }, "Não foi possível enviar a publicação agora.");
             }
             if (pollOptions.length > 0) {
-                // Com a sessão: a RLS confere que o post é do autor e ainda está na fila.
                 const { error: pollError } = await supabase
                     .from("poll_options")
                     .insert(pollOptions.map((label, position) => ({ post_id: post.id, position, label })));
@@ -498,7 +482,6 @@ export const supabaseServices: Services = {
                 return;
             }
 
-            // Arquivos: só o servidor grava (service role), em caminho gerado aqui: <post_id>/<uuid>.webp.
             const admin = createSupabaseAdminClient();
             const uploaded: string[] = [];
             try {
@@ -512,7 +495,6 @@ export const supabaseServices: Services = {
                     }
                     uploaded.push(path);
                 }
-                // Linhas com a sessão do autor: a RLS confere dono, status "new" e a pasta do post.
                 const { error: rowsError } = await supabase.from("post_images").insert(
                     images.map((image, index) => ({
                         post_id: post.id,
@@ -527,7 +509,6 @@ export const supabaseServices: Services = {
                     throw rowsError;
                 }
             } catch (failure) {
-                // Sem meio-termo: se as imagens falharem, apaga arquivos e o post para a pessoa tentar de novo.
                 if (uploaded.length > 0) {
                     await admin.storage.from("post-images").remove(uploaded);
                 }
@@ -571,7 +552,6 @@ export const supabaseServices: Services = {
                 supabase.from("user_badges").select("badge_id, badges(id, name, description, tier)").eq("user_id", row.id).is("revoked_at", null),
                 supabase.from("comments").select("id", { count: "exact", head: true }).eq("author_id", row.id),
                 supabase.from("post_likes").select("post_id", { count: "exact", head: true }).eq("user_id", row.id),
-                // Recompensas só são visíveis para a própria pessoa (RLS).
                 viewer?.id === row.id ? supabase.from("user_rewards").select("reward_id") : Promise.resolve({ data: [] as { reward_id: string }[] }),
             ]);
             const rewardIds = new Set((rewards.data ?? []).map((reward) => reward.reward_id));
@@ -625,7 +605,6 @@ export const supabaseServices: Services = {
                 throw new Error("Você só pode alterar o próprio perfil.");
             }
             const supabase = await createSupabaseServerClient();
-            // O trigger guard_profile_bg recusa a cor se a recompensa suprema não estiver desbloqueada.
             const { error } = await supabase.from("profiles").update({ profile_bg: theme.background, profile_panel_bg: theme.panel }).eq("id", user.id);
             if (error) {
                 throw friendlyError(error, "Não foi possível salvar o fundo agora.");
@@ -653,7 +632,6 @@ export const supabaseServices: Services = {
             const oldPath = current?.[column] ?? null;
             const admin = createSupabaseAdminClient();
 
-            // Nome novo a cada envio (cache pode ser eterno) dentro da pasta da pessoa.
             const newPath = image ? `${user.id}/${kind}-${randomUUID()}.webp` : null;
             if (image && newPath) {
                 const { error } = await admin.storage
@@ -664,7 +642,6 @@ export const supabaseServices: Services = {
                     throw new Error("Não foi possível salvar a imagem agora.");
                 }
             }
-            // Caminho gravado com a sessão: a RLS (só o dono) e a checagem do banco (pasta da própria conta) validam.
             const changes = kind === "avatar" ? { avatar_path: newPath } : { banner_path: newPath };
             const { error } = await supabase.from("profiles").update(changes).eq("id", user.id);
             if (error) {
@@ -687,7 +664,6 @@ export const supabaseServices: Services = {
             }
             const supabase = await createSupabaseServerClient();
             const [profile, rewards, superLeft] = await Promise.all([
-                // A própria linha de profiles é legível pelo dono (RLS); ninguém mais vê e-mail ou punições.
                 supabase
                     .from("profiles")
                     .select("id, nickname, nick_color, nick_color_from, nick_color_to, avatar_path, like_style, role, is_owner, banned_at")
@@ -741,7 +717,6 @@ export const supabaseServices: Services = {
             const ids = posts.map((post) => post.id);
             const [images, authors, quoted, polls] = await Promise.all([
                 supabase.from("post_images").select("post_id, storage_path, width, height, alt, position").in("post_id", ids).order("position"),
-                // Só autores de posts COM perfil: anônimos não têm author_id para buscar.
                 supabase
                     .from("profiles")
                     .select("id, nickname")
@@ -800,7 +775,6 @@ export const supabaseServices: Services = {
             const slugById = new Map((posts.data ?? []).map((post) => [post.id, post.slug]));
             return list
                 .map((comment) => ({
-                    // Um item por comentário (todas as denúncias dele juntas).
                     id: comment.id,
                     commentId: comment.id,
                     commentBody: comment.body,
@@ -906,7 +880,6 @@ export const supabaseServices: Services = {
                 return slug;
             }
 
-            // O banco já conferiu que é da equipe (create_leak_post). Os arquivos só o servidor grava.
             const admin = createSupabaseAdminClient();
             const { data: post } = await admin.from("posts").select("id").eq("slug", slug).single();
             if (!post) {
@@ -965,7 +938,6 @@ export const supabaseServices: Services = {
                 .order("created_at", { ascending: false })
                 .limit(Math.min(Math.max(limit, 1), 50));
             const rows = data ?? [];
-            // Títulos das publicações da própria pessoa (a RLS libera só os posts dela).
             const slugs = [...new Set(rows.map((row) => (row.payload as { slug?: unknown } | null)?.slug).filter((slug): slug is string => typeof slug === "string"))];
             const { data: posts } = slugs.length > 0 ? await supabase.from("posts").select("slug, title, body").in("slug", slugs) : { data: [] };
             const titleBySlug = new Map((posts ?? []).map((post) => [post.slug, post.title ?? post.body.slice(0, 80)]));
@@ -975,7 +947,6 @@ export const supabaseServices: Services = {
                 return {
                     id: row.id,
                     kind,
-                    // Link só para publicação aprovada (as outras não são públicas).
                     postSlug: kind === "post_approved" && typeof payload.slug === "string" ? payload.slug : null,
                     postTitle: typeof payload.slug === "string" ? (titleBySlug.get(payload.slug) ?? null) : null,
                     reason: (payload.reason ?? null) as AppNotification["reason"],
@@ -989,7 +960,6 @@ export const supabaseServices: Services = {
                 return null;
             }
             const supabase = await createSupabaseServerClient();
-            // RLS: só o dono lê o aviso e os próprios posts.
             const { data: row } = await supabase.from("notifications").select("id, kind, payload, read_at, created_at").eq("id", id).maybeSingle();
             if (!row) {
                 return null;
@@ -1040,7 +1010,6 @@ export const supabaseServices: Services = {
         async clearRead() {
             const user = await requireUser();
             const supabase = await createSupabaseServerClient();
-            // A RLS só deixa apagar avisos próprios e já lidos.
             const { error } = await supabase.from("notifications").delete().eq("user_id", user.id).not("read_at", "is", null);
             if (error) {
                 throw friendlyError(error, "Não foi possível limpar os avisos agora.");
@@ -1071,7 +1040,6 @@ export const supabaseServices: Services = {
                 return { code, status: "rejected", reason: data.rejection_reason ?? undefined };
             }
             if (data.status === "approved") {
-                // Link só quando o post já está público.
                 const { data: visible } = await admin.from("public_posts").select("slug").eq("slug", data.slug).maybeSingle();
                 return visible ? { code, status: "approved", postSlug: data.slug } : { code, status: "pending" };
             }
@@ -1100,7 +1068,6 @@ export const supabaseServices: Services = {
                 return [];
             }
             const supabase = await createSupabaseServerClient();
-            // Busca "contém o texto digitado", com curingas do ILIKE tratados como texto.
             const pattern = `%${escapeLike(term)}%`;
             const { data, error } = await supabase
                 .from("profiles")
@@ -1156,7 +1123,6 @@ async function callModeration(
     fallback: string,
 ) {
     const supabase = await createSupabaseServerClient();
-    // O tipo exato dos argumentos é conferido pelo banco; aqui só repassamos.
     const { error } = await supabase.rpc(fn as "moderate_post", args as never);
     if (error) {
         throw friendlyError(error, fallback);
@@ -1181,7 +1147,6 @@ function toCalendar(rows: { id: string | null; date: string | null; type: string
         .filter((row) => row.id && row.date)
         .map((row) => ({
             id: row.id as string,
-            // Data sem hora: meio-dia em Brasília, para não "voltar um dia" ao formatar.
             date: `${row.date}T15:00:00.000Z`,
             type: row.type as CalendarDateType,
             title: row.title ?? "",

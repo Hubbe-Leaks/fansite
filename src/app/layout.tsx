@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import type { ReactNode } from "react";
 import { FocusModality } from "@/components/FocusModality/FocusModality";
 import { SiteFooter } from "@/components/SiteFooter/SiteFooter";
+import { ToastProvider } from "@/components/Toast/ToastProvider";
 import { SiteHeader } from "@/components/SiteHeader/SiteHeader";
 import { SITE_DESCRIPTION, SITE_NAME } from "@/lib/constants";
 import { siteUrl } from "@/lib/seo";
@@ -12,17 +13,6 @@ import { parseTheme, THEME_COOKIE } from "@/lib/theme";
 import "@/styles/tokens.css";
 import "@/styles/base.css";
 
-// Fontes servidas pelo próprio site (src/fonts, licenças OFL e Ubuntu Font Licence): sem depender do Google
-// na hora de abrir a página. Só o subconjunto latino (cobre o português) e WOFF2, o formato mais leve.
-
-/**
- * Medidas verticais da Ubuntu fixadas: o arquivo informa uma "subida" maior que a das letras, o que empurra o texto
- * ~1 px para baixo em botões e selos. Com subida − descida = altura das maiúsculas (0,693 em), as maiúsculas ficam
- * centradas na linha; a soma (1,14 em) mantém a mesma altura de linha de antes. (O Next exige os valores escritos
- * em cada fonte, sem constante compartilhada; a itálica repete os mesmos números.)
- */
-
-/** Corpo do texto: Ubuntu, arredondada e muito legível em textos longos. */
 const ubuntu = localFont({
     declarations: [
         { prop: "ascent-override", value: "91.65%" },
@@ -37,7 +27,6 @@ const ubuntu = localFont({
     display: "swap",
 });
 
-/** Itálico da Ubuntu: usado em poucos lugares, então não é pré-carregado (só baixa quando aparece). */
 const ubuntuItalic = localFont({
     declarations: [
         { prop: "ascent-override", value: "91.65%" },
@@ -52,7 +41,6 @@ const ubuntuItalic = localFont({
     preload: false,
 });
 
-/** Títulos: Montserrat (variável, um arquivo para todos os pesos), geométrica, para dar contraste às manchetes. */
 const montserrat = localFont({
     src: "../fonts/montserrat-latin-wght-normal.woff2",
     weight: "100 900",
@@ -61,7 +49,6 @@ const montserrat = localFont({
     display: "swap",
 });
 
-// Padrões de SEO do site. Cada página define o próprio título, descrição e endereço canônico.
 export const metadata: Metadata = {
     metadataBase: new URL(siteUrl()),
     title: {
@@ -102,15 +89,17 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     return (
         <html lang="pt-BR" className={`${ubuntu.variable} ${ubuntuItalic.variable} ${montserrat.variable}`} data-theme={theme}>
             <body>
-                <FocusModality />
-                <a className="skip-link" href="#main-content">
-                    Pular para o conteúdo
-                </a>
-                <SiteHeader viewer={viewer} theme={theme} unreadNotifications={unreadNotifications} />
-                <main id="main-content" className="site-main" tabIndex={-1}>
-                    {children}
-                </main>
-                <SiteFooter />
+                <ToastProvider>
+                    <FocusModality />
+                    <a className="skip-link" href="#main-content">
+                        Pular para o conteúdo
+                    </a>
+                    <SiteHeader viewer={viewer} theme={theme} unreadNotifications={unreadNotifications} />
+                    <main id="main-content" className="site-main" tabIndex={-1}>
+                        {children}
+                    </main>
+                    <SiteFooter />
+                </ToastProvider>
             </body>
         </html>
     );

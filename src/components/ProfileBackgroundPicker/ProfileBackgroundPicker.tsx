@@ -12,7 +12,6 @@ import "./profile-background-picker.css";
 
 interface ProfileBackgroundPickerProps {
     isUnlocked: boolean;
-    /** Cores salvas (null = padrão). */
     background: string | null;
     panel: string | null;
     badgeCount: number;
@@ -31,7 +30,6 @@ interface ColorRowProps {
     legend: string;
     hint: string;
     value: string | null;
-    /** Cor mostrada no círculo enquanto nada foi escolhido (o padrão do tema). */
     fallback: string;
     defaultLabel: string;
     onChange: (color: string | null) => void;
@@ -67,7 +65,6 @@ export function ProfileBackgroundPicker({ isUnlocked, background: savedBackgroun
     const [isSaving, startSaving] = useTransition();
     const isDirty = background !== savedBackground || panel !== savedPanel;
 
-    // Ao fechar o painel sem salvar, a página volta ao tema salvo.
     useEffect(() => () => preview(savedBackground, savedPanel), [savedBackground, savedPanel]);
 
     if (!isUnlocked) {
