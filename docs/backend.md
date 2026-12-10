@@ -158,6 +158,26 @@ Conta oficial e equipe (migração `0008_team_owner.sql`):
 - Os demais admins/editores moderam: fila (aprovar/reprovar), denúncias e registro. Nenhum admin consegue mudar o papel
   de ninguém, nem o próprio: o trigger `guard_profile_update` bloqueia.
 
+Denúncia e exclusão de publicações (migração `0010_post_reports.sql`):
+
+- Quem está logado denuncia uma publicação pelo menu ⋯ (tabela `post_reports`, uma denúncia por pessoa por post).
+- A equipe vê em **Painel → Denúncias**: **Manter** (`dismiss_post_reports`, arquiva as denúncias) ou, só admin,
+  **Apagar** (`delete_post`). Admin também apaga pelo menu ⋯ do próprio post. Tudo vai para o registro.
+
+Repostar (migração `0011_reposts.sql`):
+
+- **Repostar**: tabela `reposts` (uma vez por pessoa por post; dá para desfazer). Não cria conteúdo, então não passa pela
+  fila. O feed ordena por `activity_at` (o repost mais recente sobe o post, com "@apelido repostou") e o perfil mostra
+  as publicações da pessoa e as que ela repostou.
+- **Repostar com comentário**: publicação nova com `quote_of_id` (passa pela fila). É diferente da atualização
+  (`reply_to_id`), que marca uma novidade ou correção da mesma história.
+
+Enquete (migração `0012_polls.sql`):
+
+- `poll_options` (2 a 4 por post, até 60 caracteres) entram junto com a publicação e passam pela fila. `poll_votes`: um
+  voto por pessoa por enquete (dá para trocar ou tirar). A contagem pública vem da view `public_poll_options`; ninguém vê
+  em quem os outros votaram.
+
 > Aviso do Supabase: as views rodam com permissão do dono (é proposital, para filtrar colunas). O painel pode exibir um alerta de "security definer view". Ele é esperado aqui, porque as views só expõem colunas públicas.
 
 ## Passo 3 — Clientes do Supabase

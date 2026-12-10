@@ -70,6 +70,30 @@ export async function saveLikeStyle(style: LikeStyle): Promise<SaveNickResult> {
     return { ok: true };
 }
 
+/** Recompensa suprema: fundo da página e cor dos blocos do perfil. null = volta ao padrão. */
+export async function saveProfileTheme(background: string | null, panel: string | null): Promise<SaveNickResult> {
+    const viewer = await services.auth.getViewer();
+    if (!viewer) {
+        return { ok: false, error: "Entre na sua conta para trocar o tema do perfil." };
+    }
+    if ((background !== null || panel !== null) && !viewer.rewards.profileBackground) {
+        return { ok: false, error: "O tema do perfil é a recompensa suprema: complete a coleção de insígnias para desbloquear." };
+    }
+    if ((background !== null && !isHexColor(background)) || (panel !== null && !isHexColor(panel))) {
+        return { ok: false, error: "Cor inválida. Use o formato #RRGGBB." };
+    }
+    try {
+        await services.profiles.updateProfileTheme(viewer.id, {
+            background: background?.toLowerCase() ?? null,
+            panel: panel?.toLowerCase() ?? null,
+        });
+    } catch (error) {
+        return { ok: false, error: error instanceof Error ? error.message : "Não foi possível salvar o fundo agora." };
+    }
+    revalidatePath("/profile/[nickname]", "page");
+    return { ok: true };
+}
+
 /** Tamanho final de cada imagem: a foto é quadrada; o banner é 3:1. */
 const IMAGE_SIZES: Record<ProfileImageKind, { width: number; height: number }> = {
     avatar: { width: 320, height: 320 },

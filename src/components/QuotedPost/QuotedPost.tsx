@@ -7,15 +7,20 @@ interface QuotedPostProps {
     quote: QuotedPostSummary;
     /** Sem link quando já estamos dentro de um formulário (prévia do composer). */
     isStatic?: boolean;
+    /** "reply" = atualização que marca a original; "quote" = repost com comentário. */
+    kind?: "reply" | "quote";
 }
 
-/** Bloco "resposta que marca a original", como responder uma mensagem no WhatsApp. */
-export function QuotedPost({ quote, isStatic = false }: QuotedPostProps) {
+/**
+ * Bloco que marca outra publicação: "Respondendo a" (atualização, como responder no WhatsApp)
+ * ou "Repostado de" (repost com comentário, como citar no Twitter).
+ */
+export function QuotedPost({ quote, isStatic = false, kind = "reply" }: QuotedPostProps) {
     const content = (
         <>
             <span className="quoted-post__label">
-                <Icon name="reply" size={14} />
-                Respondendo a {quote.authorLabel}
+                <Icon name={kind === "quote" ? "repost" : "reply"} size={14} />
+                {kind === "quote" ? "Repostado de" : "Respondendo a"} {quote.authorLabel}
             </span>
             <span className="quoted-post__excerpt">{quote.excerpt}</span>
         </>

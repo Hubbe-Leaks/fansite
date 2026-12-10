@@ -220,3 +220,48 @@ a {
         animation-name: page-fade-in;
     }
 }
+
+/* Campos chegando pelo Tab: borda laranja (cor do foco do teclado). Clicando, fica a borda azul de cada campo.
+   data-modality vem do componente FocusModality. */
+[data-modality="keyboard"] :is(input, textarea, select):focus {
+    border-color: var(--color-focus);
+}
+
+[data-modality="keyboard"] :is(.comment-composer__field, .feed-search):focus-within {
+    border-color: var(--color-focus);
+}
+
+/* Balão de texto curto nos ícones de ação (data-tooltip="Comentar"): aparece no hover e no foco do teclado.
+   Só visual: o nome acessível já está no aria-label do botão. */
+[data-tooltip] {
+    position: relative;
+}
+
+[data-tooltip]::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: calc(100% + 2px);
+    left: 50%;
+    z-index: 30;
+    padding: 2px var(--space-2);
+    border-radius: var(--radius-small);
+    background-color: var(--color-inverse-bg);
+    color: var(--color-inverse-text);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-bold);
+    line-height: 1.5;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(-50%, 4px);
+    transition:
+        opacity var(--transition-fast),
+        transform var(--transition-fast);
+}
+
+[data-tooltip]:hover::after,
+[data-tooltip]:focus-visible::after {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+

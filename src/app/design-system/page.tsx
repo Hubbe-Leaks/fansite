@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Button } from "@/components/Button/Button";
+import { Button, type ButtonVariant } from "@/components/Button/Button";
 import "./design-system.css";
 
 export const metadata: Metadata = {
@@ -11,13 +11,20 @@ export const metadata: Metadata = {
 const SWATCHES = [
     { token: "--color-primary", name: "Azul", hex: "#1268AF", role: "Destaques, filtros ativos, links e faixa do feed no tema claro", modifier: "primary", contrast: "Texto branco: 5.79:1" },
     { token: "--color-primary-hover", name: "Azul escuro", hex: "#0D5189", role: "Hover dos elementos azuis", modifier: "primary-hover", contrast: "Texto branco: 8.22:1" },
-    { token: "--color-navy", name: "Azul marinho", hex: "#103B5D", role: "Texto principal do tema claro", modifier: "navy", contrast: "No branco: 11.63:1" },
+    { token: "--color-navy", name: "Azul marinho", hex: "#103B5D", role: "Faixas e fundos de destaque do tema claro", modifier: "navy", contrast: "No branco: 11.63:1" },
     { token: "--color-secondary", name: "Laranja", hex: "#F7A21B", role: "Botão primário (CTA) e selo LEAK", modifier: "secondary", contrast: "Texto Preto: 8.05:1" },
     { token: "--color-tertiary", name: "Menta", hex: "#3DDC97", role: "Selo raro e sucesso", modifier: "tertiary", contrast: "Texto Preto: 9.43:1" },
     { token: "--color-page-black", name: "Preto da página", hex: "#020202", role: "Fundo do tema escuro", modifier: "page-black", contrast: "Branco nele: 20.75:1" },
     { token: "--color-gray-light", name: "Cinza claro", hex: "#C2C2C2", role: "Texto secundário no tema escuro", modifier: "gray-light", contrast: "No #020202: 11.65:1" },
     { token: "--color-white", name: "Branco", hex: "#FFFFFF", role: "Cards no tema claro, texto no escuro", modifier: "white", contrast: "Marinho nele: 11.63:1" },
 ] as const;
+
+const BUTTON_VARIANTS: { variant: ButtonVariant; title: string; hint: string; label: string }[] = [
+    { variant: "primary", title: "Primário — ação principal da tela", hint: "Fundo Laranja. Hover: Laranja mais claro. Selecionado: anel escuro.", label: "Publicar" },
+    { variant: "secondary", title: "Secundário — ação alternativa", hint: "Contorno azul, sem fundo. Hover: texto e borda em azul mais forte (mesmo hover dos links azuis). Selecionado: preenchido de azul.", label: "Ver atualização" },
+    { variant: "tertiary", title: "Terciário — ação discreta", hint: "Só texto ou ícone, sem fundo (vale para links do header, filtros, menus e ícones de ação). Hover: cinza. Selecionado/atual: azul com sublinhado fixo.", label: "Cancelar" },
+    { variant: "danger", title: "Perigo — ações destrutivas", hint: "Fundo vermelho claro. Hover: tom mais claro. Sempre com confirmação antes.", label: "Apagar" },
+];
 
 export default function DesignSystemPage() {
     return (
@@ -78,59 +85,55 @@ export default function DesignSystemPage() {
                         Botões
                     </h2>
 
-                    <div className="ds-buttons__group">
-                        <h3 className="ds-buttons__subtitle">Primário — ação principal da tela</h3>
-                        <div className="ds-buttons__row">
-                            <Button variant="primary">Publicar</Button>
-                            <Button variant="primary" size="small">
-                                Pequeno
-                            </Button>
-                            <Button variant="primary" isDisabled>
-                                Desativado
-                            </Button>
-                            <Button variant="primary" isLoading>
-                                Enviando
-                            </Button>
+                    {BUTTON_VARIANTS.map((item) => (
+                        <div key={item.variant} className="ds-buttons__group">
+                            <h3 className="ds-buttons__subtitle">{item.title}</h3>
+                            <p className="ds-buttons__hint">{item.hint}</p>
+                            <div className="ds-buttons__row">
+                                <Button variant={item.variant}>{item.label}</Button>
+                                {item.variant !== "danger" && (
+                                    <Button variant={item.variant} isSelected>
+                                        Selecionado
+                                    </Button>
+                                )}
+                                <Button variant={item.variant} isDisabled>
+                                    Desativado
+                                </Button>
+                                <Button variant={item.variant} size="small">
+                                    Pequeno
+                                </Button>
+                                {item.variant === "primary" && (
+                                    <Button variant="primary" isLoading>
+                                        Enviando
+                                    </Button>
+                                )}
+                            </div>
                         </div>
-                    </div>
+                    ))}
 
                     <div className="ds-buttons__group">
-                        <h3 className="ds-buttons__subtitle">Secundário — ação alternativa</h3>
-                        <div className="ds-buttons__row">
-                            <Button variant="secondary">Ver atualização</Button>
-                            <Button variant="secondary" size="small">
-                                Pequeno
-                            </Button>
-                            <Button variant="secondary" isDisabled>
-                                Desativado
-                            </Button>
-                        </div>
-                    </div>
-
-                    <div className="ds-buttons__group">
-                        <h3 className="ds-buttons__subtitle">Terciário — ação discreta</h3>
-                        <div className="ds-buttons__row">
-                            <Button variant="tertiary">Cancelar</Button>
-                            <Button variant="tertiary" size="small">
-                                Responder
-                            </Button>
-                            <Button variant="tertiary" isDisabled>
-                                Desativado
-                            </Button>
-                        </div>
-                    </div>
-
-                    <div className="ds-buttons__group">
-                        <h3 className="ds-buttons__subtitle">Perigo — ações destrutivas (painel)</h3>
-                        <div className="ds-buttons__row">
-                            <Button variant="danger">Reprovar</Button>
-                        </div>
+                        <h3 className="ds-buttons__subtitle">Regras dos estados</h3>
+                        <ul className="ds-buttons__rules">
+                            <li>
+                                <strong>Hover em botão com fundo</strong> (primário, perigo): muda o tom do fundo.
+                            </li>
+                            <li>
+                                <strong>Hover em botão sem fundo</strong>: nunca ganha fundo. Secundário e links azuis ficam azul mais forte; terciário
+                                (texto/ícone: header, filtros, menus, ícones de ação) fica cinza. O azul do terciário é só do selecionado/página atual,
+                                para hover e selecionado nunca ficarem iguais. Curtir (vermelho), super curtida (laranja) e perigo (vermelho) mantêm a cor
+                                da ação.
+                            </li>
+                            <li>
+                                <strong>Selecionado</strong>: <code>isSelected</code> (vira <code>aria-pressed</code> ou <code>aria-current</code>). Sempre tem um sinal além da cor: anel, preenchimento ou sublinhado.
+                            </li>
+                            <li>
+                                <strong>Desativado</strong>: <code>isDisabled</code> (vira <code>aria-disabled</code>). Fica opaco, sem hover, e continua focável para o leitor de tela anunciar o motivo.
+                            </li>
+                        </ul>
                     </div>
 
                     <p className="ds-buttons__note">
-                        Todos têm 48px de altura mínima, cantos de 10px e foco visível, nos temas escuro e claro. O primário é Laranja com
-                        texto marinho (a chamada principal da tela); o secundário tem contorno azul. O estado desativado usa{" "}
-                        <code>aria-disabled</code> e continua focável, para que leitores de tela anunciem o motivo.
+                        Todos têm 48px de altura mínima, cantos de 10px (5px só em elementos pequenos) e foco visível, nos temas escuro e claro.
                     </p>
                 </div>
             </section>

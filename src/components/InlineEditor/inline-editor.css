@@ -1,0 +1,84 @@
+/* ---------- Block: inline-editor (lápis + painel flutuante no próprio perfil) ---------- */
+.inline-editor {
+    position: relative;
+    display: inline-flex;
+}
+
+/* Botão terciário (só ícone): hover cinza; aberto = azul. */
+.inline-editor__toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--touch-target);
+    height: var(--touch-target);
+    border: 0;
+    border-radius: var(--radius);
+    background-color: transparent;
+    color: var(--color-text);
+    cursor: pointer;
+    transition: color var(--transition-hover);
+}
+
+.inline-editor__toggle:hover {
+    color: var(--color-text-hover);
+}
+
+.inline-editor__toggle--open {
+    color: var(--color-accent);
+}
+
+.inline-editor__panel {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    width: min(520px, 90vw);
+    max-height: min(70vh, 640px);
+    padding: var(--space-4);
+    overflow-y: auto;
+    border: var(--border-width) solid var(--color-divider);
+    border-radius: var(--radius);
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-raised);
+}
+
+.inline-editor__panel[hidden] {
+    display: none;
+}
+
+.inline-editor__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+}
+
+.inline-editor__title {
+    font-family: var(--font-family-heading);
+    font-size: var(--font-size-md);
+}
+
+.inline-editor__title:focus {
+    outline: none;
+}
+
+.inline-editor__close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--touch-target);
+    height: var(--touch-target);
+    border: 0;
+    border-radius: var(--radius);
+    background-color: transparent;
+    color: var(--color-text);
+    cursor: pointer;
+    transition: color var(--transition-hover);
+}
+
+.inline-editor__close:hover {
+    color: var(--color-text-hover);
+}

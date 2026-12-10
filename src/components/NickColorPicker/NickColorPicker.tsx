@@ -3,6 +3,7 @@
 import { useId, useState, useTransition, type CSSProperties } from "react";
 import { saveNickColor, type NickChoice } from "@/app/actions/profile";
 import { Button } from "@/components/Button/Button";
+import { ColorField } from "@/components/ColorField/ColorField";
 import { Icon } from "@/components/Icon/Icon";
 import { NICK_REWARDS } from "@/lib/constants";
 import { isPaintedNick, themed } from "@/lib/nickColor";
@@ -147,15 +148,7 @@ export function NickColorPicker({ viewer }: NickColorPickerProps) {
 }
 
 function ColorInput({ id, label, value, onChange }: { id: string; label: string; value: string; onChange: (hex: string) => void }) {
-    return (
-        <div className="nick-picker__color">
-            <input id={id} className="nick-picker__color-input" type="color" value={value} onChange={(event) => onChange(event.target.value)} />
-            <label className="nick-picker__color-label" htmlFor={id}>
-                {label}
-                <span className="nick-picker__hex">{value.toUpperCase()}</span>
-            </label>
-        </div>
-    );
+    return <ColorField id={id} label={label} value={value} onChange={onChange} />;
 }
 
 /** Prévia lado a lado nos dois temas, com as cores já ajustadas para contraste. */

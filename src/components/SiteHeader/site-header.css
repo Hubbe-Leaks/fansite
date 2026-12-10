@@ -63,7 +63,7 @@
 
 /* Hover cinza; o azul indica só a página atual. */
 .site-header__link:hover {
-    color: var(--color-text-muted);
+    color: var(--color-text-hover);
 }
 
 /* Página atual: texto azul + traço azul embaixo. */

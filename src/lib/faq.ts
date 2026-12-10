@@ -83,7 +83,7 @@ export const FAQ_ITEMS: FaqItem[] = [
         topic: "posting",
         question: "Por que minha publicação não apareceu na hora?",
         answer: [
-            "Toda publicação passa pela equipe antes de aparecer no feed. Com perfil, você recebe um aviso quando ela for aprovada ou reprovada.",
+            "Toda publicação passa pela equipe antes de aparecer no feed. Com perfil, acompanhe o status em **Em análise**, no seu perfil (só você vê), e receba um aviso no sino quando ela for aprovada ou reprovada. Anônima: use o código de acompanhamento.",
             "Publicações não aprovadas são apagadas após 30 dias.",
         ],
     },
@@ -209,9 +209,10 @@ export const FAQ_ITEMS: FaqItem[] = [
     {
         id: "how-to-report",
         topic: "reports",
-        question: "Como denuncio um comentário?",
+        question: "Como denuncio uma publicação ou um comentário?",
         answer: [
-            "Viu um comentário fora das regras? Use o botão **Denunciar**. Com três denúncias, o comentário fica escondido até a equipe revisar.",
+            "Entre na sua conta e toque nos **três pontinhos (⋯)** ao lado da publicação ou do comentário, depois em **Denunciar**. A equipe revisa cada denúncia.",
+            "Com três denúncias, o comentário fica escondido até a equipe revisar.",
         ],
     },
     {

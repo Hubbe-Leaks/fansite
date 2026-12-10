@@ -16,6 +16,7 @@ import {
 } from "@/lib/anonymous";
 import { CATEGORIES, MAX_IMAGE_SIZE_MB, MAX_IMAGES_PER_POST } from "@/lib/constants";
 import { slugify } from "@/lib/format";
+import { parsePollOptions } from "@/lib/poll";
 import { toSafeWebp, type ProcessedImage } from "@/lib/images";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseEnabled } from "@/lib/supabase/env";
@@ -54,6 +55,9 @@ export async function POST(request: Request) {
     const body = String(formData.get("body") ?? "").trim();
     const category = String(formData.get("category") ?? "") as PostCategory;
     const replyToId = String(formData.get("replyToId") ?? "") || null;
+    // Atualização e citação são excludentes: a atualização tem prioridade.
+    const quoteOfId = replyToId ? null : String(formData.get("quoteOfId") ?? "") || null;
+    const poll = parsePollOptions(formData.getAll("pollOptions"));
     const images = formData.getAll("images").filter((item): item is File => item instanceof File && item.size > 0);
 
     if (!body) {
@@ -71,7 +75,10 @@ export async function POST(request: Request) {
     if (images.some((image) => image.size > MAX_IMAGE_SIZE_MB * 1024 * 1024)) {
         return reply({ ok: false, error: `Cada imagem pode ter até ${MAX_IMAGE_SIZE_MB} MB.` }, 422);
     }
-    if (replyToId && !UUID.test(replyToId)) {
+    if (poll.error) {
+        return reply({ ok: false, error: poll.error }, 422);
+    }
+    if ((replyToId && !UUID.test(replyToId)) || (quoteOfId && !UUID.test(quoteOfId))) {
         return reply({ ok: false, error: "A publicação marcada é inválida." }, 422);
     }
 
@@ -107,9 +114,9 @@ export async function POST(request: Request) {
         return reply({ ok: false, error: "Uma das imagens não pôde ser lida. Use JPG, PNG ou WebP." }, 422);
     }
 
-    // 3. Atualização só pode marcar um post público.
-    if (replyToId) {
-        const { data } = await admin.from("public_posts").select("id").eq("id", replyToId).maybeSingle();
+    // 3. Atualização e citação só podem marcar um post público.
+    if (replyToId || quoteOfId) {
+        const { data } = await admin.from("public_posts").select("id").eq("id", (replyToId ?? quoteOfId) as string).maybeSingle();
         if (!data) {
             return reply({ ok: false, error: "A publicação que você quer marcar não está disponível." }, 422);
         }
@@ -126,6 +133,7 @@ export async function POST(request: Request) {
             is_anonymous: true,
             author_id: null,
             reply_to_id: replyToId,
+            quote_of_id: quoteOfId,
             status: "new",
             tracking_code_hash: hashTrackingCode(trackingCode),
             submitted_at: roundedToHour(),
@@ -136,7 +144,16 @@ export async function POST(request: Request) {
         return reply({ ok: false, error: "Não foi possível enviar agora. Tente de novo em instantes." }, 503);
     }
 
-    // 5. Arquivos e linhas das imagens; se algo falhar, desfaz tudo.
+    // 5. Enquete (opções passam pela fila junto com o texto); se falhar, desfaz o post.
+    if (poll.options.length > 0) {
+        const { error } = await admin.from("poll_options").insert(poll.options.map((label, position) => ({ post_id: post.id, position, label })));
+        if (error) {
+            await admin.from("posts").delete().eq("id", post.id);
+            return reply({ ok: false, error: "Não foi possível salvar a enquete agora. Tente de novo." }, 503);
+        }
+    }
+
+    // 6. Arquivos e linhas das imagens; se algo falhar, desfaz tudo.
     if (processed.length > 0) {
         const uploaded: string[] = [];
         try {

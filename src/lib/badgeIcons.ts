@@ -50,6 +50,11 @@ export function nickRewardIconUrl(color: NickColor): string | null {
     return iconUrl(NICK_REWARD_ICON_FILES[color]);
 }
 
+/** Ícone da recompensa suprema (tema do perfil): pincel em pixel art. */
+export function profileThemeIconUrl(): string {
+    return `${ICON_DIR}/paint-brush.webp`;
+}
+
 export function likeStyleIconUrl(style: LikeStyle): string | null {
     return iconUrl(LIKE_STYLE_ICON_FILES[style]);
 }

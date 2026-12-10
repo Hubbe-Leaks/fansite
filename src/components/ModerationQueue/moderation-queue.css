@@ -102,6 +102,13 @@
     border-radius: var(--radius);
     background-color: var(--color-bg);
     resize: vertical;
+    transition: border-color var(--transition-hover);
+}
+
+/* Selecionado (clique): borda azul. Pelo Tab: laranja (regra global em base.css). Sem anel por fora. */
+.queue-card__textarea:focus {
+    outline: none;
+    border-color: var(--color-accent);
 }
 
 .queue-card__select {
@@ -111,6 +118,13 @@
     border: var(--border-width) solid var(--color-border-input);
     border-radius: var(--radius);
     background-color: var(--color-bg);
+    transition: border-color var(--transition-hover);
+}
+
+/* Selecionado (clique): borda azul. Pelo Tab: laranja (regra global em base.css). Sem anel por fora. */
+.queue-card__select:focus {
+    outline: none;
+    border-color: var(--color-accent);
 }
 
 .queue-card__gallery {
@@ -158,4 +172,25 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-2);
+}
+
+/* Enquete na fila: a equipe revisa o texto das opções junto com o post. */
+.queue-card__poll {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding: var(--space-3);
+    border: var(--border-width) solid var(--color-divider);
+    border-radius: var(--radius);
+}
+
+.queue-card__poll-title {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+}
+
+.queue-card__poll-options {
+    padding-left: var(--space-5);
+    font-size: var(--font-size-sm);
+    list-style: decimal;
 }

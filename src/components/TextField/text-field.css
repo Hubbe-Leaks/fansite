@@ -19,11 +19,15 @@
     border: var(--border-width) solid var(--color-border-input);
     border-radius: var(--radius);
     background-color: var(--color-bg);
+    transition: border-color var(--transition-hover);
 }
 
-.text-field__input:focus-visible {
-    border-color: var(--color-focus);
+/* Selecionado (clique): borda azul. Pelo Tab: laranja (regra global em base.css). Sem anel por fora. */
+.text-field__input:focus {
+    outline: none;
+    border-color: var(--color-accent);
 }
+
 
 .text-field__input--invalid {
     border-color: var(--color-danger-text);

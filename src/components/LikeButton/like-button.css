@@ -63,7 +63,7 @@
 
 .super-caption__style {
     padding: 0 var(--space-2);
-    border-radius: var(--radius-pill);
+    border-radius: var(--radius-small);
     background-color: var(--super-color);
     color: var(--color-surface);
     font-weight: var(--font-weight-bold);
@@ -109,6 +109,11 @@
 .like-button--active {
     color: var(--color-like);
     font-weight: var(--font-weight-bold);
+}
+
+/* Já curtido: o hover escurece para vinho (o coração continua preenchido). */
+.like-button--active:hover {
+    color: var(--color-like-hover);
 }
 
 /* Última curtida foi uma super curtida: o coração ganha a cor do estilo. */
@@ -239,7 +244,7 @@
     display: block;
     width: var(--confetti-width, 8px);
     height: var(--confetti-height, 11px);
-    border-radius: 2px;
+    border-radius: var(--radius-small);
 }
 
 .like-burst__confetti--primary {

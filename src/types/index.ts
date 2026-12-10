@@ -28,11 +28,13 @@ export interface NickPaint {
     to: string | null;
 }
 
-/** Recompensas de cor desbloqueadas pela conta. */
+/** Recompensas desbloqueadas pela conta. */
 export interface NickRewards {
     solidColor: boolean;
     glowColor: boolean;
     gradientColor: boolean;
+    /** Recompensa suprema (coleção completa de insígnias): cor de fundo da página de perfil. */
+    profileBackground: boolean;
 }
 
 export type LikeStyle = "default" | "blue_heart" | "leak_magnifier" | "animated" | "founder";
@@ -64,6 +66,13 @@ export interface QuotedPostSummary {
     excerpt: string;
 }
 
+export interface PostPoll {
+    options: { id: string; label: string; votes: number }[];
+    totalVotes: number;
+    /** Opção em que a pessoa logada votou (null = ainda não votou). */
+    viewerVoteId: string | null;
+}
+
 export interface Post {
     id: string;
     slug: string;
@@ -78,7 +87,14 @@ export interface Post {
     publishedAt: string;
     teaserUntil: string | null;
     replyTo: QuotedPostSummary | null;
+    /** "Repostar com comentário": a publicação citada. */
+    quoteOf: QuotedPostSummary | null;
+    poll: PostPoll | null;
     updateCount: number;
+    repostCount: number;
+    viewerHasReposted: boolean;
+    /** Quem repostou e trouxe esta publicação para o topo do feed (ou do perfil). null = publicação original. */
+    repostedBy: string | null;
     likeCount: number;
     commentCount: number;
     lastLike: { nickname: string; style: LikeStyle } | null;
@@ -122,6 +138,10 @@ export interface Profile {
     badges: Badge[];
     hubbe: { nickname: string; motto: string; isVerified: boolean } | null;
     isSuspended: boolean;
+    /** Cor de fundo da página de perfil (#rrggbb), recompensa suprema. null = fundo padrão. */
+    profileBg: string | null;
+    /** Cor dos blocos (cards) do perfil, recompensa suprema. null = padrão do tema. */
+    profilePanelBg: string | null;
 }
 
 export interface Viewer {
@@ -163,6 +183,16 @@ export interface CalendarDate {
     postSlug: string;
 }
 
+/** Publicação da própria pessoa que ainda não está no feed (só ela vê, no perfil). */
+export interface MySubmission {
+    id: string;
+    excerpt: string;
+    /** "new" = na fila; "in_review" = alguém da equipe está revisando; "rejected" = reprovada. */
+    status: "new" | "in_review" | "rejected";
+    submittedAt: string;
+    rejectionReason: RejectionReason | null;
+}
+
 export interface QueueItem {
     id: string;
     title: string | null;
@@ -174,6 +204,9 @@ export interface QueueItem {
     status: PostStatus;
     submittedAt: string;
     replyTo: QuotedPostSummary | null;
+    quoteOf: QuotedPostSummary | null;
+    /** Opções da enquete (vazio = sem enquete). A equipe revisa o texto delas também. */
+    pollOptions: string[];
 }
 
 export interface CommentReport {
@@ -184,6 +217,17 @@ export interface CommentReport {
     postSlug: string;
     reportCount: number;
     isHidden: boolean;
+}
+
+/** Publicação denunciada (um item por publicação, com todas as denúncias pendentes dela). */
+export interface PostReport {
+    postId: string;
+    postSlug: string;
+    /** Título ou começo do texto. */
+    postExcerpt: string;
+    /** Apelido do autor; null = anônimo. */
+    postAuthor: string | null;
+    reportCount: number;
 }
 
 export interface ModerationLogEntry {
@@ -201,7 +245,9 @@ export interface ModerationLogEntry {
         | "banned"
         | "scheduled"
         | "access_granted"
-        | "access_revoked";
+        | "access_revoked"
+        | "post_deleted"
+        | "post_reports_dismissed";
     targetLabel: string;
     createdAt: string;
 }

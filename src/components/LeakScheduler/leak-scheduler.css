@@ -33,6 +33,13 @@
     border-radius: var(--radius);
     background-color: var(--color-bg);
     resize: vertical;
+    transition: border-color var(--transition-hover);
+}
+
+/* Selecionado (clique): borda azul. Pelo Tab: laranja (regra global em base.css). Sem anel por fora. */
+.leak-scheduler__textarea:focus {
+    outline: none;
+    border-color: var(--color-accent);
 }
 
 .leak-scheduler__select {
@@ -42,6 +49,13 @@
     border: var(--border-width) solid var(--color-border-input);
     border-radius: var(--radius);
     background-color: var(--color-bg);
+    transition: border-color var(--transition-hover);
+}
+
+/* Selecionado (clique): borda azul. Pelo Tab: laranja (regra global em base.css). Sem anel por fora. */
+.leak-scheduler__select:focus {
+    outline: none;
+    border-color: var(--color-accent);
 }
 
 .leak-scheduler__toggle {

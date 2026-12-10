@@ -1,0 +1,93 @@
+/* ---------- Block: my-submissions ("Em análise" no próprio perfil) ---------- */
+.my-submissions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    scroll-margin-top: calc(var(--header-height) + var(--space-4));
+}
+
+.my-submissions__header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+}
+
+.my-submissions__title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-family: var(--font-family-heading);
+    font-size: var(--font-size-md);
+}
+
+.my-submissions__count {
+    padding: 2px var(--space-2);
+    border-radius: var(--radius-small);
+    background-color: var(--color-surface-raised);
+    color: var(--color-text-muted);
+    font-family: var(--font-family-base);
+    font-size: var(--font-size-xs);
+}
+
+.my-submissions__hint {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+}
+
+/* Destino do link do menu (tabIndex -1): não é um controle, então sem anel de foco. */
+.my-submissions:focus {
+    outline: none;
+}
+
+.my-submissions__empty {
+    padding: var(--space-3) var(--space-4);
+    border: var(--border-width) dashed var(--color-border-input);
+    border-radius: var(--radius);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+}
+
+.my-submissions__list[hidden] {
+    display: none;
+}
+
+.my-submissions__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+/* Linha tracejada: ainda não é uma publicação do feed. */
+.my-submissions__item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-4);
+    border: var(--border-width) dashed var(--color-border-input);
+    border-radius: var(--radius);
+}
+
+.my-submissions__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.my-submissions__time {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+}
+
+.my-submissions__excerpt {
+    font-size: var(--font-size-sm);
+    overflow-wrap: anywhere;
+}
+
+.my-submissions__reason {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+}

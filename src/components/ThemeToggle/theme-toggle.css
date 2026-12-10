@@ -10,9 +10,9 @@
     background-color: transparent;
     color: var(--color-text);
     cursor: pointer;
-    transition: background-color var(--transition-hover), color var(--transition-hover);
+    transition: color var(--transition-hover);
 }
 
 .theme-toggle:hover {
-    background-color: var(--color-surface-raised);
+    color: var(--color-text-hover);
 }

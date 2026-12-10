@@ -22,6 +22,12 @@ export const NICK_REWARDS = {
     gradient: { label: "Nick gradiente", requirement: "conquiste 2 insígnias Ouro" },
 } as const;
 
+/** Recompensa suprema: cor de fundo da página de perfil (decidido em 10/12/2026: coleção completa). */
+export const PROFILE_BACKGROUND_REWARD = {
+    label: "Fundo do perfil",
+    requirement: "complete a coleção: conquiste todas as insígnias",
+} as const;
+
 /** Curtidas personalizadas e o que libera cada uma (o mock conta insígnias; o banco usa user_rewards). */
 export const LIKE_STYLE_OPTIONS: { value: LikeStyle; label: string; unlock: string; minBadges: number | null }[] = [
     { value: "default", label: "Padrão", unlock: "Padrão", minBadges: 0 },

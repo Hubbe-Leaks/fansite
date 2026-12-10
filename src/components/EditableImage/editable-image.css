@@ -1,0 +1,176 @@
+/* ---------- Block: editable-image (foto e banner editáveis no próprio perfil) ---------- */
+.editable-image {
+    position: relative;
+    display: flex;
+}
+
+.editable-image--banner {
+    width: 100%;
+    height: 100%;
+}
+
+/* Prévia da imagem nova enquanto salva (cobre a antiga). */
+.editable-image__preview {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.editable-image__preview--avatar {
+    border-radius: var(--radius-circle);
+}
+
+.editable-image__preview--banner {
+    border-radius: var(--radius-flat);
+}
+
+/* Camada escura com "Trocar": invisível até o hover/foco (anima só opacity). */
+.editable-image__overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: rgb(0 0 0 / 55%);
+    color: var(--color-white);
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity var(--transition-hover);
+}
+
+.editable-image__overlay--avatar {
+    border-radius: var(--radius-circle);
+}
+
+.editable-image__overlay--banner {
+    border-radius: var(--radius-flat);
+}
+
+.editable-image__overlay--visible {
+    opacity: 1;
+}
+
+/* Foco por Tab no input escondido: anel laranja na própria imagem. */
+.editable-image__overlay--focus {
+    outline: var(--focus-ring-width) solid var(--color-focus);
+    outline-offset: var(--focus-ring-offset);
+}
+
+.editable-image__chip {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-1);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+    text-align: center;
+}
+
+.editable-image__text--compact {
+    font-size: var(--font-size-xs);
+}
+
+.editable-image__spinner {
+    width: 20px;
+    height: 20px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: var(--radius-circle);
+    animation: editable-image-spin 700ms linear infinite;
+}
+
+/* Remover: botão pequeno no canto (com fundo escuro para contrastar com qualquer imagem). */
+.editable-image__remove {
+    position: absolute;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: var(--radius-small);
+    background-color: rgb(0 0 0 / 70%);
+    color: var(--color-white);
+    cursor: pointer;
+    opacity: 0;
+    transition:
+        opacity var(--transition-hover),
+        color var(--transition-hover);
+}
+
+.editable-image__remove:hover {
+    color: var(--color-danger);
+}
+
+.editable-image__remove:focus-visible {
+    opacity: 1;
+}
+
+.editable-image__remove--avatar {
+    top: 0;
+    right: 0;
+}
+
+.editable-image__remove--banner {
+    top: var(--space-2);
+    right: var(--space-2);
+}
+
+.editable-image__remove--visible {
+    opacity: 1;
+}
+
+/* Aviso de salvo/erro logo abaixo da imagem. */
+.editable-image__status {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 2;
+    padding-top: var(--space-1);
+    color: var(--color-success-text);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-bold);
+    white-space: nowrap;
+}
+
+.editable-image__status--error {
+    color: var(--color-danger-text);
+    white-space: normal;
+}
+
+@keyframes editable-image-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Telas de toque (sem hover): o "Trocar" fica sempre visível, mais discreto. */
+@media (hover: none) {
+    .editable-image__overlay {
+        align-items: flex-end;
+        justify-content: flex-end;
+        padding: var(--space-2);
+        background-color: transparent;
+        opacity: 1;
+    }
+
+    .editable-image__chip {
+        flex-direction: row;
+        padding: var(--space-1) var(--space-2);
+        border-radius: var(--radius-small);
+        background-color: rgb(0 0 0 / 70%);
+    }
+
+    .editable-image__remove {
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .editable-image__spinner {
+        animation: none;
+    }
+}

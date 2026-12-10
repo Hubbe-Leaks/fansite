@@ -6,6 +6,9 @@ import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { supabaseEnv } from "@/lib/supabase/env";
 import { createSupabaseServerClient, getVerifiedUserId } from "@/lib/supabase/server";
 import type {
+    RejectionReason,
+    MySubmission,
+    QuotedPostSummary,
     AppNotification,
     Badge,
     BadgeTier,
@@ -36,9 +39,9 @@ type ProfileRow = Database["public"]["Views"]["public_profiles"]["Row"];
 type Client = Awaited<ReturnType<typeof createSupabaseServerClient>>;
 
 const POST_COLUMNS =
-    "id, slug, title, body, category, is_anonymous, is_leak, is_pinned, teaser_until, reply_to_id, published_at, author_id, author_nickname, author_nick_color, author_nick_color_from, author_nick_color_to, author_avatar_path, author_role, author_deleted, like_count, comment_count, update_count";
+    "id, slug, title, body, category, is_anonymous, is_leak, is_pinned, teaser_until, reply_to_id, published_at, author_id, author_nickname, author_nick_color, author_nick_color_from, author_nick_color_to, author_avatar_path, author_role, author_deleted, like_count, comment_count, update_count, quote_of_id, repost_count, reposted_at, reposted_by, activity_at";
 const PROFILE_COLUMNS =
-    "id, nickname, nick_color, nick_color_from, nick_color_to, avatar_path, banner_path, like_style, role, created_at, hubbe_nickname, hubbe_motto, hubbe_verified, is_suspended";
+    "id, nickname, nick_color, nick_color_from, nick_color_to, avatar_path, banner_path, like_style, role, created_at, hubbe_nickname, hubbe_motto, hubbe_verified, is_suspended, profile_bg, profile_panel_bg";
 const FEED_LIMIT = 50;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -115,35 +118,67 @@ async function profilesById(supabase: Client, ids: string[]): Promise<Map<string
     return new Map((data ?? []).map((row) => [row.id as string, row]));
 }
 
-/** Completa as linhas de public_posts com imagens, resposta marcada, última curtida e "eu curti". */
+/** Resumo das publicações citadas (atualização ou "repostar com comentário"), por id. Só as públicas aparecem. */
+async function quotedSummaries(supabase: Client, ids: (string | null | undefined)[]): Promise<Map<string, QuotedPostSummary>> {
+    const unique = [...new Set(ids.filter((id): id is string => Boolean(id)))];
+    if (unique.length === 0) {
+        return new Map();
+    }
+    const { data } = await supabase.from("public_posts").select("id, slug, title, body, author_nickname, is_anonymous").in("id", unique);
+    return new Map(
+        (data ?? [])
+            .filter((row) => row.id && row.slug)
+            .map((row) => [
+                row.id as string,
+                {
+                    id: row.id as string,
+                    slug: row.slug as string,
+                    authorLabel: row.is_anonymous ? "Anônimo" : `@${row.author_nickname ?? ""}`,
+                    excerpt: (row.title ?? row.body ?? "").slice(0, 90),
+                },
+            ]),
+    );
+}
+
+/** Completa as linhas de public_posts com imagens, publicações citadas, última curtida, "eu curti" e "eu repostei". */
 async function hydratePosts(supabase: Client, rows: PostRow[]): Promise<Post[]> {
     const posts = rows.filter((row) => row.id && row.slug);
     if (posts.length === 0) {
         return [];
     }
     const ids = posts.map((row) => row.id as string);
-    const replyIds = [...new Set(posts.map((row) => row.reply_to_id).filter((id): id is string => Boolean(id)))];
     const viewer = await getVerifiedUserId();
 
-    const [images, lastLikes, replies, mine] = await Promise.all([
+    const [images, lastLikes, quoted, mine, myReposts, pollOptions, myVotes] = await Promise.all([
         // View que já escolhe o caminho: desfocado durante o teaser, original depois da revelação.
         supabase.from("public_post_images").select("post_id, path, width, height, alt, position").in("post_id", ids).order("position"),
         supabase.from("post_last_like").select("post_id, user_id, style").in("post_id", ids),
-        replyIds.length > 0
-            ? supabase.from("public_posts").select("id, slug, title, body, author_nickname, is_anonymous").in("id", replyIds)
-            : Promise.resolve({ data: [] as { id: string | null; slug: string | null; title: string | null; body: string | null; author_nickname: string | null; is_anonymous: boolean | null }[] }),
+        quotedSummaries(supabase, posts.flatMap((row) => [row.reply_to_id, row.quote_of_id])),
         viewer ? supabase.from("post_likes").select("post_id").eq("user_id", viewer.id).in("post_id", ids) : Promise.resolve({ data: [] as { post_id: string }[] }),
+        viewer ? supabase.from("reposts").select("post_id").eq("user_id", viewer.id).in("post_id", ids) : Promise.resolve({ data: [] as { post_id: string }[] }),
+        supabase.from("public_poll_options").select("id, post_id, position, label, vote_count").in("post_id", ids).order("position"),
+        viewer
+            ? supabase.from("poll_votes").select("post_id, option_id").eq("user_id", viewer.id).in("post_id", ids)
+            : Promise.resolve({ data: [] as { post_id: string; option_id: string }[] }),
     ]);
 
     const likers = await profilesById(supabase, (lastLikes.data ?? []).map((like) => like.user_id ?? ""));
     const likedByMe = new Set((mine.data ?? []).map((like) => like.post_id));
-    const replyById = new Map((replies.data ?? []).map((reply) => [reply.id, reply]));
+    const repostedByMe = new Set((myReposts.data ?? []).map((repost) => repost.post_id));
+    const myVoteByPost = new Map((myVotes.data ?? []).map((vote) => [vote.post_id, vote.option_id]));
+    const pollOf = (id: string) => {
+        const options = (pollOptions.data ?? [])
+            .filter((option) => option.post_id === id && option.id)
+            .map((option) => ({ id: option.id as string, label: option.label ?? "", votes: Number(option.vote_count ?? 0) }));
+        return options.length > 0
+            ? { options, totalVotes: options.reduce((sum, option) => sum + option.votes, 0), viewerVoteId: myVoteByPost.get(id) ?? null }
+            : null;
+    };
 
     return posts.map((row): Post => {
         const id = row.id as string;
         const last = (lastLikes.data ?? []).find((like) => like.post_id === id);
         const liker = last?.user_id ? likers.get(last.user_id) : undefined;
-        const reply = row.reply_to_id ? replyById.get(row.reply_to_id) : undefined;
         return {
             id,
             slug: row.slug as string,
@@ -165,16 +200,14 @@ async function hydratePosts(supabase: Client, rows: PostRow[]): Promise<Post[]> 
             isPinned: Boolean(row.is_pinned),
             publishedAt: row.published_at ?? new Date().toISOString(),
             teaserUntil: row.teaser_until,
-            replyTo:
-                reply && reply.slug
-                    ? {
-                          id: reply.id as string,
-                          slug: reply.slug,
-                          authorLabel: reply.is_anonymous ? "Anônimo" : `@${reply.author_nickname ?? ""}`,
-                          excerpt: (reply.title ?? reply.body ?? "").slice(0, 90),
-                      }
-                    : null,
+            replyTo: (row.reply_to_id && quoted.get(row.reply_to_id)) || null,
+            quoteOf: (row.quote_of_id && quoted.get(row.quote_of_id)) || null,
+            poll: pollOf(id),
             updateCount: Number(row.update_count ?? 0),
+            repostCount: Number(row.repost_count ?? 0),
+            viewerHasReposted: repostedByMe.has(id),
+            // Só marca "repostou" quando o repost é mais recente que a publicação (foi ele que trouxe o post para o topo).
+            repostedBy: row.reposted_by && row.reposted_at && row.reposted_at > (row.published_at ?? "") ? row.reposted_by : null,
             likeCount: Number(row.like_count ?? 0),
             commentCount: Number(row.comment_count ?? 0),
             lastLike: liker?.nickname ? { nickname: liker.nickname, style: (last?.style ?? "default") as LikeStyle } : null,
@@ -195,7 +228,7 @@ export const supabaseServices: Services = {
                 }
                 rows = (data ?? []).filter((row) => !category || row.category === category);
             } else {
-                let query = supabase.from("public_posts").select(POST_COLUMNS).order("published_at", { ascending: false }).limit(FEED_LIMIT);
+                let query = supabase.from("public_posts").select(POST_COLUMNS).order("activity_at", { ascending: false }).limit(FEED_LIMIT);
                 if (category) {
                     query = query.eq("category", category);
                 }
@@ -226,13 +259,55 @@ export const supabaseServices: Services = {
                 return [];
             }
             const supabase = await createSupabaseServerClient();
-            const { data } = await supabase
-                .from("public_posts")
-                .select(POST_COLUMNS)
-                .eq("author_id", authorId)
-                .order("published_at", { ascending: false })
-                .limit(FEED_LIMIT);
-            return hydratePosts(supabase, (data ?? []) as PostRow[]);
+            // Publicações da pessoa + as que ela repostou (como a aba de atividade do LinkedIn).
+            const [own, reposts, profile] = await Promise.all([
+                supabase.from("public_posts").select(POST_COLUMNS).eq("author_id", authorId).order("published_at", { ascending: false }).limit(FEED_LIMIT),
+                supabase.from("reposts").select("post_id, created_at").eq("user_id", authorId).order("created_at", { ascending: false }).limit(FEED_LIMIT),
+                supabase.from("public_profiles").select("nickname").eq("id", authorId).maybeSingle(),
+            ]);
+            const repostedAt = new Map((reposts.data ?? []).map((repost) => [repost.post_id, repost.created_at]));
+            const ownRows = (own.data ?? []) as PostRow[];
+            const ownIds = new Set(ownRows.map((row) => row.id));
+            const repostIds = [...repostedAt.keys()].filter((id) => !ownIds.has(id));
+            const { data: repostRows } =
+                repostIds.length > 0 ? await supabase.from("public_posts").select(POST_COLUMNS).in("id", repostIds) : { data: [] };
+            const posts = await hydratePosts(supabase, [...ownRows, ...((repostRows ?? []) as PostRow[])]);
+            const nickname = profile.data?.nickname ?? null;
+            return posts
+                .map((post) => {
+                    const at = ownIds.has(post.id) ? post.publishedAt : (repostedAt.get(post.id) ?? post.publishedAt);
+                    return { post: { ...post, repostedBy: ownIds.has(post.id) ? null : nickname }, at };
+                })
+                .sort((a, b) => b.at.localeCompare(a.at))
+                .slice(0, FEED_LIMIT)
+                .map((item) => item.post);
+        },
+        async listMySubmissions() {
+            const user = await getVerifiedUserId();
+            if (!user) {
+                return [];
+            }
+            const supabase = await createSupabaseServerClient();
+            // RLS "autor vê as próprias": só as publicações de quem está logado.
+            // Reprovadas somem sozinhas depois de 30 dias (cron delete-unapproved-posts).
+            const { data, error } = await supabase
+                .from("posts")
+                .select("id, title, body, status, submitted_at, rejection_reason")
+                .eq("author_id", user.id)
+                .eq("is_anonymous", false)
+                .in("status", ["new", "in_review", "rejected"])
+                .order("submitted_at", { ascending: false })
+                .limit(20);
+            if (error) {
+                throw friendlyError(error, "Não foi possível carregar suas publicações em análise.");
+            }
+            return (data ?? []).map((row) => ({
+                id: row.id,
+                excerpt: (row.title ?? row.body).slice(0, 140),
+                status: row.status as MySubmission["status"],
+                submittedAt: row.submitted_at,
+                rejectionReason: (row.rejection_reason as RejectionReason | null) ?? null,
+            }));
         },
         async listComments(postId) {
             if (!UUID.test(postId)) {
@@ -302,6 +377,38 @@ export const supabaseServices: Services = {
                 throw friendlyError(error, "Não foi possível curtir agora.");
             }
         },
+        async votePoll(postId, optionId) {
+            assertUuid(postId, "Publicação");
+            const user = await requireUser();
+            const supabase = await createSupabaseServerClient();
+            if (optionId === null) {
+                const { error } = await supabase.from("poll_votes").delete().eq("post_id", postId).eq("user_id", user.id);
+                if (error) {
+                    throw friendlyError(error, "Não foi possível tirar o voto agora.");
+                }
+                return;
+            }
+            assertUuid(optionId, "Opção");
+            // Um voto por pessoa por enquete: votar de novo troca a opção.
+            const { error } = await supabase
+                .from("poll_votes")
+                .upsert({ post_id: postId, option_id: optionId, user_id: user.id }, { onConflict: "post_id,user_id" });
+            if (error) {
+                throw friendlyError(error, "Não foi possível votar agora.");
+            }
+        },
+        async toggleRepost(postId, reposted) {
+            assertUuid(postId, "Publicação");
+            const user = await requireUser();
+            const supabase = await createSupabaseServerClient();
+            const { error } = reposted
+                ? await supabase.from("reposts").insert({ post_id: postId, user_id: user.id })
+                : await supabase.from("reposts").delete().eq("post_id", postId).eq("user_id", user.id);
+            // 23505 = já repostado (clique duplo): não é erro para quem usa.
+            if (error && error.code !== "23505") {
+                throw friendlyError(error, "Não foi possível repostar agora.");
+            }
+        },
         async toggleCommentLike(commentId, liked) {
             assertUuid(commentId, "Comentário");
             const user = await requireUser();
@@ -337,30 +444,55 @@ export const supabaseServices: Services = {
                 throw friendlyError(error, "Não foi possível enviar a denúncia agora.");
             }
         },
-        async submitProfilePost({ body, category, replyToId, images }) {
+        async reportPost(postId) {
+            assertUuid(postId, "Publicação");
+            const user = await requireUser();
+            const supabase = await createSupabaseServerClient();
+            const { error } = await supabase.from("post_reports").insert({ post_id: postId, reporter_id: user.id });
+            if (error?.code === "23505") {
+                throw new Error("Você já denunciou esta publicação.");
+            }
+            if (error) {
+                throw friendlyError(error, "Não foi possível enviar a denúncia agora.");
+            }
+        },
+        async submitProfilePost({ body, category, replyToId, quoteOfId, pollOptions, images }) {
             const user = await requireUser();
             const supabase = await createSupabaseServerClient();
 
-            // Atualização só pode marcar um post público.
-            let replyTo: string | null = null;
-            if (replyToId) {
-                assertUuid(replyToId, "Publicação marcada");
-                const { data } = await supabase.from("public_posts").select("id").eq("id", replyToId).maybeSingle();
+            // Atualização e citação só podem apontar para um post público.
+            for (const referenceId of [replyToId, quoteOfId]) {
+                if (!referenceId) {
+                    continue;
+                }
+                assertUuid(referenceId, "Publicação marcada");
+                const { data } = await supabase.from("public_posts").select("id").eq("id", referenceId).maybeSingle();
                 if (!data) {
                     throw new Error("A publicação que você quer marcar não está disponível.");
                 }
-                replyTo = replyToId;
             }
+            const replyTo = replyToId || null;
+            const quoteOf = replyTo ? null : quoteOfId || null;
 
             const slug = `${slugify(body).slice(0, 60) || "publicacao"}-${randomUUID().slice(0, 6)}`;
             // Insert com a sessão: a RLS garante autor = quem está logado e status "new".
             const { data: post, error } = await supabase
                 .from("posts")
-                .insert({ slug, body: body.slice(0, 2000), category, is_anonymous: false, author_id: user.id, status: "new", reply_to_id: replyTo })
+                .insert({ slug, body: body.slice(0, 2000), category, is_anonymous: false, author_id: user.id, status: "new", reply_to_id: replyTo, quote_of_id: quoteOf })
                 .select("id")
                 .single();
             if (error || !post) {
                 throw friendlyError(error ?? { message: "sem retorno" }, "Não foi possível enviar a publicação agora.");
+            }
+            if (pollOptions.length > 0) {
+                // Com a sessão: a RLS confere que o post é do autor e ainda está na fila.
+                const { error: pollError } = await supabase
+                    .from("poll_options")
+                    .insert(pollOptions.map((label, position) => ({ post_id: post.id, position, label })));
+                if (pollError) {
+                    await createSupabaseAdminClient().from("posts").delete().eq("id", post.id);
+                    throw friendlyError(pollError, "Não foi possível salvar a enquete. Tente de novo.");
+                }
             }
             if (images.length === 0) {
                 return;
@@ -448,7 +580,12 @@ export const supabaseServices: Services = {
                 nickname: row.nickname ?? "",
                 nickColor: (row.nick_color ?? "default") as NickColor,
                 nickPaint: paintOf(row.nick_color, row.nick_color_from, row.nick_color_to),
-                rewards: { solidColor: rewardIds.has("color_custom"), glowColor: rewardIds.has("color_glow"), gradientColor: rewardIds.has("color_gradient") },
+                rewards: {
+                    solidColor: rewardIds.has("color_custom"),
+                    glowColor: rewardIds.has("color_glow"),
+                    gradientColor: rewardIds.has("color_gradient"),
+                    profileBackground: rewardIds.has("profile_background"),
+                },
                 avatarUrl: storageUrl("profile-media", row.avatar_path),
                 bannerUrl: storageUrl("profile-media", row.banner_path),
                 likeStyle: (row.like_style ?? "default") as LikeStyle,
@@ -459,6 +596,8 @@ export const supabaseServices: Services = {
                 badges: (badges.data ?? []).flatMap((item) => (item.badges ? [toBadge(item.badges)] : [])),
                 hubbe: row.hubbe_nickname ? { nickname: row.hubbe_nickname, motto: row.hubbe_motto ?? "", isVerified: Boolean(row.hubbe_verified) } : null,
                 isSuspended: Boolean(row.is_suspended),
+                profileBg: row.profile_bg ?? null,
+                profilePanelBg: row.profile_panel_bg ?? null,
             } satisfies Profile;
         },
         async listAllBadges() {
@@ -478,6 +617,18 @@ export const supabaseServices: Services = {
                 .eq("id", user.id);
             if (error) {
                 throw friendlyError(error, "Não foi possível salvar a cor agora.");
+            }
+        },
+        async updateProfileTheme(userId, theme) {
+            const user = await requireUser();
+            if (user.id !== userId) {
+                throw new Error("Você só pode alterar o próprio perfil.");
+            }
+            const supabase = await createSupabaseServerClient();
+            // O trigger guard_profile_bg recusa a cor se a recompensa suprema não estiver desbloqueada.
+            const { error } = await supabase.from("profiles").update({ profile_bg: theme.background, profile_panel_bg: theme.panel }).eq("id", user.id);
+            if (error) {
+                throw friendlyError(error, "Não foi possível salvar o fundo agora.");
             }
         },
         async updateLikeStyle(userId, style) {
@@ -557,7 +708,12 @@ export const supabaseServices: Services = {
                 nickColor: row.nick_color as NickColor,
                 nickPaint: paintOf(row.nick_color, row.nick_color_from, row.nick_color_to),
                 avatarUrl: storageUrl("profile-media", row.avatar_path),
-                rewards: { solidColor: rewardIds.has("color_custom"), glowColor: rewardIds.has("color_glow"), gradientColor: rewardIds.has("color_gradient") },
+                rewards: {
+                    solidColor: rewardIds.has("color_custom"),
+                    glowColor: rewardIds.has("color_glow"),
+                    gradientColor: rewardIds.has("color_gradient"),
+                    profileBackground: rewardIds.has("profile_background"),
+                },
                 likeStyle: row.like_style as LikeStyle,
                 superLikesLeft: Number(superLeft.data ?? 0),
                 role: row.role as Role,
@@ -571,7 +727,7 @@ export const supabaseServices: Services = {
             const supabase = await createSupabaseServerClient();
             const { data: rows, error } = await supabase
                 .from("posts")
-                .select("id, title, body, category, status, submitted_at, is_anonymous, author_id, reply_to_id")
+                .select("id, title, body, category, status, submitted_at, is_anonymous, author_id, reply_to_id, quote_of_id")
                 .in("status", ["new", "in_review"])
                 .order("submitted_at")
                 .limit(100);
@@ -583,22 +739,18 @@ export const supabaseServices: Services = {
                 return [];
             }
             const ids = posts.map((post) => post.id);
-            const replyIds = [...new Set(posts.map((post) => post.reply_to_id).filter((id): id is string => Boolean(id)))];
-            const [images, authors, replies] = await Promise.all([
+            const [images, authors, quoted, polls] = await Promise.all([
                 supabase.from("post_images").select("post_id, storage_path, width, height, alt, position").in("post_id", ids).order("position"),
                 // Só autores de posts COM perfil: anônimos não têm author_id para buscar.
                 supabase
                     .from("profiles")
                     .select("id, nickname")
                     .in("id", posts.filter((post) => !post.is_anonymous && post.author_id).map((post) => post.author_id as string)),
-                replyIds.length > 0
-                    ? supabase.from("public_posts").select("id, slug, title, body, author_nickname, is_anonymous").in("id", replyIds)
-                    : Promise.resolve({ data: [] as { id: string | null; slug: string | null; title: string | null; body: string | null; author_nickname: string | null; is_anonymous: boolean | null }[] }),
+                quotedSummaries(supabase, posts.flatMap((post) => [post.reply_to_id, post.quote_of_id])),
+                supabase.from("poll_options").select("post_id, position, label").in("post_id", ids).order("position"),
             ]);
             const nickById = new Map((authors.data ?? []).map((author) => [author.id, author.nickname]));
-            const replyById = new Map((replies.data ?? []).map((reply) => [reply.id, reply]));
             return posts.map((post) => {
-                const reply = post.reply_to_id ? replyById.get(post.reply_to_id) : undefined;
                 return {
                     id: post.id,
                     title: post.title,
@@ -616,15 +768,9 @@ export const supabaseServices: Services = {
                     authorNickname: post.is_anonymous ? null : (nickById.get(post.author_id ?? "") ?? "Conta excluída"),
                     status: post.status as QueueItem["status"],
                     submittedAt: post.submitted_at,
-                    replyTo:
-                        reply && reply.slug
-                            ? {
-                                  id: reply.id as string,
-                                  slug: reply.slug,
-                                  authorLabel: reply.is_anonymous ? "Anônimo" : `@${reply.author_nickname ?? ""}`,
-                                  excerpt: (reply.title ?? reply.body ?? "").slice(0, 90),
-                              }
-                            : null,
+                    replyTo: (post.reply_to_id && quoted.get(post.reply_to_id)) || null,
+                    quoteOf: (post.quote_of_id && quoted.get(post.quote_of_id)) || null,
+                    pollOptions: (polls.data ?? []).filter((option) => option.post_id === post.id).map((option) => option.label),
                 };
             });
         },
@@ -665,6 +811,34 @@ export const supabaseServices: Services = {
                 }))
                 .sort((a, b) => b.reportCount - a.reportCount);
         },
+        async listPostReports() {
+            const supabase = await createSupabaseServerClient();
+            const { data: reports, error } = await supabase.from("post_reports").select("post_id").is("resolved_at", null).limit(500);
+            if (error) {
+                throw friendlyError(error, "Não foi possível carregar as denúncias.");
+            }
+            const counts = new Map<string, number>();
+            for (const report of reports ?? []) {
+                counts.set(report.post_id, (counts.get(report.post_id) ?? 0) + 1);
+            }
+            if (counts.size === 0) {
+                return [];
+            }
+            const { data: posts } = await supabase.from("posts").select("id, slug, title, body, author_id").in("id", [...counts.keys()]);
+            const list = posts ?? [];
+            const authorIds = list.map((post) => post.author_id).filter((id): id is string => Boolean(id));
+            const { data: authors } = authorIds.length > 0 ? await supabase.from("profiles").select("id, nickname").in("id", authorIds) : { data: [] };
+            const nickById = new Map((authors ?? []).map((author) => [author.id, author.nickname]));
+            return list
+                .map((post) => ({
+                    postId: post.id,
+                    postSlug: post.slug,
+                    postExcerpt: (post.title ?? post.body ?? "").slice(0, 140),
+                    postAuthor: post.author_id ? (nickById.get(post.author_id) ?? "Conta excluída") : null,
+                    reportCount: counts.get(post.id) ?? 0,
+                }))
+                .sort((a, b) => b.reportCount - a.reportCount);
+        },
         async listLog() {
             const supabase = await createSupabaseServerClient();
             const { data: rows, error } = await supabase
@@ -701,6 +875,14 @@ export const supabaseServices: Services = {
         async resolveReport(commentId, remove) {
             assertUuid(commentId, "Comentário");
             await callModeration("resolve_comment_reports", { p_comment: commentId, p_remove: remove }, "Não foi possível resolver a denúncia agora.");
+        },
+        async dismissPostReports(postId) {
+            assertUuid(postId, "Publicação");
+            await callModeration("dismiss_post_reports", { p_post: postId }, "Não foi possível resolver a denúncia agora.");
+        },
+        async deletePost(postId) {
+            assertUuid(postId, "Publicação");
+            await callModeration("delete_post", { p_post: postId }, "Não foi possível apagar a publicação agora.");
         },
         async createLeak(input) {
             const supabase = await createSupabaseServerClient();
@@ -969,7 +1151,7 @@ function toTeamMember(row: {
 
 /** Chama uma função de moderação do banco com a sessão da equipe (ela mesma confere o papel). */
 async function callModeration(
-    fn: "moderate_post" | "undo_moderation" | "resolve_comment_reports",
+    fn: "moderate_post" | "undo_moderation" | "resolve_comment_reports" | "dismiss_post_reports" | "delete_post",
     args: Record<string, unknown>,
     fallback: string,
 ) {

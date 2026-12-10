@@ -1,0 +1,111 @@
+/* ---------- Block: options-menu (⋯) ---------- */
+.options-menu {
+    position: relative;
+}
+
+.options-menu__toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--touch-target);
+    height: var(--touch-target);
+    /* Área de toque de 48px sem empurrar a linha (cabeçalho do post ou do comentário) para baixo. */
+    margin-top: -12px;
+    margin-bottom: -12px;
+    border: 0;
+    border-radius: var(--radius-circle);
+    background-color: transparent;
+    color: var(--color-text);
+    cursor: pointer;
+    transition: color var(--transition-hover);
+}
+
+/* Ícone de ação: hover azul com balão de texto (mesmo padrão de comentar/repostar). */
+.options-menu__toggle:hover {
+    color: var(--color-accent);
+}
+
+.options-menu__panel {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 220px;
+    max-width: 280px;
+    padding: var(--space-1);
+    border: var(--border-width) solid var(--color-divider);
+    border-radius: var(--radius);
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-raised);
+}
+
+.options-menu__panel[hidden] {
+    display: none;
+}
+
+.options-menu__item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    width: 100%;
+    min-height: var(--touch-target);
+    padding: 0 var(--space-3);
+    border: 0;
+    border-radius: var(--radius-small);
+    background-color: transparent;
+    color: var(--color-text);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+    text-align: left;
+    cursor: pointer;
+    transition: color var(--transition-hover);
+}
+
+.options-menu__item:hover {
+    color: var(--color-text-hover);
+}
+
+.options-menu__item--danger {
+    color: var(--color-danger-text);
+}
+
+/* Perigo continua vermelho no hover; o sublinhado marca a interação. */
+.options-menu__item--danger:hover {
+    color: var(--color-danger-text);
+    text-decoration: underline;
+}
+
+.options-menu__note {
+    padding: var(--space-2) var(--space-3);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+}
+
+.options-menu__note--success {
+    color: var(--color-success-text);
+}
+
+.options-menu__note--error {
+    color: var(--color-danger-text);
+}
+
+.options-menu__confirm {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-2);
+}
+
+.options-menu__confirm-text {
+    color: var(--color-text);
+    font-size: var(--font-size-sm);
+}
+
+.options-menu__confirm-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}

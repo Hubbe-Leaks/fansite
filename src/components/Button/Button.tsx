@@ -13,6 +13,11 @@ type BaseProps = {
     isLoading?: boolean;
     /** Desativa sem remover do foco (aria-disabled), para a legenda continuar acessível. */
     isDisabled?: boolean;
+    /**
+     * Estado selecionado (botão de alternar ou opção ativa). Em <button> vira aria-pressed;
+     * em link vira aria-current="page". Sem a prop, o botão não é de alternar.
+     */
+    isSelected?: boolean;
     icon?: ReactNode;
     className?: string;
     children: ReactNode;
@@ -50,7 +55,7 @@ export function buildButtonClassName({
 }
 
 export function Button(props: ButtonProps) {
-    const { variant, size, fullWidth, isLoading, isDisabled, icon, className, children, ...rest } = props;
+    const { variant, size, fullWidth, isLoading, isDisabled, isSelected, icon, className, children, ...rest } = props;
     const classes = buildButtonClassName({ variant, size, fullWidth, isLoading, className });
 
     const content = (
@@ -70,7 +75,7 @@ export function Button(props: ButtonProps) {
 
     if (rest.href !== undefined) {
         return (
-            <Link {...(rest as ButtonAsLink)} className={classes}>
+            <Link {...(rest as ButtonAsLink)} className={classes} aria-current={isSelected ? "page" : undefined}>
                 {content}
             </Link>
         );
@@ -93,6 +98,7 @@ export function Button(props: ButtonProps) {
             type={type}
             className={classes}
             aria-disabled={blocked || undefined}
+            aria-pressed={isSelected}
             aria-busy={isLoading || undefined}
             onClick={handleClick}
         >

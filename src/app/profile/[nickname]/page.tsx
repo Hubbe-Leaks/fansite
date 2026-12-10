@@ -1,3 +1,12 @@
+import { InfoTip } from "@/components/InfoTip/InfoTip";
+import { profileThemeStyle } from "@/lib/profileTheme";
+import { ProfileBackgroundPicker } from "@/components/ProfileBackgroundPicker/ProfileBackgroundPicker";
+import { SUPER_LIKES_ENABLED } from "@/lib/constants";
+import { EditableImage } from "@/components/EditableImage/EditableImage";
+import { InlineEditor } from "@/components/InlineEditor/InlineEditor";
+import { LikeStylePicker } from "@/components/LikeStylePicker/LikeStylePicker";
+import { NickColorPicker } from "@/components/NickColorPicker/NickColorPicker";
+import { MySubmissions } from "@/components/MySubmissions/MySubmissions";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Avatar } from "@/components/Avatar/Avatar";
@@ -6,9 +15,8 @@ import { Icon } from "@/components/Icon/Icon";
 import { JsonLd } from "@/components/JsonLd/JsonLd";
 import { NickName } from "@/components/NickName/NickName";
 import { PostCard } from "@/components/PostCard/PostCard";
-import { ProfileEditor } from "@/components/ProfileEditor/ProfileEditor";
 import { Tag } from "@/components/Tag/Tag";
-import { likeStyleIconUrl, nickRewardIconUrl } from "@/lib/badgeIcons";
+import { likeStyleIconUrl, nickRewardIconUrl, profileThemeIconUrl } from "@/lib/badgeIcons";
 import { LIKE_STYLE_OPTIONS } from "@/lib/constants";
 import { formatDate, formatNumber } from "@/lib/format";
 import { absoluteUrl, DEFAULT_OG_IMAGE } from "@/lib/seo";
@@ -20,8 +28,16 @@ import "./profile.css";
 const TIER_ORDER: Record<BadgeTier, number> = { gold: 0, silver: 1, bronze: 2 };
 
 /** Recompensas desbloqueadas, em texto e com ícone (só aparecem as que a conta já tem). */
-function unlockedRewards(profile: Profile): { label: string; iconUrl: string | null }[] {
-    const list: { label: string; iconUrl: string | null }[] = [];
+function unlockedRewards(profile: Profile): { label: string; iconUrl: string | null; info?: string }[] {
+    const list: { label: string; iconUrl: string | null; info?: string }[] = [];
+    // Recompensa suprema (só a dona vê as próprias recompensas; para os outros, a cor de fundo já é a prova).
+    if (profile.rewards.profileBackground || profile.profileBg) {
+        list.push({
+            label: "Tema do perfil",
+            iconUrl: profileThemeIconUrl(),
+            info: "Recompensa suprema: libera a cor de fundo da página e dos blocos do perfil. Vem com a coleção completa de insígnias.",
+        });
+    }
     if (profile.rewards.gradientColor) {
         list.push({ label: "Nick gradiente", iconUrl: nickRewardIconUrl("gradient") });
     } else if (profile.rewards.glowColor) {
@@ -38,11 +54,10 @@ function unlockedRewards(profile: Profile): { label: string; iconUrl: string | n
 
 interface ProfilePageProps {
     params: Promise<{ nickname: string }>;
-    searchParams: Promise<{ edit?: string }>;
 }
 
-export async function generateMetadata({ params, searchParams }: ProfilePageProps): Promise<Metadata> {
-    const [{ nickname }, { edit }] = await Promise.all([params, searchParams]);
+export async function generateMetadata({ params }: ProfilePageProps): Promise<Metadata> {
+    const { nickname } = await params;
     const profile = await services.profiles.getByNickname(decodeURIComponent(nickname));
     if (!profile) {
         return { title: "Perfil não encontrado" };
@@ -57,8 +72,8 @@ export async function generateMetadata({ params, searchParams }: ProfilePageProp
         title,
         description,
         alternates: { canonical: url },
-        // A tela de edição (?edit=1) é a mesma página; perfil suspenso não aparece na busca.
-        robots: edit || profile.isSuspended ? { index: false, follow: true } : undefined,
+        // Perfil suspenso não aparece na busca.
+        robots: profile.isSuspended ? { index: false, follow: true } : undefined,
         openGraph: {
             title,
             description,
@@ -71,8 +86,8 @@ export async function generateMetadata({ params, searchParams }: ProfilePageProp
     };
 }
 
-export default async function ProfilePage({ params, searchParams }: ProfilePageProps) {
-    const [{ nickname }, { edit }] = await Promise.all([params, searchParams]);
+export default async function ProfilePage({ params }: ProfilePageProps) {
+    const { nickname } = await params;
     const profile = await services.profiles.getByNickname(decodeURIComponent(nickname));
     if (!profile) {
         notFound();
@@ -80,12 +95,19 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
 
     const [viewer, posts] = await Promise.all([services.auth.getViewer(), services.posts.listByAuthor(profile.id)]);
     const isOwner = viewer?.id === profile.id;
+    // "Em análise" e o total de insígnias (progresso da recompensa suprema): só no próprio perfil.
+    const [submissions, totalBadges] = isOwner
+        ? await Promise.all([services.posts.listMySubmissions(), services.profiles.listAllBadges().then((all) => all.length)])
+        : [[], 0];
     const sortedBadges = [...profile.badges].sort((a, b) => TIER_ORDER[a.tier] - TIER_ORDER[b.tier]);
-    const topTier = sortedBadges[0]?.tier ?? "none";
     const rewards = unlockedRewards(profile);
 
     return (
-        <section className="profile">
+        <section
+            className="profile"
+            // Recompensa suprema (tema do perfil, como a Steam): fundo tingido e cor dos blocos com texto legível.
+            style={profileThemeStyle(profile.profileBg, profile.profilePanelBg)}
+        >
             <JsonLd
                 data={{
                     "@context": "https://schema.org",
@@ -109,7 +131,23 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
             <div className="profile__container">
                 <header className="profile__hero">
                     <div className="profile__banner">
-                        {profile.bannerUrl && (
+                        {isOwner ? (
+                            <EditableImage kind="banner" hasImage={Boolean(profile.bannerUrl)}>
+                                {profile.bannerUrl && (
+                                    // eslint-disable-next-line @next/next/no-img-element -- WebP 1500×500 já otimizado no envio
+                                    <img
+                                        className="profile__banner-image"
+                                        src={profile.bannerUrl}
+                                        width={1500}
+                                        height={500}
+                                        alt=""
+                                        fetchPriority="high"
+                                        decoding="async"
+                                    />
+                                )}
+                            </EditableImage>
+                        ) : (
+                            profile.bannerUrl && (
                             // eslint-disable-next-line @next/next/no-img-element -- WebP 1500×500 já otimizado no envio
                             <img
                                 className="profile__banner-image"
@@ -120,22 +158,46 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
                                 fetchPriority="high"
                                 decoding="async"
                             />
+                            )
                         )}
                     </div>
                     <div className="profile__card">
                         <div className="profile__avatar">
-                            <Avatar
-                                nickname={profile.nickname}
-                                color={profile.nickColor}
-                                paint={profile.nickPaint}
-                                imageUrl={profile.avatarUrl}
-                                size="xl"
-                            />
+                            {isOwner ? (
+                                <EditableImage kind="avatar" hasImage={Boolean(profile.avatarUrl)}>
+                                    <Avatar nickname={profile.nickname} color={profile.nickColor} paint={profile.nickPaint} imageUrl={profile.avatarUrl} size="xl" />
+                                </EditableImage>
+                            ) : (
+                                <Avatar nickname={profile.nickname} color={profile.nickColor} paint={profile.nickPaint} imageUrl={profile.avatarUrl} size="xl" />
+                            )}
                         </div>
                         <div className="profile__identity">
-                            <h1 className="profile__name">
-                                <NickName nickname={profile.nickname} color={profile.nickColor} paint={profile.nickPaint} role={profile.role} />
-                            </h1>
+                            <div className="profile__name-row">
+                                <h1 className="profile__name">
+                                    <NickName nickname={profile.nickname} color={profile.nickColor} paint={profile.nickPaint} role={profile.role} />
+                                </h1>
+                                {isOwner && viewer && (
+                                    <InlineEditor label="Editar cor do nick">
+                                        <NickColorPicker viewer={viewer} />
+                                    </InlineEditor>
+                                )}
+                                {isOwner && viewer && (
+                                    <InlineEditor label="Editar tema do perfil" icon="sparkle">
+                                        <ProfileBackgroundPicker
+                                            isUnlocked={viewer.rewards.profileBackground}
+                                            background={profile.profileBg}
+                                            panel={profile.profilePanelBg}
+                                            badgeCount={profile.badges.length}
+                                            totalBadges={totalBadges}
+                                        />
+                                    </InlineEditor>
+                                )}
+                                {isOwner && SUPER_LIKES_ENABLED && (
+                                    <InlineEditor label="Editar curtida personalizada">
+                                        <LikeStylePicker current={profile.likeStyle} badgeCount={profile.badges.length} />
+                                    </InlineEditor>
+                                )}
+                            </div>
                             {profile.hubbe?.motto && <p className="profile__motto">“{profile.hubbe.motto}”</p>}
                             <ul className="profile__meta">
                                 <li className="profile__meta-item">
@@ -151,23 +213,16 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
                                 )}
                             </ul>
                         </div>
-                        {/* Contador de insígnias no lugar do "nível" dos perfis de jogo; a borda segue a melhor insígnia. */}
-                        <p className={`profile__level profile__level--${topTier}`}>
-                            <span className="profile__level-value">{formatNumber(profile.badges.length)}</span>
-                            <span className="profile__level-label">{profile.badges.length === 1 ? "insígnia" : "insígnias"}</span>
-                        </p>
+                        {/* Insígnias no espaço livre à direita do card (antes ficavam num painel da lateral). */}
+                        <div className="profile__badges">
+                            <h2 className="visually-hidden">
+                                Insígnias ({formatNumber(profile.badges.length)})
+                            </h2>
+                            <BadgeShowcase badges={sortedBadges} label={`Insígnias de @${profile.nickname}`} align="end" />
+                        </div>
                     </div>
                 </header>
 
-                {isOwner && viewer && (
-                    <ProfileEditor
-                        viewer={viewer}
-                        bannerUrl={profile.bannerUrl}
-                        likeStyle={profile.likeStyle}
-                        badgeCount={profile.badges.length}
-                        initialOpen={edit === "1"}
-                    />
-                )}
 
                 <div className="profile__layout">
                     <aside className="profile__aside" aria-label={`Sobre @${profile.nickname}`}>
@@ -189,11 +244,6 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
                             </dl>
                         </div>
 
-                        <div className="profile__panel">
-                            <h2 className="profile__panel-title">Vitrine de insígnias</h2>
-                            <BadgeShowcase badges={sortedBadges} label={`Insígnias de @${profile.nickname}`} />
-                        </div>
-
                         {rewards.length > 0 && (
                             <div className="profile__panel">
                                 <h2 className="profile__panel-title">Recompensas</h2>
@@ -209,6 +259,7 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
                                                 </span>
                                             )}
                                             {reward.label}
+                                            {reward.info && <InfoTip text={reward.info} label={`Mais sobre ${reward.label}`} />}
                                         </li>
                                     ))}
                                 </ul>
@@ -231,6 +282,7 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
                     </aside>
 
                     <div className="profile__main">
+                        {isOwner && <MySubmissions submissions={submissions} />}
                         <h2 className="profile__section-title">
                             Publicações com perfil <span className="profile__count">{formatNumber(posts.length)}</span>
                         </h2>

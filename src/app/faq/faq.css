@@ -68,7 +68,7 @@
 
 .faq__count {
     padding: var(--space-3) var(--space-4);
-    border-radius: var(--radius);
+    border-radius: var(--radius-small);
     background-color: var(--color-surface);
     color: var(--color-text-muted);
     font-size: var(--font-size-sm);

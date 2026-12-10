@@ -142,6 +142,17 @@ function QueueCard({ item, onResolved }: { item: QueueItem; onResolved: (item: Q
             </header>
 
             {item.replyTo && <QuotedPost quote={item.replyTo} />}
+            {item.quoteOf && <QuotedPost quote={item.quoteOf} kind="quote" />}
+            {item.pollOptions.length > 0 && (
+                <div className="queue-card__poll">
+                    <p className="queue-card__poll-title">Enquete</p>
+                    <ol className="queue-card__poll-options">
+                        {item.pollOptions.map((option) => (
+                            <li key={option}>{option}</li>
+                        ))}
+                    </ol>
+                </div>
+            )}
             {item.title && <h2 className="queue-card__title">{item.title}</h2>}
 
             {mode === "edit" ? (

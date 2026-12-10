@@ -25,7 +25,7 @@
 
 /* Hover: texto cinza (o azul fica reservado para a categoria atual). */
 .category-nav__link:hover {
-    color: var(--color-text-muted);
+    color: var(--color-text-hover);
 }
 
 /* Categoria atual: texto azul (mesmo padrão do cabeçalho; o traço embaixo é só do cabeçalho). */
@@ -62,23 +62,20 @@
     display: flex;
     align-items: center;
     gap: var(--space-3);
-    min-height: 48px;
+    /* 43px no total (borda incluída, box-sizing: border-box). */
+    height: 43px;
     padding: 0 var(--space-4);
     /* Borda fina mantida para o campo se destacar do fundo da página (WCAG 1.4.11, mínimo 3:1). */
     border: var(--border-width) solid var(--color-border-input);
-    border-radius: var(--radius);
+    border-radius: var(--radius-small);
     background-color: var(--color-surface);
     cursor: text;
     transition: border-color var(--transition-hover);
 }
 
-.feed-search:hover {
-    border-color: var(--color-text-muted);
-}
-
+/* Selecionado (clique): borda azul. Pelo Tab: laranja (regra global em base.css). Sem anel por fora. */
 .feed-search:focus-within {
-    outline: var(--focus-ring-width) solid var(--color-focus);
-    outline-offset: var(--focus-ring-offset);
+    border-color: var(--color-accent);
 }
 
 .feed-search__label {
@@ -95,7 +92,7 @@
 .feed-search__input {
     flex: 1 1 0;
     min-width: 0;
-    min-height: var(--touch-target);
+    height: 100%;
     padding: 0;
     border: 0;
     background-color: transparent;

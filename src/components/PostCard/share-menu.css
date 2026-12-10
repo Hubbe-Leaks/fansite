@@ -16,7 +16,7 @@
     border: 0;
     border-radius: var(--radius);
     background-color: transparent;
-    color: var(--color-text-muted);
+    color: var(--color-text);
     font-family: inherit;
     font-size: var(--font-size-sm);
     cursor: pointer;
@@ -24,6 +24,16 @@
 }
 
 .share-menu__toggle:hover {
+    color: var(--color-text-hover);
+}
+
+/* Já repostado: azul + ícone de check (sinal além da cor). */
+.share-menu__toggle--active {
+    color: var(--color-accent);
+}
+
+/* Repostar: hover azul como o comentar (o Compartilhar segue o hover cinza dos terciários). */
+.share-menu__toggle--repost:hover {
     color: var(--color-accent);
 }
 
@@ -71,7 +81,7 @@
     min-height: var(--touch-target);
     padding: var(--space-2) var(--space-3);
     border: 0;
-    border-radius: var(--radius);
+    border-radius: var(--radius-small);
     background-color: transparent;
     color: var(--color-text);
     font-family: inherit;
@@ -79,11 +89,11 @@
     text-align: left;
     text-decoration: none;
     cursor: pointer;
-    transition: background-color var(--transition-hover);
+    transition: color var(--transition-hover);
 }
 
 .share-menu__item:hover {
-    background-color: var(--color-surface-raised);
+    color: var(--color-text-hover);
 }
 
 .share-menu__item-icon {
@@ -110,6 +120,10 @@
     color: var(--color-success-text);
     font-size: var(--font-size-xs);
     font-weight: var(--font-weight-bold);
+}
+
+.share-menu__status--error {
+    color: var(--color-danger-text);
 }
 
 /* Tablet — 768px: com espaço, mostra o texto "Compartilhar" ao lado do ícone. */

@@ -1,150 +1,158 @@
+/* ---------- Block: post-composer (publicar) ----------
+   Compacto: avatar + texto; barra com ícones (imagem, enquete, emoji), categoria,
+   liga/desliga do Anônimo e Publicar. Canto reto, como as linhas do feed. */
 .post-composer {
     display: flex;
     flex-direction: column;
 }
 
-/* Caixa de publicação no topo da timeline (canto reto, como as linhas do feed).
-   Três etapas separadas por divisórias: Escreva → Como aparecer → Revise e publique. */
 .post-composer__form {
     display: flex;
     flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border-bottom: var(--border-width) solid var(--color-divider);
     border-radius: var(--radius-flat);
     background-color: transparent;
 }
 
-.post-composer__step {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-    padding: var(--space-4);
-    border-bottom: var(--border-width) solid var(--color-divider);
-}
-
-.post-composer__form[hidden] {
-    display: none;
-}
-
-/* ---------- Estado recolhido (padrão): só um campo e atalhos ---------- */
-.post-composer__collapsed {
+/* Avatar + campo de texto. */
+.post-composer__main {
     display: grid;
     grid-template-columns: var(--timeline-avatar) minmax(0, 1fr);
+    align-items: flex-start;
     gap: var(--space-3);
-    padding: var(--space-4);
 }
 
-.post-composer__collapsed-main {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    min-width: 0;
-}
-
-.post-composer__trigger {
-    width: 100%;
-    min-height: var(--touch-target);
-    padding: 0 var(--space-4);
-    border: var(--border-width) solid var(--color-border-input);
-    border-radius: var(--radius);
-    background-color: var(--color-bg);
-    color: var(--color-text-muted);
-    font-size: var(--font-size-sm);
-    text-align: left;
-    cursor: text;
-    transition:
-        border-color var(--transition-hover),
-        background-color var(--transition-hover);
-}
-
-.post-composer__trigger:hover {
-    border-color: var(--color-accent);
-    background-color: var(--color-surface-raised);
-}
-
-.post-composer__quick-actions {
+/* Barra: ferramentas à esquerda, Anônimo + Publicar à direita; quebra de linha no celular. */
+.post-composer__toolbar {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
     gap: var(--space-2);
 }
 
-.post-composer__quick {
-    display: inline-flex;
+.post-composer__tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0;
+}
+
+.post-composer__submit {
+    display: flex;
     align-items: center;
     gap: var(--space-2);
-    min-height: var(--touch-target);
-    padding: 0 var(--space-3);
+    margin-left: auto;
+}
+
+/* Ícone de ferramenta: botão sem fundo; hover muda só a cor do ícone. */
+.post-composer__tool {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--touch-target);
+    height: var(--touch-target);
+    /* Sem o padding padrão do <button>: o ícone mantém os 22px mesmo no botão de 24px. */
+    padding: 0;
     border: 0;
     border-radius: var(--radius);
     background-color: transparent;
-    color: var(--color-text-muted);
-    font-size: var(--font-size-sm);
-    font-weight: var(--font-weight-bold);
+    color: var(--color-text);
     cursor: pointer;
     transition: color var(--transition-hover);
 }
 
-.post-composer__quick:hover {
+/* Ícone de ação: hover azul com balão de texto (mesmo padrão de comentar/repostar). */
+.post-composer__tool:hover {
     color: var(--color-accent);
 }
 
-/* Barra do formulário aberto: título + Recolher. */
-.post-composer__bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-3);
-    padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
-    border-bottom: var(--border-width) solid var(--color-divider);
+/* O input de arquivo fica escondido dentro do rótulo: o foco por Tab aparece no ícone. */
+.post-composer__tool:focus-within {
+    outline: var(--focus-ring-width) solid var(--color-focus);
+    outline-offset: var(--focus-ring-offset);
 }
 
-.post-composer__bar-title {
-    font-family: var(--font-family-heading);
-    color: var(--color-text-muted);
+/* Enquete aberta: azul + aria-pressed (o editor da enquete aberto é o outro sinal). */
+.post-composer__tool--active {
+    color: var(--color-accent);
+}
+
+.post-composer__tool--disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+}
+
+/* ---------- Editor da enquete ---------- */
+.post-composer__poll {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-3);
+    border: var(--border-width) solid var(--color-divider);
+    border-radius: var(--radius);
+}
+
+.post-composer__poll-title {
+    padding: 0;
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-bold);
 }
 
-/* A última etapa encosta na borda do card: sem linha dupla. */
-.post-composer__step:last-child {
-    border-bottom: 0;
-}
-
-.post-composer__step-header {
+.post-composer__poll-row {
     display: flex;
     align-items: center;
-    gap: var(--space-3);
+    gap: var(--space-1);
 }
 
-.post-composer__step-number {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    width: 28px;
-    height: 28px;
-    border: var(--border-width-strong) solid var(--color-border-input);
-    border-radius: var(--radius-pill);
+.post-composer__poll-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: var(--touch-target);
+    padding: 0 var(--space-3);
+    border: var(--border-width) solid var(--color-border-input);
+    border-radius: var(--radius);
+    background-color: transparent;
     color: var(--color-text);
     font-size: var(--font-size-sm);
-    font-weight: var(--font-weight-bold);
+    transition: border-color var(--transition-hover);
 }
 
-.post-composer__step-number--done {
-    border-color: var(--color-primary);
-    background-color: var(--color-primary);
-    color: var(--color-on-primary);
+/* Selecionado (clique): borda azul. Pelo Tab: laranja (regra global em base.css). Sem anel por fora. */
+.post-composer__poll-input:focus {
+    outline: none;
+    border-color: var(--color-accent);
 }
 
-.post-composer__step-title {
-    font-family: var(--font-family-heading);
-    font-size: var(--font-size-md);
-    font-weight: var(--font-weight-bold);
+.post-composer__poll-input::placeholder {
+    color: var(--color-text-muted);
 }
 
-/* A legenda do fieldset vira o cabeçalho da etapa 2. */
-.post-composer__legend {
-    float: left;
-    width: 100%;
-    padding: 0;
+.post-composer__poll-remove {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: var(--touch-target);
+    height: var(--touch-target);
+    border: 0;
+    border-radius: var(--radius);
+    background-color: transparent;
+    color: var(--color-text-muted);
+    cursor: pointer;
+    transition: color var(--transition-hover);
+}
+
+.post-composer__poll-remove:hover {
+    color: var(--color-danger-text);
+}
+
+.post-composer__poll-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
 }
 
 .post-composer__reply {
@@ -169,34 +177,28 @@
     min-width: 0;
 }
 
-.post-composer__row {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-}
-
-.post-composer__label {
-    font-size: var(--font-size-sm);
-    font-weight: var(--font-weight-bold);
-}
-
 .post-composer__textarea {
     width: 100%;
-    min-height: 110px;
-    padding: var(--space-3);
+    min-height: var(--touch-target);
+    padding: 11px var(--space-3);
     border: var(--border-width) solid var(--color-border-input);
     border-radius: var(--radius);
-    background-color: var(--color-bg);
+    background-color: transparent;
+    color: var(--color-text);
     font-size: var(--font-size-sm);
-    resize: vertical;
+    line-height: 1.5;
+    resize: none;
+    transition: border-color var(--transition-hover);
+}
+
+/* Selecionado (clique): borda azul. Pelo Tab: laranja (regra global em base.css). Sem anel por fora. */
+.post-composer__textarea:focus {
+    outline: none;
+    border-color: var(--color-accent);
 }
 
 .post-composer__textarea::placeholder {
     color: var(--color-text-muted);
-}
-
-.post-composer__textarea:focus-visible {
-    border-color: var(--color-focus);
 }
 
 .post-composer__textarea--invalid {
@@ -204,45 +206,25 @@
 }
 
 .post-composer__select {
-    width: 100%;
     min-height: var(--touch-target);
+    max-width: 180px;
     padding: 0 var(--select-arrow-space) 0 var(--space-3);
     border: var(--border-width) solid var(--color-border-input);
     border-radius: var(--radius);
-    background-color: var(--color-bg);
+    background-color: transparent;
     color: var(--color-text);
+    font-size: var(--font-size-sm);
+    transition: border-color var(--transition-hover);
+}
+
+/* Selecionado (clique): borda azul. Pelo Tab: laranja (regra global em base.css). Sem anel por fora. */
+.post-composer__select:focus {
+    outline: none;
+    border-color: var(--color-accent);
 }
 
 .post-composer__select--invalid {
     border-color: var(--color-danger-text);
-}
-
-.post-composer__upload {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--space-2);
-    min-height: var(--touch-target);
-    padding: 0 var(--space-4);
-    border: var(--border-width-strong) dashed var(--color-border-input);
-    border-radius: var(--radius);
-    color: var(--color-accent);
-    font-weight: var(--font-weight-bold);
-    cursor: pointer;
-    transition:
-        border-color var(--transition-hover),
-        background-color var(--transition-hover);
-}
-
-.post-composer__upload:hover {
-    border-color: var(--color-accent);
-    background-color: var(--color-surface);
-}
-
-/* Foco do input escondido (dentro do rótulo) aparece no rótulo visível. */
-.post-composer__upload:focus-within {
-    outline: var(--focus-ring-width) solid var(--color-focus);
-    outline-offset: var(--focus-ring-offset);
 }
 
 .post-composer__thumbs {
@@ -272,25 +254,18 @@
     width: 32px;
     height: 32px;
     border: var(--border-width-strong) solid var(--color-bg);
-    border-radius: var(--radius-pill);
+    border-radius: var(--radius-small);
     background-color: var(--color-inverse-bg);
     color: var(--color-inverse-text);
     cursor: pointer;
 }
 
-.post-composer__mode-options {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--space-3);
-}
-
 .post-composer__notice {
     display: flex;
-    gap: var(--space-3);
-    padding: var(--space-3) var(--space-4);
-    border-left: 4px solid var(--color-success-text);
-    border-radius: var(--radius);
-    background-color: var(--color-surface);
+    align-items: flex-start;
+    gap: var(--space-2);
+    /* Sem fundo nem barra: o destaque é o título em negrito na cor da marca. */
+    animation: post-composer-notice-in 320ms ease-out;
 }
 
 .post-composer__notice-icon {
@@ -302,12 +277,7 @@
     font-size: var(--font-size-sm);
 }
 
-/* Aviso do código anônimo: borda e ícone laranja (cor de alerta da marca) para se destacar do aviso de anonimato. */
-.post-composer__notice--code {
-    border-left-color: var(--color-secondary-text);
-    background-color: var(--color-surface-raised);
-}
-
+/* Anônimo: título e ícone laranja (cor de alerta da marca). */
 .post-composer__notice-icon--code {
     color: var(--color-secondary-text);
 }
@@ -317,72 +287,13 @@
     font-weight: var(--font-weight-bold);
 }
 
-.post-composer__preview {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
+/* Com perfil: título e ícone azuis (depois da regra base para valer). */
+.post-composer__notice-title--profile {
+    color: var(--color-accent);
 }
 
-.post-composer__preview-title {
-    color: var(--color-text-muted);
-    font-size: var(--font-size-sm);
-    font-weight: var(--font-weight-bold);
-}
-
-.post-composer__preview-card {
-    display: grid;
-    grid-template-columns: var(--timeline-avatar) minmax(0, 1fr);
-    gap: var(--space-3);
-    padding: var(--space-3);
-    border: var(--border-width) dashed var(--color-border-input);
-    border-radius: var(--radius);
-    background-color: var(--color-surface);
-}
-
-.post-composer__preview-content {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-    min-width: 0;
-}
-
-.post-composer__preview-header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2);
-}
-
-.post-composer__preview-anonymous {
-    font-weight: var(--font-weight-bold);
-}
-
-.post-composer__preview-body {
-    white-space: pre-line;
-    overflow-wrap: anywhere;
-}
-
-.post-composer__placeholder {
-    padding: var(--space-4);
-    border: var(--border-width) dashed var(--color-border-input);
-    border-radius: var(--radius);
-    color: var(--color-text-muted);
-    font-size: var(--font-size-sm);
-    text-align: center;
-}
-
-/* Aviso da moderação em uma linha, logo acima do botão Publicar (alinhados à direita). */
-.post-composer__actions {
-    align-items: flex-start;
-    gap: var(--space-2);
-    flex-direction: column;
-    display: flex;
-}
-
-.post-composer__review-note {
-    color: var(--color-text-muted);
-    font-size: var(--font-size-sm);
-    text-align: right;
+.post-composer__notice-icon--profile {
+    color: var(--color-accent);
 }
 
 .post-composer__hint {
@@ -496,90 +407,49 @@
 }
 
 @media (min-width: 768px) {
-    .post-composer__step {
-        padding: var(--space-5);
+    .post-composer__form {
+        padding: var(--space-4) var(--space-5);
     }
 
-    .post-composer__row {
-        flex-direction: row;
+    /* Espaçamento padronizado (~16px visíveis) entre todos os itens da barra:
+       ícones só do tamanho do desenho e o espaço vem do gap. No celular ficam com 48px de toque. */
+    .post-composer__tools {
+        gap: var(--space-4);
     }
 
-    .post-composer__mode-options {
-        grid-template-columns: repeat(2, 1fr);
+    .post-composer__tool {
+        width: 24px;
     }
 
-    /* Deslogado: só a opção Anônimo, ocupando a linha toda. */
-    .post-composer__mode-options--single {
-        grid-template-columns: 1fr;
+    /* O liga/desliga já tem 4px de respiro interno: 12px + 4px = mesmos ~16px até o Publicar. */
+    .post-composer__submit {
+        gap: var(--space-3);
     }
 
-    .post-composer__review-note {
-        white-space: nowrap;
+    /* Tablet/desktop (mouse): categoria mais fina e discreta. No celular fica com 48px de toque. */
+    .post-composer__select {
+        min-height: 34px;
+        padding-left: var(--space-2);
+        color: var(--color-text-muted);
     }
 }
 
-/* ---------- Block: publish-mode (opção de como publicar) ----------
-   Estado neutro: só contorno Cinza, nenhuma marcada (regra do projeto). */
-.publish-mode {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    min-height: 72px;
-    padding: var(--space-3);
-    border: var(--border-width-strong) solid var(--color-gray);
-    border-radius: var(--radius);
-    cursor: pointer;
-    transition:
-        border-color var(--transition-hover),
-        background-color var(--transition-hover);
+/* Entrada do aviso ao ligar/desligar o Anônimo: desliza e aparece (só opacity e transform). */
+@keyframes post-composer-notice-in {
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
-.publish-mode:hover {
-    border-color: var(--color-border-input);
-    background-color: var(--color-surface);
-}
-
-.publish-mode:focus-within {
-    outline: var(--focus-ring-width) solid var(--color-focus);
-    outline-offset: var(--focus-ring-offset);
-}
-
-.publish-mode--checked {
-    border-color: var(--color-accent);
-    background-color: var(--color-surface);
-}
-
-.publish-mode--checked:hover {
-    border-color: var(--color-accent);
-}
-
-.publish-mode__input {
-    width: 20px;
-    height: 20px;
-    margin: 0;
-    flex-shrink: 0;
-    accent-color: var(--color-accent);
-}
-
-.publish-mode__text {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    min-width: 0;
-}
-
-.publish-mode__title {
-    font-weight: var(--font-weight-bold);
-    overflow-wrap: anywhere;
-}
-
-.publish-mode__description {
-    color: var(--color-text-muted);
-    font-size: var(--font-size-xs);
-}
-
-/* Destaque do código na opção "Publicar como Anônimo". */
-.publish-mode__strong {
-    color: var(--color-secondary-text);
-    font-weight: var(--font-weight-bold);
+/* Quem prefere menos movimento: o aviso aparece direto. */
+@media (prefers-reduced-motion: reduce) {
+    .post-composer__notice {
+        animation: none;
+    }
 }

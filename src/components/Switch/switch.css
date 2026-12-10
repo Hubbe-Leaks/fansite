@@ -1,0 +1,63 @@
+/* ---------- Block: switch (liga/desliga) ---------- */
+/* Botão sem fundo. Trilho e bolinha usam a cor do texto (currentColor):
+   no hover só a cor muda, sem fundo. */
+.switch {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--touch-target);
+    padding: 0 var(--space-1);
+    border: 0;
+    border-radius: var(--radius);
+    background-color: transparent;
+    color: var(--color-text);
+    font-family: inherit;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+    cursor: pointer;
+    transition: color var(--transition-hover);
+}
+
+.switch:not([aria-disabled="true"]):hover {
+    color: var(--color-text-hover);
+}
+
+/* Ligado: texto, trilho e bolinha em azul. */
+.switch--on {
+    color: var(--color-accent);
+}
+
+.switch[aria-disabled="true"] {
+    cursor: not-allowed;
+    opacity: 0.45;
+}
+
+.switch__track {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    width: 40px;
+    height: 24px;
+    padding: 0 3px;
+    border: var(--border-width-strong) solid currentColor;
+    border-radius: var(--radius);
+}
+
+/* Desligado: bolinha vazada à esquerda. */
+.switch__thumb {
+    width: 14px;
+    height: 14px;
+    border: var(--border-width-strong) solid currentColor;
+    border-radius: var(--radius-circle);
+    transition: transform var(--transition-fast);
+}
+
+/* Ligado: bolinha cheia à direita (posição e preenchimento, não só a cor). */
+.switch__thumb--on {
+    background-color: currentColor;
+    transform: translateX(16px);
+}
+
+.switch__track--on {
+    border-color: currentColor;
+}

@@ -29,6 +29,12 @@ const PATHS = {
     home: "M4 11 12 4l8 7v9h-5v-6H9v6H4z",
     edit: "M4 20h4L19 9l-4-4L4 16zM14 6l4 4",
     more: "M5 12h.01M12 12h.01M19 12h.01",
+    trash: "M4 7h16M10 11v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3",
+    repost: "M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3",
+    send: "M22 2 11 13M22 2l-7 20-4-9-9-4z",
+    poll: "M4 20h16M7 16V10m5 6V5m5 11v-4",
+    plus: "M12 5v14M5 12h14",
+    smile: "M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18zM8.5 14.5s1.3 1.5 3.5 1.5 3.5-1.5 3.5-1.5M9 9.5h.01M15 9.5h.01",
     menu: "M4 7h16M4 12h16M4 17h16",
     // Redes sociais (traço simplificado)
     instagram: "M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zm5 13a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm5.5-9.5v.01",

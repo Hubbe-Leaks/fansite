@@ -73,7 +73,7 @@
     min-height: var(--touch-target);
     padding: 0 var(--space-3);
     border: 0;
-    border-radius: var(--radius);
+    border-radius: var(--radius-small);
     background-color: transparent;
     color: var(--color-text);
     font-size: var(--font-size-sm);
@@ -81,11 +81,11 @@
     text-align: left;
     text-decoration: none;
     cursor: pointer;
-    transition: background-color var(--transition-hover);
+    transition: color var(--transition-hover);
 }
 
 .user-menu__item:hover {
-    background-color: var(--color-surface-raised);
+    color: var(--color-text-hover);
 }
 
 .user-menu__item--danger {

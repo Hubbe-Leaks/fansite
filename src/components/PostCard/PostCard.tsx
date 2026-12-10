@@ -4,12 +4,14 @@ import { Avatar } from "@/components/Avatar/Avatar";
 import { Countdown } from "@/components/Countdown/Countdown";
 import { Icon } from "@/components/Icon/Icon";
 import { NickName } from "@/components/NickName/NickName";
+import { PostPoll } from "@/components/PostPoll/PostPoll";
 import { QuotedPost } from "@/components/QuotedPost/QuotedPost";
 import { Tag } from "@/components/Tag/Tag";
 import { CATEGORY_LABELS } from "@/lib/constants";
 import { formatDateTime, formatRelative, toExcerpt } from "@/lib/format";
 import type { Post, Viewer } from "@/types";
 import { PostActions } from "./PostActions";
+import { PostMenu } from "./PostMenu";
 import "./post-card.css";
 
 interface PostCardProps {
@@ -40,6 +42,17 @@ export function PostCard({ post, viewer, headingLevel = "h2", isDetail = false, 
 
     return (
         <article className={classes} id={isDetail ? undefined : `post-${post.id}`}>
+            {post.repostedBy && !isDetail && (
+                <p className="post-card__reposted">
+                    <Icon name="repost" size={16} />
+                    <span>
+                        <Link className="post-card__reposted-link" href={`/profile/${encodeURIComponent(post.repostedBy)}`}>
+                            @{post.repostedBy}
+                        </Link>{" "}
+                        repostou
+                    </span>
+                </p>
+            )}
             <div className="post-card__aside">
                 <Avatar nickname={post.author && !post.author.isDeleted ? post.author.nickname : null} color={post.author?.nickColor} paint={post.author?.nickPaint} imageUrl={post.author?.isDeleted ? null : post.author?.avatarUrl} />
             </div>
@@ -72,13 +85,16 @@ export function PostCard({ post, viewer, headingLevel = "h2", isDetail = false, 
                             )}
                         </time>
                     </div>
-                    <div className="post-card__tags">
-                        {post.isPinned && (
-                            <Tag variant="pinned" icon={<Icon name="pin" size={14} />}>
-                                Destaque
-                            </Tag>
-                        )}
-                        <Tag variant={post.category === "rare" ? "rare" : "category"}>{CATEGORY_LABELS[post.category]}</Tag>
+                    <div className="post-card__header-side">
+                        <div className="post-card__tags">
+                            {post.isPinned && (
+                                <Tag variant="pinned" icon={<Icon name="pin" size={14} />}>
+                                    Destaque
+                                </Tag>
+                            )}
+                            <Tag variant={post.category === "rare" ? "rare" : "category"}>{CATEGORY_LABELS[post.category]}</Tag>
+                        </div>
+                        <PostMenu postId={post.id} authorLabel={authorLabel} postAuthorId={post.author?.id ?? null} viewer={viewer} isDetail={isDetail} />
                     </div>
                 </header>
 
@@ -102,6 +118,10 @@ export function PostCard({ post, viewer, headingLevel = "h2", isDetail = false, 
                         <p className="post-card__body">{post.body}</p>
                     )}
                 </div>
+
+                {post.poll && !isTeaser && <PostPoll postId={post.id} slug={post.slug} poll={post.poll} isLoggedIn={viewer !== null} />}
+
+                {post.quoteOf && <QuotedPost quote={post.quoteOf} kind="quote" />}
 
                 {images.length > 0 && (
                     <ul className={`post-card__gallery post-card__gallery--${images.length}`}>
@@ -135,6 +155,8 @@ export function PostCard({ post, viewer, headingLevel = "h2", isDetail = false, 
                     viewerHasLiked={post.viewerHasLiked}
                     lastLike={post.lastLike}
                     updateCount={post.updateCount}
+                    repostCount={post.repostCount}
+                    viewerHasReposted={post.viewerHasReposted}
                     viewer={viewer}
                     isDetail={isDetail}
                 />

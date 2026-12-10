@@ -139,7 +139,7 @@
     width: var(--touch-target);
     height: var(--touch-target);
     border: var(--border-width) solid var(--color-border-input);
-    border-radius: var(--radius-pill);
+    border-radius: var(--radius);
     background-color: var(--color-surface-raised);
     color: var(--color-text);
     transition:

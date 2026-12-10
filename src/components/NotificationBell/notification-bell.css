@@ -18,11 +18,11 @@
     background-color: transparent;
     color: var(--color-text);
     cursor: pointer;
-    transition: background-color var(--transition-hover), color var(--transition-hover);
+    transition: color var(--transition-hover);
 }
 
 .notification-bell__toggle:hover {
-    background-color: var(--color-surface-raised);
+    color: var(--color-text-hover);
 }
 
 .notification-bell__toggle--open {
@@ -42,7 +42,7 @@
     height: 20px;
     padding: 0 4px;
     border: 2px solid var(--color-header-bg);
-    border-radius: var(--radius-pill);
+    border-radius: var(--radius-small);
     background-color: var(--color-secondary);
     color: var(--color-on-secondary);
     font-size: var(--font-size-xs);
@@ -94,7 +94,7 @@
 
 .notification-bell__new {
     padding: 2px var(--space-2);
-    border-radius: var(--radius-pill);
+    border-radius: var(--radius-small);
     background-color: var(--color-accent);
     color: var(--color-surface);
     font-size: var(--font-size-xs);
@@ -123,7 +123,7 @@
 }
 
 .notification-bell__text-button:hover {
-    color: var(--color-text);
+    color: var(--color-accent-hover);
 }
 
 .notification-bell__text-button:disabled {
@@ -157,14 +157,14 @@
     gap: var(--space-3);
     min-height: var(--touch-target);
     padding: var(--space-2) var(--space-3);
-    border-radius: var(--radius);
-    color: var(--color-text-muted);
+    border-radius: var(--radius-small);
+    color: var(--color-text);
     text-decoration: none;
-    transition: background-color var(--transition-hover);
+    transition: color var(--transition-hover);
 }
 
 .notification-bell__item:hover {
-    background-color: var(--color-surface-raised);
+    color: var(--color-text-hover);
 }
 
 /* Não lida: fundo destacado, título em negrito e bolinha (não depende só da cor). */
@@ -180,7 +180,7 @@
     flex-shrink: 0;
     width: 36px;
     height: 36px;
-    border-radius: var(--radius);
+    border-radius: var(--radius-small);
     background-color: color-mix(in srgb, var(--color-text-muted) 16%, transparent);
     color: var(--color-text-muted);
 }

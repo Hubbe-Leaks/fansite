@@ -1,0 +1,64 @@
+/* ---------- Block: bg-picker (recompensa suprema: fundo do perfil) ---------- */
+.bg-picker {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.bg-picker__group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: 0;
+    border: 0;
+}
+
+.bg-picker__legend {
+    padding: 0;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+}
+
+.bg-picker__hint {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+}
+
+.bg-picker__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.bg-picker__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+.bg-picker__status {
+    color: var(--color-success-text);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+}
+
+.bg-picker__status--error {
+    color: var(--color-danger-text);
+}
+
+/* Bloqueada: explica como desbloquear e mostra o progresso. */
+.bg-picker__locked {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+}
+
+.bg-picker__locked-icon {
+    flex-shrink: 0;
+    color: var(--color-secondary-text);
+}
+
+.bg-picker__locked-text {
+    font-size: var(--font-size-sm);
+}

@@ -44,8 +44,8 @@ export function SettingsPanel({ viewer }: SettingsPanelProps) {
                         <Icon name="info" size={18} className="settings-panel__note-icon" />
                         <span>
                             Foto, banner, cor do nick e curtida ficam no seu perfil.{" "}
-                            <Link className="settings-panel__link" href={`/profile/${encodeURIComponent(viewer.nickname)}?edit=1`}>
-                                Editar perfil
+                            <Link className="settings-panel__link" href={`/profile/${encodeURIComponent(viewer.nickname)}`}>
+                                Ir para o meu perfil
                             </Link>
                         </span>
                     </p>

@@ -5,6 +5,8 @@ import type {
     CalendarDate,
     Comment,
     CommentReport,
+    PostReport,
+    MySubmission,
     ModerationLogEntry,
     Post,
     Profile,
@@ -40,7 +42,9 @@ const placeholderImage = (id: string, alt: string) => ({
     alt,
 });
 
-export const mockPosts: Post[] = [
+type MockPostInput = Omit<Post, "quoteOf" | "repostCount" | "viewerHasReposted" | "repostedBy" | "poll"> & Partial<Post>;
+
+const rawPosts: MockPostInput[] = [
     {
         id: "p-1",
         slug: "novo-raro-chega-sexta",
@@ -162,7 +166,7 @@ export const mockPosts: Post[] = [
     },
 ];
 
-mockPosts.push({
+rawPosts.push({
     id: "p-7",
     slug: "fila-gigante-na-recepcao",
     title: "Fila gigante na recepção",
@@ -182,7 +186,7 @@ mockPosts.push({
     viewerHasLiked: false,
 });
 
-mockPosts.push({
+rawPosts.push({
     id: "p-8",
     slug: "quarto-neon-da-lenda",
     title: "Quarto destaque: Neon Arcade",
@@ -202,7 +206,7 @@ mockPosts.push({
     viewerHasLiked: false,
 });
 
-mockPosts.push({
+rawPosts.push({
     id: "p-9",
     slug: "evento-baile-de-mascaras-confirmado",
     title: "Baile de máscaras volta neste fim de semana",
@@ -221,6 +225,15 @@ mockPosts.push({
     lastLike: null,
     viewerHasLiked: false,
 });
+
+export const mockPosts: Post[] = rawPosts.map((post) => ({
+    quoteOf: null,
+    poll: null,
+    repostCount: 0,
+    viewerHasReposted: false,
+    repostedBy: null,
+    ...post,
+}));
 
 export const mockComments: Comment[] = [
     {
@@ -325,7 +338,7 @@ export const mockBadges: Badge[] = [
     { id: "b-veteran", name: "Veterano", description: "1 ano de conta", tier: "gold" },
 ];
 
-const NO_REWARDS = { solidColor: false, glowColor: false, gradientColor: false };
+const NO_REWARDS = { solidColor: false, glowColor: false, gradientColor: false, profileBackground: false };
 
 /** Perfis espelham os autores: a cor do nick vem do mesmo objeto, então trocar em um troca no outro. */
 function profileOf(
@@ -366,6 +379,8 @@ export const mockProfiles: Profile[] = [
         badges: [],
         hubbe: null,
         isSuspended: false,
+        profileBg: null,
+        profilePanelBg: null,
     }),
     profileOf(mockAuthors.duda, {
         rewards: NO_REWARDS,
@@ -375,15 +390,19 @@ export const mockProfiles: Profile[] = [
         badges: badgesById("b-newcomer", "b-first-word", "b-gossip"),
         hubbe: null,
         isSuspended: false,
+        profileBg: null,
+        profilePanelBg: null,
     }),
     profileOf(mockAuthors.rafa, {
-        rewards: { solidColor: true, glowColor: false, gradientColor: false },
+        rewards: { solidColor: true, glowColor: false, gradientColor: false, profileBackground: false },
         joinedAt: daysFromNow(-120),
         commentCount: 342,
         likeCount: 1204,
         badges: badgesById("b-newcomer", "b-first-word", "b-reporter", "b-nervous-finger", "b-gossip", "b-hotel-heart"),
         hubbe: { nickname: "RafaRaros", motto: "Colecionador de raros desde 2019", isVerified: true },
         isSuspended: false,
+        profileBg: null,
+        profilePanelBg: null,
     }),
     profileOf(mockAuthors.bia, {
         rewards: NO_REWARDS,
@@ -393,6 +412,8 @@ export const mockProfiles: Profile[] = [
         badges: badgesById("b-newcomer", "b-first-word", "b-gossip", "b-popular"),
         hubbe: null,
         isSuspended: false,
+        profileBg: null,
+        profilePanelBg: null,
     }),
     profileOf(mockAuthors.lucas, {
         rewards: NO_REWARDS,
@@ -402,30 +423,36 @@ export const mockProfiles: Profile[] = [
         badges: badgesById("b-newcomer"),
         hubbe: null,
         isSuspended: false,
+        profileBg: null,
+        profilePanelBg: null,
     }),
     // Cor sólida livre desbloqueada (3+ insígnias Bronze).
     profileOf(mockAuthors.mari, {
-        rewards: { solidColor: true, glowColor: false, gradientColor: false },
+        rewards: { solidColor: true, glowColor: false, gradientColor: false, profileBackground: false },
         joinedAt: daysFromNow(-90),
         commentCount: 76,
         likeCount: 530,
         badges: badgesById("b-newcomer", "b-first-word", "b-reporter", "b-nervous-finger", "b-gossip"),
         hubbe: null,
         isSuspended: false,
+        profileBg: null,
+        profilePanelBg: null,
     }),
     // Nick brilhante desbloqueado (2+ insígnias Prata ou Ouro).
     profileOf(mockAuthors.nina, {
-        rewards: { solidColor: true, glowColor: true, gradientColor: false },
+        rewards: { solidColor: true, glowColor: true, gradientColor: false, profileBackground: false },
         joinedAt: daysFromNow(-150),
         commentCount: 210,
         likeCount: 860,
         badges: badgesById("b-newcomer", "b-first-word", "b-reporter", "b-gossip", "b-popular", "b-hotel-heart"),
         hubbe: null,
         isSuspended: false,
+        profileBg: null,
+        profilePanelBg: null,
     }),
     // Nick gradiente desbloqueado (2+ insígnias Ouro) — recompensa máxima.
     profileOf(mockAuthors.lenda, {
-        rewards: { solidColor: true, glowColor: true, gradientColor: true },
+        rewards: { solidColor: true, glowColor: true, gradientColor: true, profileBackground: false },
         joinedAt: daysFromNow(-420),
         commentCount: 812,
         likeCount: 2310,
@@ -443,6 +470,8 @@ export const mockProfiles: Profile[] = [
         ),
         hubbe: { nickname: "LendaHotel", motto: "No hotel desde o primeiro dia", isVerified: true },
         isSuspended: false,
+        profileBg: null,
+        profilePanelBg: null,
     }),
 ];
 
@@ -468,6 +497,8 @@ export const mockQueue: QueueItem[] = [
         status: "new",
         submittedAt: daysFromNow(0, 6),
         replyTo: null,
+        quoteOf: null,
+        pollOptions: [],
     },
     {
         id: "q-2",
@@ -479,6 +510,8 @@ export const mockQueue: QueueItem[] = [
         status: "new",
         submittedAt: daysFromNow(0, 5),
         replyTo: null,
+        quoteOf: null,
+        pollOptions: [],
     },
     {
         id: "q-3",
@@ -495,6 +528,8 @@ export const mockQueue: QueueItem[] = [
             authorLabel: "Leaks",
             excerpt: "Tem coisa grande chegando no hotel. Revelação em breve.",
         },
+        quoteOf: null,
+        pollOptions: [],
     },
 ];
 
@@ -507,6 +542,33 @@ export const mockReports: CommentReport[] = [
         postSlug: "treta-no-quarto-da-piscina",
         reportCount: 3,
         isHidden: true,
+    },
+];
+
+export const mockPostReports: PostReport[] = [
+    {
+        postId: "p-3",
+        postSlug: "treta-no-quarto-da-piscina",
+        postExcerpt: "Rolou uma treta feia no quarto da piscina ontem à noite",
+        postAuthor: null,
+        reportCount: 2,
+    },
+];
+
+export const mockSubmissions: MySubmission[] = [
+    {
+        id: "s-1",
+        excerpt: "Vi o Trono de Neon no catálogo de teste, já tem preço?",
+        status: "new",
+        submittedAt: daysFromNow(0, 10),
+        rejectionReason: null,
+    },
+    {
+        id: "s-2",
+        excerpt: "Print da conversa com o fulano mostrando o golpe",
+        status: "rejected",
+        submittedAt: daysFromNow(-2, 15),
+        rejectionReason: "personal_data",
     },
 ];
 

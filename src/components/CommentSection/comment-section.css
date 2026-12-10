@@ -24,8 +24,8 @@
     min-height: var(--touch-target);
     padding: 0 var(--space-4);
     border: var(--border-width) solid var(--color-border-input);
-    border-radius: var(--radius-pill);
-    color: var(--color-text-muted);
+    border-radius: var(--radius);
+    color: var(--color-text);
     font-size: var(--font-size-sm);
     text-decoration: none;
     transition:
@@ -34,8 +34,7 @@
 }
 
 .comment-section__login-link:hover {
-    border-color: var(--color-accent);
-    color: var(--color-accent);
+    color: var(--color-text-hover);
 }
 
 .comment-section__sort {
@@ -52,11 +51,11 @@
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-bold);
     cursor: pointer;
-    transition: background-color var(--transition-hover);
+    transition: color var(--transition-hover);
 }
 
 .comment-section__sort-select:hover {
-    background-color: var(--color-surface-raised);
+    color: var(--color-text-hover);
 }
 
 .comment-section__empty {
@@ -118,7 +117,7 @@
     height: 32px;
     border-bottom: var(--border-width-strong) solid var(--color-divider);
     border-left: var(--border-width-strong) solid var(--color-divider);
-    border-bottom-left-radius: 12px;
+    border-bottom-left-radius: var(--radius);
 }
 
 .comment-thread__more {
@@ -133,12 +132,12 @@
     font-weight: var(--font-weight-bold);
     cursor: pointer;
     transition:
-        background-color var(--transition-hover),
-        text-decoration-color var(--transition-hover);
+        text-decoration-color var(--transition-hover),
+        color var(--transition-hover);
 }
 
 .comment-thread__more:hover {
-    background-color: var(--color-surface-raised);
+    color: var(--color-text-hover);
     text-decoration-color: currentColor;
 }
 
@@ -209,7 +208,7 @@
 /* Selo "Autor": cinza discreto, como no LinkedIn. */
 .comment__badge {
     padding: 0 var(--space-2);
-    border-radius: var(--radius);
+    border-radius: var(--radius-small);
     background-color: var(--color-surface-raised);
     color: var(--color-text-muted);
     font-size: var(--font-size-xs);
@@ -253,7 +252,7 @@
     border: 0;
     border-radius: var(--radius);
     background-color: transparent;
-    color: var(--color-text-muted);
+    color: var(--color-text);
     font-size: var(--font-size-sm);
     cursor: pointer;
     transition:
@@ -261,6 +260,7 @@
         color var(--transition-hover);
 }
 
+/* Responder: hover azul com balão de texto (mesmo padrão dos ícones de ação do post). */
 .comment__action:hover {
     color: var(--color-accent);
 }
@@ -283,82 +283,6 @@
     font-size: var(--font-size-sm);
     font-style: italic;
 }
-
-/* ---------- Block: comment-menu (⋯) ---------- */
-.comment-menu {
-    position: relative;
-}
-
-.comment-menu__toggle {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: var(--touch-target);
-    height: var(--touch-target);
-    /* Área de toque de 48px sem empurrar o texto do comentário para baixo. */
-    margin-top: -12px;
-    margin-bottom: -12px;
-    border: 0;
-    border-radius: var(--radius-circle);
-    background-color: transparent;
-    color: var(--color-text-muted);
-    cursor: pointer;
-    transition:
-        background-color var(--transition-hover),
-        color var(--transition-hover);
-}
-
-.comment-menu__toggle:hover {
-    background-color: var(--color-surface-raised);
-    color: var(--color-text);
-}
-
-.comment-menu__panel {
-    position: absolute;
-    top: 100%;
-    right: 0;
-    z-index: 20;
-    min-width: 200px;
-    padding: var(--space-1);
-    border: var(--border-width) solid var(--color-divider);
-    border-radius: var(--radius);
-    background-color: var(--color-surface);
-    box-shadow: var(--shadow-raised);
-}
-
-.comment-menu__panel[hidden] {
-    display: none;
-}
-
-.comment-menu__item {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    width: 100%;
-    min-height: var(--touch-target);
-    padding: 0 var(--space-3);
-    border: 0;
-    border-radius: var(--radius);
-    background-color: transparent;
-    color: var(--color-text);
-    font-size: var(--font-size-sm);
-    font-weight: var(--font-weight-bold);
-    text-align: left;
-    cursor: pointer;
-    transition: background-color var(--transition-hover);
-}
-
-.comment-menu__item:hover {
-    background-color: var(--color-surface-raised);
-}
-
-.comment-menu__note {
-    padding: var(--space-2) var(--space-3);
-    color: var(--color-success-text);
-    font-size: var(--font-size-sm);
-    font-weight: var(--font-weight-bold);
-}
-
 /* ---------- Block: comment-composer ("Adicionar comentário…") ---------- */
 .comment-composer {
     display: grid;
@@ -376,16 +300,51 @@
 
 .comment-composer__field {
     display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    /* Sem fundo: a borda identifica o campo (contraste de 3:1, WCAG 1.4.11). */
     border: var(--border-width) solid var(--color-border-input);
-    border-radius: 24px;
-    background-color: var(--color-surface);
+    border-radius: var(--radius);
+    background-color: transparent;
     transition: border-color var(--transition-hover);
 }
 
+/* Foco: só a cor da borda muda (sem anel por fora). Laranja da navegação por Tab (3:1 ou mais nos dois temas). */
 .comment-composer__field:focus-within {
     border-color: var(--color-accent);
-    outline: var(--focus-ring-width) solid var(--color-focus);
-    outline-offset: var(--focus-ring-offset);
+}
+
+/* Campo + emoji + enviar na mesma linha; os botões ficam embaixo quando o texto cresce. */
+.comment-composer__row {
+    display: flex;
+    align-items: flex-end;
+    gap: 0;
+}
+
+/* Enviar: botão sem fundo, só o ícone. Hover muda a cor do ícone. */
+.comment-composer__send {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: var(--touch-target);
+    height: var(--touch-target);
+    border: 0;
+    border-radius: var(--radius);
+    background-color: transparent;
+    color: var(--color-accent);
+    cursor: pointer;
+    transition: color var(--transition-hover);
+}
+
+.comment-composer__send:not([aria-disabled="true"]):hover {
+    color: var(--color-accent-hover);
+}
+
+/* Sem texto: apagado e sem hover (continua focável para o leitor de tela anunciar). */
+.comment-composer__send[aria-disabled="true"] {
+    cursor: not-allowed;
+    opacity: 0.45;
 }
 
 .comment-composer__field--invalid {
@@ -394,10 +353,11 @@
 
 .comment-composer__input {
     width: 100%;
-    min-height: 44px;
-    padding: 11px var(--space-4);
+    min-height: 32px;
+    padding: 11px var(--space-3);
     border: 0;
     background-color: transparent;
+    color: var(--color-text);
     font-size: var(--font-size-sm);
     line-height: 1.5;
     resize: none;
@@ -426,39 +386,28 @@
     gap: var(--space-2);
 }
 
-.comment-composer__submit {
-    min-height: var(--touch-target);
-    padding: 0 var(--space-4);
-    border: 0;
-    border-radius: var(--radius-pill);
-    background-color: var(--color-secondary);
-    color: var(--color-on-secondary);
-    font-size: var(--font-size-sm);
-    font-weight: var(--font-weight-bold);
-    cursor: pointer;
-    transition: background-color var(--transition-hover);
-}
 
-.comment-composer__submit:hover {
-    background-color: var(--color-secondary-hover);
-}
 
 .comment-composer__cancel {
     min-height: var(--touch-target);
     padding: 0 var(--space-3);
     border: 0;
-    border-radius: var(--radius-pill);
+    border-radius: var(--radius);
     background-color: transparent;
-    color: var(--color-text-muted);
+    color: var(--color-text);
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-bold);
     cursor: pointer;
-    transition:
-        background-color var(--transition-hover),
-        color var(--transition-hover);
+    transition: color var(--transition-hover);
 }
 
 .comment-composer__cancel:hover {
-    background-color: var(--color-surface-raised);
-    color: var(--color-text);
+    color: var(--color-text-hover);
+}
+
+/* Tablet/desktop (mouse): ícones de emoji e enviar mais próximos. No celular ficam com 48px de toque. */
+@media (min-width: 768px) {
+    .comment-composer__send {
+        width: 36px;
+    }
 }

@@ -29,6 +29,8 @@ Perguntas para decidir:
 **Situação:** implementado com regras **propostas**, ainda não confirmadas. Detalhes em `docs/insignias-e-recompensas.pdf`.
 
 - Regras de desbloqueio da cor do nick: nível 1 = 3 insígnias Bronze, nível 2 = 2 Prata ou Ouro, nível 3 = 2 Ouro.
+- **Decidido (10/12/2026):** recompensa suprema "Fundo do perfil" = coleção completa (todas as insígnias); cor livre com a
+  grade do hotel por cima (migração `0013_profile_background.sql`). Falta incluir no `docs/insignias-e-recompensas.pdf`.
 - Concessão automática de **Verificado** (depende do vínculo com o Hubbe) e de **Fundador** (500 primeiras contas confirmadas).
   Sem Fundador, a super curtida "Fundador" fica sem dono.
 - Registro de dias seguidos de acesso, necessário para **Sempre por aqui**.

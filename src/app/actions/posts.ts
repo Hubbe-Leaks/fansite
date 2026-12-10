@@ -2,6 +2,7 @@
 
 // Publicação COM PERFIL. Usa a sessão do usuário — ao contrário da anônima,
 // que vai para /api/anonymous-posts sem cookies. Entra como "nova" e só aparece depois da aprovação.
+import { parsePollOptions } from "@/lib/poll";
 import { CATEGORIES, MAX_IMAGE_SIZE_MB, MAX_IMAGES_PER_POST } from "@/lib/constants";
 import { toSafeWebp, type ProcessedImage } from "@/lib/images";
 import { services } from "@/lib/services";
@@ -46,9 +47,14 @@ export async function submitProfilePost(formData: FormData): Promise<SubmitResul
     }
 
     const replyToId = String(formData.get("replyToId") ?? "") || null;
+    const quoteOfId = String(formData.get("quoteOfId") ?? "") || null;
+    const poll = parsePollOptions(formData.getAll("pollOptions"));
+    if (poll.error) {
+        return { ok: false, error: poll.error };
+    }
 
     try {
-        await services.interactions.submitProfilePost({ body, category, replyToId, images: processed });
+        await services.interactions.submitProfilePost({ body, category, replyToId, quoteOfId, pollOptions: poll.options, images: processed });
     } catch (error) {
         return { ok: false, error: error instanceof Error ? error.message : "Não foi possível enviar agora." };
     }

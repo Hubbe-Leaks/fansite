@@ -171,4 +171,48 @@ from (values
     (33, 'event', 'Gincana de férias')
 ) as d (days, type, title);
 
+-- ---------------------------------------------------------------------
+-- Conta de vitrine: TUDO desbloqueado e em uso (inclui a recompensa suprema "Fundo do perfil")
+-- ---------------------------------------------------------------------
+select pg_temp.seed_user('00000000-0000-4000-a000-000000000009', 'supremo@leaks.com', 'Supremo');
+update profiles
+set created_at = now() - interval '400 days',
+    login_streak = 30,
+    hubbe_nickname = 'Supremo',
+    hubbe_motto = 'Colecionador de raros',
+    hubbe_verified_at = now()
+where nickname = 'Supremo';
+
+-- Coleção completa: todas as insígnias (o trigger da 0013 libera o fundo do perfil) e todas as recompensas.
+insert into user_badges (user_id, badge_id)
+select (select id from profiles where nickname = 'Supremo'), id from badges
+on conflict do nothing;
+insert into user_rewards (user_id, reward_id)
+select (select id from profiles where nickname = 'Supremo'), id from rewards
+on conflict do nothing;
+
+-- Tudo em uso: nick gradiente, curtida Fundador e tema do perfil (fundo roxo + blocos roxo-noite).
+update profiles
+set nick_color = 'gradient', nick_color_from = '#f7a21b', nick_color_to = '#21b4f3',
+    like_style = 'founder',
+    profile_bg = '#5b2a86',
+    profile_panel_bg = '#1b1030'
+where nickname = 'Supremo';
+
+-- Uma publicação com enquete, para o perfil não ficar vazio.
+insert into posts (slug, title, body, category, is_anonymous, author_id, status, submitted_at, approved_at)
+values ('colecao-completa-do-supremo', 'Coleção completa!',
+        'Consegui todas as insígnias do Leaks e liberei o fundo do perfil. Qual raro vocês querem ver na próxima vitrine?',
+        'featured_room', false, (select id from profiles where nickname = 'Supremo'), 'approved',
+        now() - interval '13 hours', now() - interval '12 hours');
+insert into poll_options (post_id, position, label)
+select (select id from posts where slug = 'colecao-completa-do-supremo'), o.position, o.label
+from (values (0, 'Trono de Neon'), (1, 'Poltrona Pixel Dourada'), (2, 'Sofá da Lenda')) as o (position, label);
+insert into poll_votes (post_id, option_id, user_id)
+select p.id, o.id, (select id from profiles where nickname = v.nickname)
+from posts p
+join poll_options o on o.post_id = p.id
+join (values (0, 'Rafa.Raros'), (0, 'BiaFofoca'), (1, 'Mari.Cores')) as v (position, nickname) on v.position = o.position
+where p.slug = 'colecao-completa-do-supremo';
+
 select set_config('leaks.system', 'off', false);

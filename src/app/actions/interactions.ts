@@ -67,6 +67,21 @@ export async function superLikePost(postId: string): Promise<SuperLikeResult> {
     }
 }
 
+export async function toggleRepost(postId: string, reposted: boolean): Promise<ActionResult> {
+    return run(async () => {
+        await requireViewer();
+        await services.interactions.toggleRepost(String(postId), Boolean(reposted));
+        revalidatePath("/", "layout");
+    });
+}
+
+export async function votePoll(postId: string, optionId: string | null): Promise<ActionResult> {
+    return run(async () => {
+        await requireViewer();
+        await services.interactions.votePoll(String(postId), optionId === null ? null : String(optionId));
+    });
+}
+
 export async function toggleCommentLike(commentId: string, liked: boolean): Promise<ActionResult> {
     return run(async () => {
         await requireViewer();
@@ -94,6 +109,34 @@ export async function reportComment(commentId: string): Promise<ActionResult> {
         await requireViewer();
         // 3 denúncias escondem o comentário (trigger no banco).
         await services.interactions.reportComment(String(commentId));
+    });
+}
+
+export async function reportPost(postId: string): Promise<ActionResult> {
+    return run(async () => {
+        await requireViewer();
+        await services.interactions.reportPost(String(postId));
+    });
+}
+
+/** Apaga a publicação de vez. Só admin (o banco confere de novo e registra no log). */
+export async function deletePost(postId: string): Promise<ActionResult> {
+    return run(async () => {
+        const viewer = await requireViewer();
+        if (viewer.role !== "admin") {
+            throw new Error("Apenas admins podem apagar publicações.");
+        }
+        await services.moderation.deletePost(String(postId));
+        revalidatePath("/", "layout");
+    });
+}
+
+/** Mantém a publicação denunciada e arquiva as denúncias dela. */
+export async function dismissPostReports(postId: string): Promise<ActionResult> {
+    return run(async () => {
+        await requireStaff();
+        await services.moderation.dismissPostReports(String(postId));
+        revalidatePath("/panel/reports");
     });
 }
 

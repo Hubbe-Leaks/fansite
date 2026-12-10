@@ -275,6 +275,82 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"poll_options": {
+                  Row: {
+                    "id": string,"label": string,"position": number,"post_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: string,"label": string,"position": number,"post_id": string
+                  }
+                  Update: {
+                    "id"?: string,"label"?: string,"position"?: number,"post_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "poll_options_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "posts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "poll_options_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "public_posts"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"poll_votes": {
+                  Row: {
+                    "created_at": string,"option_id": string,"post_id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"option_id": string,"post_id": string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"option_id"?: string,"post_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "poll_votes_option_id_fkey"
+      columns: ["option_id"]
+isOneToOne: false
+      referencedRelation: "poll_options"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "poll_votes_option_id_fkey"
+      columns: ["option_id"]
+isOneToOne: false
+      referencedRelation: "public_poll_options"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "poll_votes_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "posts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "poll_votes_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "public_posts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "poll_votes_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "poll_votes_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "public_profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"post_images": {
                   Row: {
                     "alt": string,"blur_path": string | null,"height": number,"id": string,"position": number,"post_id": string,"storage_path": string,"width": number
@@ -377,16 +453,54 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"post_reports": {
+                  Row: {
+                    "created_at": string,"post_id": string,"reporter_id": string,"resolved_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"post_id": string,"reporter_id": string,"resolved_at"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"post_id"?: string,"reporter_id"?: string,"resolved_at"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "post_reports_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "posts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "post_reports_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "public_posts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "post_reports_reporter_id_fkey"
+      columns: ["reporter_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "post_reports_reporter_id_fkey"
+      columns: ["reporter_id"]
+isOneToOne: false
+      referencedRelation: "public_profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"posts": {
                   Row: {
-                    "approved_at": string | null,"author_id": string | null,"body": string,"category": Database["public"]['Enums']["post_category"],"id": string,"is_anonymous": boolean,"is_leak": boolean,"is_pinned": boolean,"rejection_reason": Database["public"]['Enums']["rejection_reason"] | null,"reply_to_id": string | null,"scheduled_at": string | null,"search": unknown,"slug": string,"status": Database["public"]['Enums']["post_status"],"submitted_at": string,"teaser_until": string | null,"title": string | null,"tracking_code_hash": string | null,"moderation_label": string | null
+                    "approved_at": string | null,"author_id": string | null,"body": string,"category": Database["public"]['Enums']["post_category"],"id": string,"is_anonymous": boolean,"is_leak": boolean,"is_pinned": boolean,"quote_of_id": string | null,"rejection_reason": Database["public"]['Enums']["rejection_reason"] | null,"reply_to_id": string | null,"scheduled_at": string | null,"search": unknown,"slug": string,"status": Database["public"]['Enums']["post_status"],"submitted_at": string,"teaser_until": string | null,"title": string | null,"tracking_code_hash": string | null,"moderation_label": string | null
                   }
                   ComputedFields: "moderation_label"
                   Insert: {
-                    "approved_at"?: string | null,"author_id"?: string | null,"body": string,"category": Database["public"]['Enums']["post_category"],"id"?: string,"is_anonymous": boolean,"is_leak"?: boolean,"is_pinned"?: boolean,"rejection_reason"?: Database["public"]['Enums']["rejection_reason"] | null,"reply_to_id"?: string | null,"scheduled_at"?: string | null,"search"?: never,"slug": string,"status"?: Database["public"]['Enums']["post_status"],"submitted_at"?: string,"teaser_until"?: string | null,"title"?: string | null,"tracking_code_hash"?: string | null
+                    "approved_at"?: string | null,"author_id"?: string | null,"body": string,"category": Database["public"]['Enums']["post_category"],"id"?: string,"is_anonymous": boolean,"is_leak"?: boolean,"is_pinned"?: boolean,"quote_of_id"?: string | null,"rejection_reason"?: Database["public"]['Enums']["rejection_reason"] | null,"reply_to_id"?: string | null,"scheduled_at"?: string | null,"search"?: never,"slug": string,"status"?: Database["public"]['Enums']["post_status"],"submitted_at"?: string,"teaser_until"?: string | null,"title"?: string | null,"tracking_code_hash"?: string | null
                   }
                   Update: {
-                    "approved_at"?: string | null,"author_id"?: string | null,"body"?: string,"category"?: Database["public"]['Enums']["post_category"],"id"?: string,"is_anonymous"?: boolean,"is_leak"?: boolean,"is_pinned"?: boolean,"rejection_reason"?: Database["public"]['Enums']["rejection_reason"] | null,"reply_to_id"?: string | null,"scheduled_at"?: string | null,"search"?: never,"slug"?: string,"status"?: Database["public"]['Enums']["post_status"],"submitted_at"?: string,"teaser_until"?: string | null,"title"?: string | null,"tracking_code_hash"?: string | null
+                    "approved_at"?: string | null,"author_id"?: string | null,"body"?: string,"category"?: Database["public"]['Enums']["post_category"],"id"?: string,"is_anonymous"?: boolean,"is_leak"?: boolean,"is_pinned"?: boolean,"quote_of_id"?: string | null,"rejection_reason"?: Database["public"]['Enums']["rejection_reason"] | null,"reply_to_id"?: string | null,"scheduled_at"?: string | null,"search"?: never,"slug"?: string,"status"?: Database["public"]['Enums']["post_status"],"submitted_at"?: string,"teaser_until"?: string | null,"title"?: string | null,"tracking_code_hash"?: string | null
                   }
                   Relationships: [
                     {
@@ -400,6 +514,18 @@ isOneToOne: false
       columns: ["author_id"]
 isOneToOne: false
       referencedRelation: "public_profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "posts_quote_of_id_fkey"
+      columns: ["quote_of_id"]
+isOneToOne: false
+      referencedRelation: "posts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "posts_quote_of_id_fkey"
+      columns: ["quote_of_id"]
+isOneToOne: false
+      referencedRelation: "public_posts"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "posts_reply_to_id_fkey"
@@ -417,17 +543,55 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "avatar_path": string | null,"banned_at": string | null,"banner_path": string | null,"created_at": string,"hubbe_motto": string | null,"hubbe_nickname": string | null,"hubbe_verified_at": string | null,"id": string,"is_owner": boolean,"last_seen_on": string | null,"like_style": Database["public"]['Enums']["like_style"],"login_streak": number,"nick_color": Database["public"]['Enums']["nick_color"],"nick_color_from": string | null,"nick_color_to": string | null,"nickname": string,"nickname_changes_left": number,"role": Database["public"]['Enums']["user_role"],"suspended_until": string | null
+                    "avatar_path": string | null,"banned_at": string | null,"banner_path": string | null,"created_at": string,"hubbe_motto": string | null,"hubbe_nickname": string | null,"hubbe_verified_at": string | null,"id": string,"is_owner": boolean,"last_seen_on": string | null,"like_style": Database["public"]['Enums']["like_style"],"login_streak": number,"nick_color": Database["public"]['Enums']["nick_color"],"nick_color_from": string | null,"nick_color_to": string | null,"nickname": string,"nickname_changes_left": number,"profile_bg": string | null,"profile_panel_bg": string | null,"role": Database["public"]['Enums']["user_role"],"suspended_until": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "avatar_path"?: string | null,"banned_at"?: string | null,"banner_path"?: string | null,"created_at"?: string,"hubbe_motto"?: string | null,"hubbe_nickname"?: string | null,"hubbe_verified_at"?: string | null,"id": string,"is_owner"?: boolean,"last_seen_on"?: string | null,"like_style"?: Database["public"]['Enums']["like_style"],"login_streak"?: number,"nick_color"?: Database["public"]['Enums']["nick_color"],"nick_color_from"?: string | null,"nick_color_to"?: string | null,"nickname": string,"nickname_changes_left"?: number,"role"?: Database["public"]['Enums']["user_role"],"suspended_until"?: string | null
+                    "avatar_path"?: string | null,"banned_at"?: string | null,"banner_path"?: string | null,"created_at"?: string,"hubbe_motto"?: string | null,"hubbe_nickname"?: string | null,"hubbe_verified_at"?: string | null,"id": string,"is_owner"?: boolean,"last_seen_on"?: string | null,"like_style"?: Database["public"]['Enums']["like_style"],"login_streak"?: number,"nick_color"?: Database["public"]['Enums']["nick_color"],"nick_color_from"?: string | null,"nick_color_to"?: string | null,"nickname": string,"nickname_changes_left"?: number,"profile_bg"?: string | null,"profile_panel_bg"?: string | null,"role"?: Database["public"]['Enums']["user_role"],"suspended_until"?: string | null
                   }
                   Update: {
-                    "avatar_path"?: string | null,"banned_at"?: string | null,"banner_path"?: string | null,"created_at"?: string,"hubbe_motto"?: string | null,"hubbe_nickname"?: string | null,"hubbe_verified_at"?: string | null,"id"?: string,"is_owner"?: boolean,"last_seen_on"?: string | null,"like_style"?: Database["public"]['Enums']["like_style"],"login_streak"?: number,"nick_color"?: Database["public"]['Enums']["nick_color"],"nick_color_from"?: string | null,"nick_color_to"?: string | null,"nickname"?: string,"nickname_changes_left"?: number,"role"?: Database["public"]['Enums']["user_role"],"suspended_until"?: string | null
+                    "avatar_path"?: string | null,"banned_at"?: string | null,"banner_path"?: string | null,"created_at"?: string,"hubbe_motto"?: string | null,"hubbe_nickname"?: string | null,"hubbe_verified_at"?: string | null,"id"?: string,"is_owner"?: boolean,"last_seen_on"?: string | null,"like_style"?: Database["public"]['Enums']["like_style"],"login_streak"?: number,"nick_color"?: Database["public"]['Enums']["nick_color"],"nick_color_from"?: string | null,"nick_color_to"?: string | null,"nickname"?: string,"nickname_changes_left"?: number,"profile_bg"?: string | null,"profile_panel_bg"?: string | null,"role"?: Database["public"]['Enums']["user_role"],"suspended_until"?: string | null
                   }
                   Relationships: [
                     
+                  ]
+                },"reposts": {
+                  Row: {
+                    "created_at": string,"post_id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"post_id": string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"post_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "reposts_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "posts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reposts_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "public_posts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reposts_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reposts_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "public_profiles"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"rewards": {
                   Row: {
@@ -608,6 +772,26 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"public_poll_options": {
+                  Row: {
+                    "id": string,"label": string,"position": number,"post_id": string,"vote_count": number | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "poll_options_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "posts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "poll_options_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "public_posts"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"public_post_images": {
                   Row: {
                     "alt": string,"height": number,"is_teaser": boolean | null,"path": string | null,"position": number,"post_id": string,"width": number
@@ -630,11 +814,23 @@ isOneToOne: false
                   ]
                 },"public_posts": {
                   Row: {
-                    "author_avatar_path": string | null,"author_deleted": boolean | null,"author_id": string | null,"author_nick_color": Database["public"]['Enums']["nick_color"] | null,"author_nick_color_from": string | null,"author_nick_color_to": string | null,"author_nickname": string | null,"author_role": Database["public"]['Enums']["user_role"] | null,"body": string | null,"category": Database["public"]['Enums']["post_category"],"comment_count": number | null,"id": string,"is_anonymous": boolean,"is_leak": boolean,"is_pinned": boolean,"like_count": number | null,"published_at": string | null,"reply_to_id": string | null,"search": unknown,"slug": string,"teaser_until": string | null,"title": string | null,"update_count": number | null
+                    "activity_at": string | null,"author_avatar_path": string | null,"author_deleted": boolean | null,"author_id": string | null,"author_nick_color": Database["public"]['Enums']["nick_color"] | null,"author_nick_color_from": string | null,"author_nick_color_to": string | null,"author_nickname": string | null,"author_role": Database["public"]['Enums']["user_role"] | null,"body": string | null,"category": Database["public"]['Enums']["post_category"],"comment_count": number | null,"id": string,"is_anonymous": boolean,"is_leak": boolean,"is_pinned": boolean,"like_count": number | null,"published_at": string | null,"quote_of_id": string | null,"reply_to_id": string | null,"repost_count": number | null,"reposted_at": string | null,"reposted_by": string | null,"search": unknown,"slug": string,"teaser_until": string | null,"title": string | null,"update_count": number | null
                   }
                   ComputedFields: never
                   Relationships: [
                     {
+      foreignKeyName: "posts_quote_of_id_fkey"
+      columns: ["quote_of_id"]
+isOneToOne: false
+      referencedRelation: "posts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "posts_quote_of_id_fkey"
+      columns: ["quote_of_id"]
+isOneToOne: false
+      referencedRelation: "public_posts"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "posts_reply_to_id_fkey"
       columns: ["reply_to_id"]
 isOneToOne: false
@@ -650,14 +846,14 @@ isOneToOne: false
                   ]
                 },"public_profiles": {
                   Row: {
-                    "avatar_path": string | null,"banner_path": string | null,"created_at": string,"hubbe_motto": string | null,"hubbe_nickname": string | null,"hubbe_verified": boolean | null,"id": string,"is_suspended": boolean | null,"like_style": Database["public"]['Enums']["like_style"],"nick_color": Database["public"]['Enums']["nick_color"],"nick_color_from": string | null,"nick_color_to": string | null,"nickname": string,"role": Database["public"]['Enums']["user_role"]
+                    "avatar_path": string | null,"banner_path": string | null,"created_at": string,"hubbe_motto": string | null,"hubbe_nickname": string | null,"hubbe_verified": boolean | null,"id": string,"is_suspended": boolean | null,"like_style": Database["public"]['Enums']["like_style"],"nick_color": Database["public"]['Enums']["nick_color"],"nick_color_from": string | null,"nick_color_to": string | null,"nickname": string,"profile_bg": string | null,"profile_panel_bg": string | null,"role": Database["public"]['Enums']["user_role"]
                   }
                   ComputedFields: never
                   Insert: {
-                           "avatar_path"?: string | null,"banner_path"?: string | null,"created_at"?: string | null,"hubbe_motto"?: string | null,"hubbe_nickname"?: string | null,"hubbe_verified"?: never,"id"?: string | null,"is_suspended"?: never,"like_style"?: Database["public"]['Enums']["like_style"] | null,"nick_color"?: Database["public"]['Enums']["nick_color"] | null,"nick_color_from"?: string | null,"nick_color_to"?: string | null,"nickname"?: string | null,"role"?: Database["public"]['Enums']["user_role"] | null
+                           "avatar_path"?: string | null,"banner_path"?: string | null,"created_at"?: string | null,"hubbe_motto"?: string | null,"hubbe_nickname"?: string | null,"hubbe_verified"?: never,"id"?: string | null,"is_suspended"?: never,"like_style"?: Database["public"]['Enums']["like_style"] | null,"nick_color"?: Database["public"]['Enums']["nick_color"] | null,"nick_color_from"?: string | null,"nick_color_to"?: string | null,"nickname"?: string | null,"profile_bg"?: string | null,"profile_panel_bg"?: string | null,"role"?: Database["public"]['Enums']["user_role"] | null
                          }
                         Update: {
-                           "avatar_path"?: string | null,"banner_path"?: string | null,"created_at"?: string | null,"hubbe_motto"?: string | null,"hubbe_nickname"?: string | null,"hubbe_verified"?: never,"id"?: string | null,"is_suspended"?: never,"like_style"?: Database["public"]['Enums']["like_style"] | null,"nick_color"?: Database["public"]['Enums']["nick_color"] | null,"nick_color_from"?: string | null,"nick_color_to"?: string | null,"nickname"?: string | null,"role"?: Database["public"]['Enums']["user_role"] | null
+                           "avatar_path"?: string | null,"banner_path"?: string | null,"created_at"?: string | null,"hubbe_motto"?: string | null,"hubbe_nickname"?: string | null,"hubbe_verified"?: never,"id"?: string | null,"is_suspended"?: never,"like_style"?: Database["public"]['Enums']["like_style"] | null,"nick_color"?: Database["public"]['Enums']["nick_color"] | null,"nick_color_from"?: string | null,"nick_color_to"?: string | null,"nickname"?: string | null,"profile_bg"?: string | null,"profile_panel_bg"?: string | null,"role"?: Database["public"]['Enums']["user_role"] | null
                          }
                         Relationships: [
                     
@@ -688,6 +884,12 @@ isOneToOne: false
 "current_user_is_owner":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
+"delete_post":
+{ Args: { "p_post": string }; Returns: undefined
+                           },
+"dismiss_post_reports":
+{ Args: { "p_post": string }; Returns: undefined
+                           },
 "evaluate_progress":
 { Args: { "p_user": string }; Returns: undefined
                            },
@@ -708,7 +910,8 @@ isOneToOne: false
                            },
 "search_posts":
 { Args: { "term": string }; Returns: {
-              "author_avatar_path": string | null,
+              "activity_at": string | null,
+"author_avatar_path": string | null,
 "author_deleted": boolean | null,
 "author_id": string | null,
 "author_nick_color": Database["public"]['Enums']["nick_color"] | null,
@@ -725,7 +928,11 @@ isOneToOne: false
 "is_pinned": boolean,
 "like_count": number | null,
 "published_at": string | null,
+"quote_of_id": string | null,
 "reply_to_id": string | null,
+"repost_count": number | null,
+"reposted_at": string | null,
+"reposted_by": string | null,
 "search": unknown,
 "slug": string,
 "teaser_until": string | null,

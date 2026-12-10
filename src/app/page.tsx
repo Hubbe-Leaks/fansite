@@ -11,7 +11,7 @@ import type { PostCategory, QuotedPostSummary } from "@/types";
 import "./home.css";
 
 interface HomeProps {
-    searchParams: Promise<{ category?: string; q?: string; replyTo?: string; welcome?: string }>;
+    searchParams: Promise<{ category?: string; q?: string; replyTo?: string; quote?: string; welcome?: string }>;
 }
 
 function parseFilters(params: Awaited<HomeProps["searchParams"]>) {
@@ -53,20 +53,24 @@ export default async function HomePage({ searchParams }: HomeProps) {
     const params = await searchParams;
     const { category, search } = parseFilters(params);
 
-    const [viewer, feed, replyTarget] = await Promise.all([
+    // ?replyTo= abre o formulário como atualização; ?quote= como "repostar com comentário".
+    const referenceSlug = params.replyTo ?? params.quote ?? null;
+    const [viewer, feed, referenceTarget] = await Promise.all([
         services.auth.getViewer(),
         services.posts.listFeed({ category, search }),
-        params.replyTo ? services.posts.getBySlug(params.replyTo) : Promise.resolve(null),
+        referenceSlug ? services.posts.getBySlug(referenceSlug) : Promise.resolve(null),
     ]);
 
-    const replyTo: QuotedPostSummary | null = replyTarget
+    const reference: QuotedPostSummary | null = referenceTarget
         ? {
-              id: replyTarget.id,
-              slug: replyTarget.slug,
-              authorLabel: replyTarget.author ? `@${replyTarget.author.nickname}` : "Anônimo",
-              excerpt: toExcerpt(replyTarget.title ?? replyTarget.body),
+              id: referenceTarget.id,
+              slug: referenceTarget.slug,
+              authorLabel: referenceTarget.author ? `@${referenceTarget.author.nickname}` : "Anônimo",
+              excerpt: toExcerpt(referenceTarget.title ?? referenceTarget.body),
           }
         : null;
+    const replyTo = params.replyTo ? reference : null;
+    const quoteOf = !params.replyTo && params.quote ? reference : null;
 
     const posts = [...feed.pinned, ...feed.posts];
     const isFiltered = Boolean(category || search);
@@ -118,7 +122,7 @@ export default async function HomePage({ searchParams }: HomeProps) {
 
                         <div className="feed__composer" id="composer">
                             <h2 className="visually-hidden">Publicar</h2>
-                            <PostComposer key={replyTo?.id ?? "new"} viewer={viewer} replyTo={replyTo} />
+                            <PostComposer key={`${replyTo ? "reply" : quoteOf ? "quote" : "new"}-${reference?.id ?? ""}`} viewer={viewer} replyTo={replyTo} quoteOf={quoteOf} />
                         </div>
                     </div>
 

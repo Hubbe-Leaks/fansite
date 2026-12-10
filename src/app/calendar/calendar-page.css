@@ -48,11 +48,14 @@
     border: var(--border-width) solid var(--color-border-input);
     border-radius: var(--radius);
     color: var(--color-text);
-    transition: background-color var(--transition-hover);
+    transition:
+        color var(--transition-hover),
+        border-color var(--transition-hover);
 }
 
 .calendar-page__nav-button:hover {
-    background-color: var(--color-surface-raised);
+    border-color: var(--color-text-hover);
+    color: var(--color-text-hover);
 }
 
 .calendar-page__nav-icon {
@@ -82,12 +85,12 @@
     text-decoration-color: transparent;
     text-underline-offset: 3px;
     transition:
-        background-color var(--transition-hover),
-        text-decoration-color var(--transition-hover);
+        text-decoration-color var(--transition-hover),
+        color var(--transition-hover);
 }
 
 .calendar-page__today:hover {
-    background-color: var(--color-surface-raised);
+    color: var(--color-accent-hover);
     text-decoration-color: currentColor;
 }
 
@@ -99,7 +102,7 @@
     flex-shrink: 0;
     width: 28px;
     height: 28px;
-    border-radius: var(--radius);
+    border-radius: var(--radius-small);
     color: var(--color-black);
 }
 
@@ -279,11 +282,11 @@
     border-bottom: var(--border-width) solid var(--color-divider);
     color: var(--color-text);
     text-decoration: none;
-    transition: background-color var(--transition-hover);
+    transition: color var(--transition-hover);
 }
 
 .calendar-page__agenda-item:hover {
-    background-color: var(--color-surface-raised);
+    color: var(--color-text-hover);
 }
 
 .calendar-page__agenda-item--past {
@@ -405,13 +408,13 @@
     font-weight: var(--font-weight-bold);
     text-decoration: none;
     transition:
-        background-color var(--transition-hover),
         border-color var(--transition-hover),
         color var(--transition-hover);
 }
 
 .calendar-filter__chip:hover {
-    background-color: var(--color-surface-raised);
+    border-color: var(--color-text-hover);
+    color: var(--color-text-hover);
 }
 
 /* Ativo: borda e texto azuis + ícone de check (não depende só da cor). */

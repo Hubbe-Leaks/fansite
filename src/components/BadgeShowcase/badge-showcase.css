@@ -7,16 +7,25 @@
 }
 
 .badge-showcase__grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+    display: flex;
+    flex-wrap: wrap;
     gap: var(--space-1);
 }
 
+@media (min-width: 768px) {
+    .badge-showcase__grid--end {
+        justify-content: flex-end;
+    }
+}
+
+/* Âncora do balão. */
 .badge-showcase__item {
+    position: relative;
     display: flex;
     justify-content: center;
 }
 
+/* Emblema: sem fundo. No hover só o ícone sobe (animação no fim do arquivo), sem cor nem fundo. */
 .badge-showcase__slot {
     display: inline-flex;
     align-items: center;
@@ -24,15 +33,19 @@
     width: 56px;
     height: 56px;
     padding: 0;
-    border: 0;
-    border-radius: var(--radius);
+    border: var(--border-width) solid transparent;
+    border-radius: 100px;
     background-color: transparent;
     cursor: pointer;
+    transition:
+        background-color var(--transition-hover),
+        border-color var(--transition-hover);
 }
 
+/* Aberto: mesmo vidro + borda azul (sinal além do fundo). */
 .badge-showcase__slot--selected {
-    background-color: var(--color-tile-bg);
-    box-shadow: var(--shadow-tile);
+    border-color: var(--color-accent);
+    background-color: var(--color-glass-tint);
 }
 
 .badge-showcase__slot:focus-visible {
@@ -51,27 +64,59 @@
     font-weight: var(--font-weight-bold);
 }
 
-.badge-showcase__detail {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    padding: var(--space-3);
-    border-radius: var(--radius);
-    background-color: var(--color-tile-bg);
-    box-shadow: var(--shadow-tile);
-}
-
-.badge-showcase__detail-icon {
-    width: 56px;
-    height: 56px;
-    flex-shrink: 0;
-}
-
-.badge-showcase__detail-text {
+/* ---------- Balão da descrição ---------- */
+/* Fundo branco (superfície do card: branco no tema claro), borda fina e sombra; setinha apontando para o emblema. */
+.badge-showcase__balloon {
+    position: absolute;
+    top: calc(100% + 10px);
+    z-index: 20;
     display: flex;
     flex-direction: column;
     gap: 2px;
-    min-width: 0;
+    width: max-content;
+    max-width: min(280px, 80vw);
+    padding: var(--space-3) var(--space-4);
+    border: var(--border-width) solid var(--color-divider);
+    border-radius: var(--radius);
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-raised);
+    text-align: left;
+    animation: badge-balloon-in 180ms ease-out;
+}
+
+.badge-showcase__balloon[hidden] {
+    display: none;
+}
+
+/* Setinha: quadrado girado com a mesma borda do balão. */
+.badge-showcase__balloon::before {
+    content: "";
+    position: absolute;
+    top: -7px;
+    width: 12px;
+    height: 12px;
+    border-top: var(--border-width) solid var(--color-divider);
+    border-left: var(--border-width) solid var(--color-divider);
+    background-color: var(--color-surface);
+    transform: rotate(45deg);
+}
+
+/* Emblema na metade esquerda: o balão abre para a direita. */
+.badge-showcase__balloon--left {
+    left: 0;
+}
+
+.badge-showcase__balloon--left::before {
+    left: 22px;
+}
+
+/* Emblema na metade direita: o balão abre para a esquerda (não sai do card). */
+.badge-showcase__balloon--right {
+    right: 0;
+}
+
+.badge-showcase__balloon--right::before {
+    right: 22px;
 }
 
 .badge-showcase__name {
@@ -113,5 +158,23 @@
 
     .badge-showcase__icon:hover {
         transform: translateY(-3px);
+    }
+}
+
+@keyframes badge-balloon-in {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .badge-showcase__balloon {
+        animation: none;
     }
 }

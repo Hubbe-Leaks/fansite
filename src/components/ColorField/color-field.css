@@ -1,0 +1,52 @@
+/* ---------- Block: color-field (seletor de cor circular) ---------- */
+.color-field {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+/* Círculo de 48px com borda: aparece mesmo quando a cor escolhida é igual ao fundo (contraste 3:1 da borda). */
+.color-field__input {
+    flex-shrink: 0;
+    width: var(--touch-target);
+    height: var(--touch-target);
+    padding: 3px;
+    border: var(--border-width-strong) solid var(--color-border-input);
+    border-radius: var(--radius-circle);
+    background-color: transparent;
+    cursor: pointer;
+    appearance: none;
+}
+
+/* Camadas internas do input de cor nativo (Chrome/Edge/Safari e Firefox). */
+.color-field__input::-webkit-color-swatch-wrapper {
+    padding: 0;
+}
+
+.color-field__input::-webkit-color-swatch {
+    border: 0;
+    border-radius: var(--radius-circle);
+}
+
+.color-field__input::-moz-color-swatch {
+    border: 0;
+    border-radius: var(--radius-circle);
+}
+
+.color-field__input:hover {
+    border-color: var(--color-text-hover);
+}
+
+.color-field__label {
+    display: flex;
+    flex-direction: column;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+    cursor: pointer;
+}
+
+.color-field__hex {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-regular);
+}

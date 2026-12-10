@@ -112,6 +112,7 @@ export function LikeButton({
                     className={`like-button${styleClass}`}
                     href="/login"
                     aria-label={`${label} — entre para curtir (${count} curtidas)`}
+                    data-tooltip="Curtir"
                     onMouseEnter={replay}
                 >
                     <span className="like-button__icon">
@@ -196,6 +197,7 @@ export function LikeButton({
                 className={classes}
                 aria-pressed={state.liked}
                 aria-label={`${label} (${formatNumber(state.count)} curtidas)`}
+                data-tooltip={state.liked ? "Descurtir" : "Curtir"}
                 aria-busy={isPending || undefined}
                 onClick={handleClick}
                 onMouseEnter={replay}

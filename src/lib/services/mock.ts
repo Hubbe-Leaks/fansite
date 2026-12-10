@@ -11,6 +11,8 @@ import {
     mockProfiles,
     mockQueue,
     mockReports,
+    mockPostReports,
+    mockSubmissions,
 } from "@/lib/mock/data";
 import { dayKey } from "@/lib/calendar";
 import { saveMockMedia } from "@/lib/mock/media";
@@ -76,6 +78,9 @@ export const mockServices: Services = {
         async listByAuthor(authorId) {
             return mockPosts.filter((post) => post.author?.id === authorId);
         },
+        async listMySubmissions() {
+            return mockSubmissions;
+        },
         async listComments(postId) {
             return mockComments.filter((comment) => comment.postId === postId);
         },
@@ -128,6 +133,13 @@ export const mockServices: Services = {
                 }
             }
         },
+        async updateProfileTheme(userId, theme) {
+            const profile = mockProfiles.find((item) => item.id === userId);
+            if (profile) {
+                profile.profileBg = theme.background;
+                profile.profilePanelBg = theme.panel;
+            }
+        },
         async updateLikeStyle(userId, style) {
             const profile = mockProfiles.find((item) => item.id === userId);
             if (profile) {
@@ -155,9 +167,12 @@ export const mockServices: Services = {
     interactions: {
         // MOCK: as interações só respondem na tela (atualização otimista); nada é gravado.
         async togglePostLike() {},
+        async toggleRepost() {},
+        async votePoll() {},
         async toggleCommentLike() {},
         async addComment() {},
         async reportComment() {},
+        async reportPost() {},
         async submitProfilePost() {},
     },
     moderation: {
@@ -167,6 +182,9 @@ export const mockServices: Services = {
         async listReports() {
             return mockReports;
         },
+        async listPostReports() {
+            return mockPostReports;
+        },
         async listLog() {
             return mockLog;
         },
@@ -175,6 +193,8 @@ export const mockServices: Services = {
         async reject() {},
         async undo() {},
         async resolveReport() {},
+        async dismissPostReports() {},
+        async deletePost() {},
         async createLeak(input) {
             return input.title;
         },
@@ -199,7 +219,7 @@ export const mockServices: Services = {
                 nickColor: author.nickColor,
                 nickPaint: author.nickPaint ?? null,
                 avatarUrl: author.avatarUrl ?? null,
-                rewards: profile?.rewards ?? { solidColor: false, glowColor: false, gradientColor: false },
+                rewards: profile?.rewards ?? { solidColor: false, glowColor: false, gradientColor: false, profileBackground: false },
                 likeStyle: profile?.likeStyle ?? "default",
                 superLikesLeft: Math.max(0, SUPER_LIKES_PER_DAY - superLikesUsedToday(author.id).length),
                 role: roleOf(author),

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { cookies } from "next/headers";
 import type { ReactNode } from "react";
+import { FocusModality } from "@/components/FocusModality/FocusModality";
 import { SiteFooter } from "@/components/SiteFooter/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader/SiteHeader";
 import { SITE_DESCRIPTION, SITE_NAME } from "@/lib/constants";
@@ -101,6 +102,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     return (
         <html lang="pt-BR" className={`${ubuntu.variable} ${ubuntuItalic.variable} ${montserrat.variable}`} data-theme={theme}>
             <body>
+                <FocusModality />
                 <a className="skip-link" href="#main-content">
                     Pular para o conteúdo
                 </a>

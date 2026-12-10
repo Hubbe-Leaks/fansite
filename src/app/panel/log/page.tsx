@@ -19,6 +19,8 @@ const ACTION_LABELS: Record<ModerationLogEntry["action"], string> = {
     scheduled: "Agendou",
     access_granted: "Deu acesso de admin a",
     access_revoked: "Retirou o acesso de",
+    post_deleted: "Apagou publicação",
+    post_reports_dismissed: "Manteve publicação denunciada",
 };
 
 export default async function PanelLogPage() {

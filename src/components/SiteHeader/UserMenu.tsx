@@ -15,7 +15,7 @@ interface UserMenuProps {
 }
 
 /**
- * Menu da conta no cabeçalho: o avatar abre as opções Ver perfil, Configurações e Sair.
+ * Menu da conta no cabeçalho: o avatar abre as opções Ver perfil, Em análise, Configurações e Sair.
  * Padrão "disclosure": fecha com Esc, clique fora ou ao navegar; o foco volta para o avatar.
  */
 export function UserMenu({ viewer }: UserMenuProps) {
@@ -87,6 +87,13 @@ export function UserMenu({ viewer }: UserMenuProps) {
                         >
                             <Icon name="user" size={18} />
                             Ver perfil
+                        </Link>
+                    </li>
+                    <li>
+                        {/* Status das publicações com perfil (o "código de acompanhamento" de quem publica com a conta). */}
+                        <Link className="user-menu__item" href={`${profileHref}#em-analise`}>
+                            <Icon name="clock" size={18} />
+                            Em análise
                         </Link>
                     </li>
                     <li>

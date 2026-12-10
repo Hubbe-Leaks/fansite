@@ -42,7 +42,7 @@
 }
 
 .settings-panel__link:hover {
-    color: var(--color-text);
+    color: var(--color-accent-hover);
 }
 
 .settings-panel__form {

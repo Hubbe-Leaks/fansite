@@ -7,6 +7,7 @@ import { superLikePost, togglePostLike } from "@/app/actions/interactions";
 import { CommentSection } from "@/components/CommentSection/CommentSection";
 import { Icon } from "@/components/Icon/Icon";
 import { LikeButton } from "@/components/LikeButton/LikeButton";
+import { RepostMenu } from "./RepostMenu";
 import { ShareMenu } from "./ShareMenu";
 import { SUPER_LIKES_ENABLED } from "@/lib/constants";
 import { formatNumber } from "@/lib/format";
@@ -23,6 +24,8 @@ interface PostActionsProps {
     viewerHasLiked: boolean;
     lastLike: { nickname: string; style: LikeStyle } | null;
     updateCount: number;
+    repostCount: number;
+    viewerHasReposted: boolean;
     viewer: Viewer | null;
     /** Na página do post os comentários já aparecem abaixo; aqui o botão só leva até eles. */
     isDetail: boolean;
@@ -42,6 +45,8 @@ export function PostActions({
     viewerHasLiked,
     lastLike,
     updateCount,
+    repostCount,
+    viewerHasReposted,
     viewer,
     isDetail,
 }: PostActionsProps) {
@@ -71,7 +76,7 @@ export function PostActions({
         <>
             <footer className="post-card__footer">
                 {isDetail ? (
-                    <Link className="post-card__action" href="#comments">
+                    <Link className="post-card__action" href="#comments" data-tooltip="Comentar">
                         <Icon name="comment" />
                         <span>
                             {formatNumber(count)}
@@ -85,6 +90,7 @@ export function PostActions({
                         aria-expanded={isOpen}
                         aria-controls={panelId}
                         onClick={toggleComments}
+                        data-tooltip={isOpen ? "Fechar comentários" : "Comentar"}
                     >
                         <Icon name="comment" />
                         <span>
@@ -93,6 +99,7 @@ export function PostActions({
                         </span>
                     </button>
                 )}
+                <RepostMenu postId={postId} slug={slug} count={repostCount} isReposted={viewerHasReposted} isLoggedIn={viewer !== null} />
                 <LikeButton
                     count={likeCount}
                     liked={viewerHasLiked}

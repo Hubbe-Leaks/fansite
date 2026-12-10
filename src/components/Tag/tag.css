@@ -1,13 +1,16 @@
-/* Selos só com contorno: sem fundo, borda e texto na mesma cor.
-   As cores de texto usam os tokens "-text", que passam 4.5:1 nos dois temas. */
+/* Selos com fundo em tom pastel da própria cor (--tag-color), borda e texto na mesma família.
+   Fundo: 14% da cor sobre a superfície (pastel no claro, tom escuro discreto no escuro, segue o tema do perfil).
+   Texto: a cor puxada 20% para a cor do texto, para passar 4.5:1 sobre o pastel (mín. 4.98:1 nos dois temas). */
 .tag {
+    --tag-color: var(--color-text);
     display: inline-flex;
     align-items: center;
     gap: var(--space-1);
     padding: var(--space-1) var(--space-2);
-    border: var(--border-width) solid transparent;
-    border-radius: var(--radius);
-    background-color: transparent;
+    border: var(--border-width) solid var(--tag-color);
+    border-radius: var(--radius-small);
+    background-color: color-mix(in srgb, var(--tag-color) 14%, var(--color-surface));
+    color: color-mix(in srgb, var(--tag-color) 80%, var(--color-text));
     font-size: var(--font-size-xs);
     font-weight: var(--font-weight-bold);
     line-height: 1.3;
@@ -20,37 +23,30 @@
 }
 
 .tag--leak {
-    border-color: var(--color-secondary-text);
-    color: var(--color-secondary-text);
+    --tag-color: var(--color-secondary-text);
     text-transform: uppercase;
 }
 
 .tag--category {
-    border-color: var(--color-accent);
-    color: var(--color-accent);
+    --tag-color: var(--color-accent);
 }
 
 .tag--rare {
-    border-color: var(--color-success-text);
-    color: var(--color-success-text);
+    --tag-color: var(--color-success-text);
 }
 
 .tag--pinned {
-    border-color: var(--color-border-input);
-    color: var(--color-text);
+    --tag-color: var(--color-text);
 }
 
 .tag--neutral {
-    border-color: var(--color-border-input);
-    color: var(--color-text-muted);
+    --tag-color: var(--color-text);
 }
 
 .tag--success {
-    border-color: var(--color-success-text);
-    color: var(--color-success-text);
+    --tag-color: var(--color-success-text);
 }
 
 .tag--danger {
-    border-color: var(--color-danger-text);
-    color: var(--color-danger-text);
+    --tag-color: var(--color-danger-text);
 }

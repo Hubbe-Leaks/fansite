@@ -8,6 +8,29 @@
     background-color: transparent;
 }
 
+/* "@apelido repostou": linha acima do post, ocupando as duas colunas. */
+.post-card__reposted {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding-left: calc(var(--timeline-avatar) - 16px);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-bold);
+}
+
+.post-card__reposted-link {
+    color: inherit;
+    text-decoration: none;
+    transition: color var(--transition-hover);
+}
+
+.post-card__reposted-link:hover {
+    color: var(--color-text-hover);
+    text-decoration: underline;
+}
+
 .post-card--leak {
     box-shadow: inset 4px 0 0 var(--color-leak);
 }
@@ -75,6 +98,12 @@
     color: var(--color-text-muted);
     font-size: var(--font-size-sm);
     white-space: nowrap;
+}
+
+.post-card__header-side {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
 }
 
 .post-card__tags {
@@ -188,7 +217,7 @@
     border: 0;
     border-radius: var(--radius);
     background-color: transparent;
-    color: var(--color-text-muted);
+    color: var(--color-text);
     font-size: var(--font-size-sm);
     text-decoration: none;
     cursor: pointer;
@@ -202,6 +231,7 @@
     font-weight: var(--font-weight-bold);
 }
 
+/* Ações do post (comentar, repostar): hover azul, pedido da usuária (exceção ao cinza dos terciários). */
 .post-card__action:hover {
     color: var(--color-accent);
 }
@@ -223,12 +253,12 @@
     text-decoration-color: transparent;
     text-underline-offset: 3px;
     transition:
-        background-color var(--transition-hover),
-        text-decoration-color var(--transition-hover);
+        text-decoration-color var(--transition-hover),
+        color var(--transition-hover);
 }
 
 .post-card__update:hover {
-    background-color: var(--color-surface-raised);
+    color: var(--color-accent-hover);
     text-decoration-color: currentColor;
 }
 
@@ -238,7 +268,6 @@
     flex-direction: column;
     gap: var(--space-3);
     padding-top: var(--space-3);
-    border-top: var(--border-width) solid var(--color-divider);
 }
 
 .post-card__comments[hidden] {

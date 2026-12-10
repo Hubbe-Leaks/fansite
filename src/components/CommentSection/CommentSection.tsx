@@ -4,9 +4,11 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState, useTransition, type FormEvent, type KeyboardEvent } from "react";
 import { addComment, reportComment, toggleCommentLike } from "@/app/actions/interactions";
 import { Avatar } from "@/components/Avatar/Avatar";
+import { EmojiPicker } from "@/components/EmojiPicker/EmojiPicker";
 import { Icon } from "@/components/Icon/Icon";
 import { LikeButton } from "@/components/LikeButton/LikeButton";
 import { NickName } from "@/components/NickName/NickName";
+import { OptionsMenu } from "@/components/OptionsMenu/OptionsMenu";
 import { formatDateTime, formatNumber, formatRelative } from "@/lib/format";
 import type { Comment, Viewer } from "@/types";
 import "./comment-section.css";
@@ -244,7 +246,13 @@ function CommentItem({
                     />
                     {!isReply &&
                         (viewer ? (
-                            <button type="button" className="comment__action" onClick={onReplyClick} aria-expanded={isReplying}>
+                            <button
+                                type="button"
+                                className="comment__action"
+                                onClick={onReplyClick}
+                                aria-expanded={isReplying}
+                                data-tooltip={isReplying ? "Fechar resposta" : "Responder"}
+                            >
                                 <Icon name="comment" size={18} />
                                 <span>
                                     {replyCount > 0 ? formatNumber(replyCount) : "Responder"}
@@ -268,73 +276,19 @@ function CommentItem({
 
 /** Menu "⋯" do comentário (hoje só com Denunciar). Fecha com Esc ou clique fora. */
 function CommentMenu({ commentId, authorNickname }: { commentId: string; authorNickname: string }) {
-    const menuId = useId();
-    const [isOpen, setIsOpen] = useState(false);
-    const [status, setStatus] = useState<"idle" | "sent" | "error">("idle");
-    const [isPending, startTransition] = useTransition();
-    const rootRef = useRef<HTMLDivElement>(null);
-    const buttonRef = useRef<HTMLButtonElement>(null);
-
-    useEffect(() => {
-        if (!isOpen) {
-            return;
-        }
-        rootRef.current?.querySelector<HTMLElement>(".comment-menu__item")?.focus();
-        function handleKey(event: globalThis.KeyboardEvent) {
-            if (event.key === "Escape") {
-                setIsOpen(false);
-                buttonRef.current?.focus();
-            }
-        }
-        function handleClick(event: MouseEvent) {
-            if (rootRef.current && !rootRef.current.contains(event.target as Node)) {
-                setIsOpen(false);
-            }
-        }
-        document.addEventListener("keydown", handleKey);
-        document.addEventListener("mousedown", handleClick);
-        return () => {
-            document.removeEventListener("keydown", handleKey);
-            document.removeEventListener("mousedown", handleClick);
-        };
-    }, [isOpen]);
-
-    function report() {
-        startTransition(async () => {
-            const result = await reportComment(commentId);
-            setStatus(result.ok ? "sent" : "error");
-            setIsOpen(false);
-            buttonRef.current?.focus();
-        });
-    }
-
     return (
-        <div className="comment-menu" ref={rootRef}>
-            <button
-                ref={buttonRef}
-                type="button"
-                className="comment-menu__toggle"
-                aria-expanded={isOpen}
-                aria-controls={menuId}
-                aria-label={`Mais opções do comentário de @${authorNickname}`}
-                onClick={() => setIsOpen((value) => !value)}
-            >
-                <Icon name="more" size={20} />
-            </button>
-            <div id={menuId} className="comment-menu__panel" hidden={!isOpen}>
-                {status === "sent" ? (
-                    <p className="comment-menu__note">Denúncia enviada.</p>
-                ) : (
-                    <button type="button" className="comment-menu__item" onClick={report} disabled={isPending}>
-                        <Icon name="flag" size={16} />
-                        Denunciar comentário
-                    </button>
-                )}
-            </div>
-            <span className="visually-hidden" role="status">
-                {status === "sent" ? "Denúncia enviada. Obrigado!" : status === "error" ? "Não foi possível denunciar agora." : ""}
-            </span>
-        </div>
+        <OptionsMenu
+            label={`Mais opções do comentário de @${authorNickname}`}
+            items={[
+                {
+                    id: "report",
+                    label: "Denunciar comentário",
+                    icon: "flag",
+                    successMessage: "Denúncia enviada. Obrigado!",
+                    onSelect: () => reportComment(commentId),
+                },
+            ]}
+        />
     );
 }
 
@@ -374,6 +328,9 @@ function CommentComposer({ postId, parentId, viewer, replyingTo, autoFocus = fal
 
     function submit(event?: FormEvent<HTMLFormElement>) {
         event?.preventDefault();
+        if (isPending) {
+            return;
+        }
         const text = body.trim();
         if (!text) {
             setError("Escreva algo antes de publicar.");
@@ -403,6 +360,25 @@ function CommentComposer({ postId, parentId, viewer, replyingTo, autoFocus = fal
         });
     }
 
+    // Emoji entra onde está o cursor (ou substitui a seleção) e o foco volta para o campo.
+    function insertEmoji(emoji: string) {
+        const el = textareaRef.current;
+        const start = el?.selectionStart ?? body.length;
+        const end = el?.selectionEnd ?? body.length;
+        const next = `${body.slice(0, start)}${emoji}${body.slice(end)}`.slice(0, 1000);
+        setBody(next);
+        setError(null);
+        requestAnimationFrame(() => {
+            if (!el) {
+                return;
+            }
+            const caret = Math.min(start + emoji.length, next.length);
+            el.focus();
+            el.setSelectionRange(caret, caret);
+            autoResize();
+        });
+    }
+
     function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
         // Ctrl/Cmd + Enter publica; Esc cancela a resposta.
         if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
@@ -416,50 +392,64 @@ function CommentComposer({ postId, parentId, viewer, replyingTo, autoFocus = fal
 
     // O rótulo completo vai para leitores de tela; o placeholder é curto para caber numa linha no celular.
     const label = replyingTo ? `Responder a @${replyingTo}` : "Adicionar comentário";
-    const placeholder = replyingTo ? "Sua resposta…" : "Adicionar comentário…";
+    const placeholder = replyingTo ? "Escreva uma resposta…" : "Escreva um comentário…";
+    const sendLabel = isPending ? "Publicando…" : replyingTo ? `Enviar resposta a @${replyingTo}` : "Publicar comentário";
 
     return (
         <form className={`comment-composer${parentId ? " comment-composer--reply" : ""}`} onSubmit={submit} noValidate>
             <Avatar nickname={viewer.nickname} color={viewer.nickColor} paint={viewer.nickPaint} imageUrl={viewer.avatarUrl} />
             <div className="comment-composer__main">
-                <div className={`comment-composer__field${error ? " comment-composer__field--invalid" : ""}`}>
-                    <label className="visually-hidden" htmlFor={`${id}-body`}>
-                        {label}
-                    </label>
-                    <textarea
-                        ref={textareaRef}
-                        id={`${id}-body`}
-                        className="comment-composer__input"
-                        rows={1}
-                        maxLength={1000}
-                        placeholder={placeholder}
-                        value={body}
-                        onChange={(event) => {
-                            setBody(event.target.value);
-                            autoResize();
-                        }}
-                        onKeyDown={handleKeyDown}
-                        aria-invalid={error ? true : undefined}
-                        aria-describedby={error ? `${id}-error` : undefined}
-                    />
+                <div className="comment-composer__row">
+                    <div className={`comment-composer__field${error ? " comment-composer__field--invalid" : ""}`}>
+                        <label className="visually-hidden" htmlFor={`${id}-body`}>
+                            {label}
+                        </label>
+                        <textarea
+                            ref={textareaRef}
+                            id={`${id}-body`}
+                            className="comment-composer__input"
+                            rows={1}
+                            maxLength={1000}
+                            placeholder={placeholder}
+                            value={body}
+                            onChange={(event) => {
+                                setBody(event.target.value);
+                                if (error) {
+                                    setError(null);
+                                }
+                                autoResize();
+                            }}
+                            onKeyDown={handleKeyDown}
+                            aria-invalid={error ? true : undefined}
+                            aria-describedby={error ? `${id}-error` : `${id}-hint`}
+                        />
+                    </div>
+                    <EmojiPicker onSelect={insertEmoji} label={replyingTo ? "Inserir emoji na resposta" : "Inserir emoji no comentário"} />
+                    {/* Sempre visível (como no modelo); sem texto fica desativado, mas continua focável e explica o motivo. */}
+                    <button
+                        type="submit"
+                        className="comment-composer__send"
+                        aria-label={sendLabel}
+                        aria-disabled={!hasText || isPending || undefined}
+                        aria-busy={isPending || undefined}
+                        data-tooltip={hasText ? (replyingTo ? "Enviar resposta" : "Publicar comentário") : "Escreva algo para enviar"}
+                    >
+                        <Icon name="send" size={22} />
+                    </button>
                 </div>
+                <p id={`${id}-hint`} className="visually-hidden">
+                    Ctrl + Enter também envia.
+                </p>
                 {error && (
                     <p id={`${id}-error`} className="comment-composer__error" role="alert">
                         {error}
                     </p>
                 )}
-                {(hasText || onCancel) && (
+                {onCancel && (
                     <div className="comment-composer__actions">
-                        {onCancel && (
-                            <button type="button" className="comment-composer__cancel" onClick={onCancel}>
-                                Cancelar
-                            </button>
-                        )}
-                        {hasText && (
-                            <button type="submit" className="comment-composer__submit" disabled={isPending} aria-busy={isPending || undefined}>
-                                {isPending ? "Publicando…" : replyingTo ? "Responder" : "Publicar"}
-                            </button>
-                        )}
+                        <button type="button" className="comment-composer__cancel" onClick={onCancel}>
+                            Cancelar
+                        </button>
                     </div>
                 )}
             </div>

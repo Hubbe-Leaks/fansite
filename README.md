@@ -28,8 +28,10 @@ Senha de exemplo: `leaks123` (só para o banco local; nunca use contas de exempl
 | `brilho@leaks.com` | **@Nina.Brilho** — Membro | Nível 2 "Nick brilhante" desbloqueado (azul com brilho) |
 | `gradiente@leaks.com` | **@LendaDoHotel** — Membro | Recompensa máxima "Nick gradiente" desbloqueada (laranja → roxo) |
 | `rafa@leaks.com` (no mock: qualquer outro) | **@Rafa.Raros** — Membro | Membro comum (com super curtida Coração azul) |
+| `supremo@leaks.com` (só no Supabase local) | **@Supremo** — Membro | **Tudo desbloqueado e em uso**: as 14 insígnias, todas as recompensas, nick gradiente e a recompensa suprema "Tema do perfil" (fundo roxo + blocos roxo-noite, como o perfil da Steam) |
 
-A cor do nick é escolhida no **perfil → Editar perfil → Cor do nick** (avatar no cabeçalho → Ver perfil).
+A personalização é feita direto no próprio perfil (avatar no cabeçalho → Ver perfil). Foto e banner: passe o mouse e clique.
+Cor do nick: lápis ao lado do nick. Tema do perfil (recompensa suprema: fundo da página + cor dos blocos): ícone ✨ ao lado do nick.
 No mock a escolha fica na memória do servidor: reiniciar o `npm start` volta às cores originais.
 
 Códigos de acompanhamento de exemplo em `/track` (só no mock): `HL-7Q2K` (aprovada), `HL-R3J8` (reprovada). Com o Supabase, use o código `HL-XXXX-XXXX` recebido ao publicar como Anônimo; a verificação anti-robô usa as chaves de teste da Cloudflare, que sempre aprovam.
