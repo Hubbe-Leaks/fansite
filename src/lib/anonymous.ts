@@ -5,6 +5,7 @@ const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const CODE_PATTERN = /^HL-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/;
 
 export const ANONYMOUS_DAILY_LIMIT = 5;
+export const ANONYMOUS_HOURLY_SITE_LIMIT = 40;
 
 function secret(name: "TRACKING_CODE_SECRET" | "DEVICE_HASH_SALT"): string {
     const value = process.env[name];

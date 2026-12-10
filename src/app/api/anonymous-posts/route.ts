@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import {
     ANONYMOUS_DAILY_LIMIT,
+    ANONYMOUS_HOURLY_SITE_LIMIT,
     createTrackingCode,
     deviceHash,
     hashTrackingCode,
@@ -80,6 +81,19 @@ export async function POST(request: Request) {
         return reply({ ok: false, error: "Não foi possível enviar. Recarregue a página e tente de novo." }, 400);
     }
     const admin = createSupabaseAdminClient();
+    const hourStart = new Date();
+    hourStart.setMinutes(0, 0, 0);
+    const { count: lastHour, error: siteLimitError } = await admin
+        .from("posts")
+        .select("id", { count: "exact", head: true })
+        .eq("is_anonymous", true)
+        .gte("submitted_at", hourStart.toISOString());
+    if (siteLimitError) {
+        return reply({ ok: false, error: "Não foi possível enviar agora. Tente de novo em instantes." }, 503);
+    }
+    if ((lastHour ?? 0) >= ANONYMOUS_HOURLY_SITE_LIMIT) {
+        return reply({ ok: false, error: "Muitas publicações anônimas nesta hora. Tente de novo mais tarde." }, 429);
+    }
     const { data: allowed, error: limitError } = await admin.rpc("bump_anonymous_limit", {
         p_device_hash: deviceHash(deviceToken),
         p_limit: ANONYMOUS_DAILY_LIMIT,
