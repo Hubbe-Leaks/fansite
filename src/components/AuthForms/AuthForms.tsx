@@ -106,7 +106,7 @@ export function SignupForm() {
 
             <div className="auth-form__checks">
                 <CheckField name="age" error={state.fieldErrors?.age}>
-                    Tenho 16 anos ou mais.
+                    Tenho 18 anos ou mais.
                 </CheckField>
                 <CheckField name="terms" error={state.fieldErrors?.terms}>
                     Li e aceito as <Link href="/faq?topic=rules">regras da comunidade</Link> e a{" "}

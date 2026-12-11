@@ -198,6 +198,12 @@ export interface PostReport {
     reportCount: number;
 }
 
+export interface PanelCounts {
+    queue: number;
+    reports: number;
+    log: number;
+}
+
 export interface ModerationLogEntry {
     id: string;
     actorNickname: string;
@@ -237,8 +243,10 @@ export interface SubmitResult {
 
 export interface AppNotification {
     id: string;
-    kind: "post_approved" | "post_rejected" | "other";
+    kind: "post_approved" | "post_rejected" | "queue_new" | "other";
     postSlug: string | null;
+    /** Avisos da fila: quantas publicações novas chegaram desde a última vez que a pessoa leu. */
+    count: number | null;
     postTitle: string | null;
     reason: RejectionReason | null;
     createdAt: string;

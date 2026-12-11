@@ -19,6 +19,7 @@ type Status = { section: string; message: string } | null;
 export function SettingsPanel({ viewer }: SettingsPanelProps) {
     const [status, setStatus] = useState<Status>(null);
     const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
+    const [errors, setErrors] = useState<Record<string, string>>({});
 
     // MOCK: cada formulário só confirma na tela. Com o Supabase, chame a Server Action correspondente.
     function fakeSave(section: string, message: string) {
@@ -26,6 +27,57 @@ export function SettingsPanel({ viewer }: SettingsPanelProps) {
             event.preventDefault();
             setStatus({ section, message });
         };
+    }
+
+    function submitEmail(event: FormEvent<HTMLFormElement>) {
+        event.preventDefault();
+        const data = new FormData(event.currentTarget);
+        const email = String(data.get("email") ?? "").trim().toLowerCase();
+        const confirm = String(data.get("emailConfirm") ?? "").trim().toLowerCase();
+        const next: Record<string, string> = {};
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            next.email = "Digite um e-mail válido, como nome@exemplo.com.";
+        } else if (email === viewer.email.toLowerCase()) {
+            next.email = "Esse já é o seu e-mail atual.";
+        }
+        if (!next.email && confirm !== email) {
+            next.emailConfirm = "Os e-mails não são iguais. Digite o novo e-mail de novo.";
+        }
+        if (!String(data.get("emailPassword") ?? "")) {
+            next.emailPassword = "Digite a sua senha atual para confirmar.";
+        }
+        setErrors(next);
+        setStatus(null);
+        if (Object.keys(next).length === 0) {
+            setStatus({ section: "email", message: "Enviamos um link de confirmação para o novo e-mail." });
+            event.currentTarget.reset();
+        }
+    }
+
+    function submitPassword(event: FormEvent<HTMLFormElement>) {
+        event.preventDefault();
+        const data = new FormData(event.currentTarget);
+        const current = String(data.get("currentPassword") ?? "");
+        const password = String(data.get("newPassword") ?? "");
+        const confirm = String(data.get("newPasswordConfirm") ?? "");
+        const next: Record<string, string> = {};
+        if (!current) {
+            next.currentPassword = "Digite a sua senha atual.";
+        }
+        if (password.length < 8) {
+            next.newPassword = "Use pelo menos 8 caracteres.";
+        } else if (password === current) {
+            next.newPassword = "A nova senha precisa ser diferente da atual.";
+        }
+        if (!next.newPassword && confirm !== password) {
+            next.newPasswordConfirm = "As senhas não são iguais. Digite a nova senha de novo.";
+        }
+        setErrors(next);
+        setStatus(null);
+        if (Object.keys(next).length === 0) {
+            setStatus({ section: "password", message: "Senha alterada." });
+            event.currentTarget.reset();
+        }
     }
 
     const feedback = (section: string) =>
@@ -52,14 +104,26 @@ export function SettingsPanel({ viewer }: SettingsPanelProps) {
                 </div>
 
                 <SettingsCard title="E-mail" description="Usado para entrar e para avisos importantes da conta. Nunca aparece no site.">
-                    <form className="settings-panel__form" onSubmit={fakeSave("email", "Enviamos um link de confirmação para o novo e-mail.")}>
-                        <TextField label="E-mail" name="email" type="email" defaultValue={viewer.email} autoComplete="email" />
+                    <form className="settings-panel__form" onSubmit={submitEmail} noValidate>
+                        <p className="settings-panel__hint">
+                            E-mail atual: <strong>{viewer.email}</strong>
+                        </p>
+                        <TextField label="Novo e-mail" name="email" type="email" autoComplete="email" error={errors.email} />
+                        <TextField
+                            label="Confirmar novo e-mail"
+                            name="emailConfirm"
+                            type="email"
+                            autoComplete="off"
+                            hint="Digite de novo para evitar erro de digitação."
+                            error={errors.emailConfirm}
+                        />
                         <TextField
                             label="Senha atual"
                             name="emailPassword"
                             type="password"
                             autoComplete="current-password"
                             hint="Para sua segurança, confirme a senha antes de trocar o e-mail."
+                            error={errors.emailPassword}
                         />
                         <Button type="submit" variant="primary" className="settings-panel__submit">
                             Salvar e-mail
@@ -94,9 +158,23 @@ export function SettingsPanel({ viewer }: SettingsPanelProps) {
                 </SettingsCard>
 
                 <SettingsCard title="Senha">
-                    <form className="settings-panel__form" onSubmit={fakeSave("password", "Senha alterada.")}>
-                        <TextField label="Senha atual" name="currentPassword" type="password" autoComplete="current-password" />
-                        <TextField label="Nova senha" name="newPassword" type="password" autoComplete="new-password" hint="Pelo menos 8 caracteres." />
+                    <form className="settings-panel__form" onSubmit={submitPassword} noValidate>
+                        <TextField label="Senha atual" name="currentPassword" type="password" autoComplete="current-password" error={errors.currentPassword} />
+                        <TextField
+                            label="Nova senha"
+                            name="newPassword"
+                            type="password"
+                            autoComplete="new-password"
+                            hint="Pelo menos 8 caracteres."
+                            error={errors.newPassword}
+                        />
+                        <TextField
+                            label="Confirmar nova senha"
+                            name="newPasswordConfirm"
+                            type="password"
+                            autoComplete="new-password"
+                            error={errors.newPasswordConfirm}
+                        />
                         <Button type="submit" variant="primary" className="settings-panel__submit">
                             Trocar senha
                         </Button>

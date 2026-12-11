@@ -31,6 +31,37 @@
     border-color: var(--color-danger-text);
 }
 
+.text-field__control {
+    position: relative;
+    display: flex;
+}
+
+.text-field__input--password {
+    padding-right: calc(var(--touch-target) + var(--space-1));
+}
+
+.text-field__reveal {
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--touch-target);
+    height: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius);
+    background-color: transparent;
+    color: var(--color-text);
+    cursor: pointer;
+    transition: color var(--transition-hover);
+}
+
+.text-field__reveal:hover {
+    color: var(--color-accent);
+}
+
 .text-field__hint {
     color: var(--color-text-muted);
     font-size: var(--font-size-sm);

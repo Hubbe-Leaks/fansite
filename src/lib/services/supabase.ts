@@ -813,6 +813,20 @@ export const supabaseServices: Services = {
                 }))
                 .sort((a, b) => b.reportCount - a.reportCount);
         },
+        async counts(viewerId, logSince) {
+            const supabase = await createSupabaseServerClient();
+            const [queue, postReports, commentReports, log] = await Promise.all([
+                supabase.from("posts").select("id", { count: "exact", head: true }).in("status", ["new", "in_review"]),
+                supabase.from("post_reports").select("post_id").is("resolved_at", null).limit(1000),
+                supabase.from("comment_reports").select("comment_id").is("resolved_at", null).limit(1000),
+                supabase.from("moderation_log").select("id", { count: "exact", head: true }).gt("created_at", logSince).neq("actor_id", viewerId),
+            ]);
+            return {
+                queue: queue.count ?? 0,
+                reports: new Set((postReports.data ?? []).map((row) => row.post_id)).size + new Set((commentReports.data ?? []).map((row) => row.comment_id)).size,
+                log: log.count ?? 0,
+            };
+        },
         async listLog() {
             const supabase = await createSupabaseServerClient();
             const { data: rows, error } = await supabase
@@ -942,12 +956,13 @@ export const supabaseServices: Services = {
             const { data: posts } = slugs.length > 0 ? await supabase.from("posts").select("slug, title, body").in("slug", slugs) : { data: [] };
             const titleBySlug = new Map((posts ?? []).map((post) => [post.slug, post.title ?? post.body.slice(0, 80)]));
             return rows.map((row) => {
-                const payload = (row.payload ?? {}) as { slug?: string; reason?: string | null };
-                const kind = row.kind === "post_approved" || row.kind === "post_rejected" ? row.kind : "other";
+                const payload = (row.payload ?? {}) as { slug?: string; reason?: string | null; count?: number };
+                const kind = row.kind === "post_approved" || row.kind === "post_rejected" || row.kind === "queue_new" ? row.kind : "other";
                 return {
                     id: row.id,
                     kind,
                     postSlug: kind === "post_approved" && typeof payload.slug === "string" ? payload.slug : null,
+                    count: typeof payload.count === "number" ? payload.count : null,
                     postTitle: typeof payload.slug === "string" ? (titleBySlug.get(payload.slug) ?? null) : null,
                     reason: (payload.reason ?? null) as AppNotification["reason"],
                     createdAt: row.created_at,
@@ -964,17 +979,18 @@ export const supabaseServices: Services = {
             if (!row) {
                 return null;
             }
-            const payload = (row.payload ?? {}) as { slug?: string; post_id?: string; reason?: string | null };
+            const payload = (row.payload ?? {}) as { slug?: string; post_id?: string; reason?: string | null; count?: number };
             const { data: post } =
                 typeof payload.post_id === "string" && UUID.test(payload.post_id)
                     ? await supabase.from("posts").select("title, body, category, submitted_at, slug").eq("id", payload.post_id).maybeSingle()
                     : { data: null };
-            const kind = row.kind === "post_approved" || row.kind === "post_rejected" ? row.kind : "other";
+            const kind = row.kind === "post_approved" || row.kind === "post_rejected" || row.kind === "queue_new" ? row.kind : "other";
             return {
                 notification: {
                     id: row.id,
                     kind,
                     postSlug: kind === "post_approved" && typeof payload.slug === "string" ? payload.slug : null,
+                    count: typeof payload.count === "number" ? payload.count : null,
                     postTitle: post ? (post.title ?? post.body.slice(0, 80)) : null,
                     reason: (payload.reason ?? null) as AppNotification["reason"],
                     createdAt: row.created_at,

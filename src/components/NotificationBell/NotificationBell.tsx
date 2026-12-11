@@ -19,6 +19,15 @@ function describe(item: AppNotification): { title: string; meta: string; icon: I
         const reason = item.reason ? REJECTION_REASON_LABELS[item.reason] : "motivo não informado";
         return { title: `Sua publicação foi reprovada${name}`, meta: `Reprovada · ${reason}`, icon: "close", href: `/notifications/${item.id}` };
     }
+    if (item.kind === "queue_new") {
+        const count = item.count ?? 1;
+        return {
+            title: count === 1 ? "1 publicação nova na fila" : `${count} publicações novas na fila`,
+            meta: "Painel da equipe",
+            icon: "flag",
+            href: "/panel",
+        };
+    }
     return { title: "Você tem uma novidade na sua conta", meta: "Conta", icon: "info", href: `/notifications/${item.id}` };
 }
 

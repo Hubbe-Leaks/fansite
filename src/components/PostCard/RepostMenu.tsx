@@ -60,7 +60,7 @@ export function RepostMenu({ postId, slug, count: initialCount, isReposted: init
     if (!isLoggedIn) {
         return (
             <Link
-                className="share-menu__toggle share-menu__toggle--repost"
+                className="share-menu__toggle"
                 href={`/login?redirectTo=/post/${slug}`}
                 aria-label={`Repostar — entre para repostar (${countLabel})`}
                 data-tooltip="Repostar"
@@ -94,7 +94,7 @@ export function RepostMenu({ postId, slug, count: initialCount, isReposted: init
             <button
                 ref={buttonRef}
                 type="button"
-                className={`share-menu__toggle share-menu__toggle--repost${isOpen ? " share-menu__toggle--open" : ""}${isReposted ? " share-menu__toggle--active" : ""}`}
+                className={`share-menu__toggle${isOpen ? " share-menu__toggle--open" : ""}${isReposted ? " share-menu__toggle--active" : ""}`}
                 data-tooltip={isReposted ? "Repostado" : "Repostar"}
                 aria-expanded={isOpen}
                 aria-controls={menuId}

@@ -35,6 +35,9 @@ export default async function NotificationDetailPage({ params }: NotificationDet
     if (notification.kind === "post_approved") {
         redirect(notification.postSlug ? `/post/${notification.postSlug}` : "/");
     }
+    if (notification.kind === "queue_new") {
+        redirect("/panel");
+    }
     if (notification.kind !== "post_rejected") {
         redirect("/");
     }

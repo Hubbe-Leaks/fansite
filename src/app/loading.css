@@ -1,0 +1,25 @@
+.page-loading__container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 60vh;
+    padding-left: 4%;
+    padding-right: 4%;
+}
+
+@media (min-width: 768px) {
+    .page-loading__container {
+        padding-left: 6%;
+        padding-right: 6%;
+    }
+}
+
+@media (min-width: 1200px) {
+    .page-loading__container {
+        width: 1140px;
+        padding-left: 0;
+        padding-right: 0;
+        margin-left: auto;
+        margin-right: auto;
+    }
+}

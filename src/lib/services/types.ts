@@ -13,6 +13,7 @@ import type {
     Post,
     PostCategory,
     PostReport,
+    PanelCounts,
     MySubmission,
     Profile,
     ProfileImageKind,
@@ -88,6 +89,8 @@ export interface ModerationService {
     listReports(): Promise<CommentReport[]>;
     listPostReports(): Promise<PostReport[]>;
     listLog(): Promise<ModerationLogEntry[]>;
+    /** Pendências do painel: fila, denúncias abertas e ações de outras pessoas da equipe depois de `logSince`. */
+    counts(viewerId: string, logSince: string): Promise<PanelCounts>;
     approve(postId: string, editedBody: string | null): Promise<void>;
     reject(postId: string, reason: RejectionReason): Promise<void>;
     /** Devolve à fila uma decisão recente (até 10 minutos) da mesma pessoa. */

@@ -47,7 +47,7 @@ export default function PrivacyPage() {
             </ContentBlock>
 
             <ContentBlock title="Idade mínima">
-                <p className="content-page__text">É preciso ter 16 anos ou mais para criar conta. Ler o feed não exige conta.</p>
+                <p className="content-page__text">É preciso ter 18 anos ou mais para criar conta. Ler o feed não exige conta.</p>
             </ContentBlock>
         </ContentPage>
     );

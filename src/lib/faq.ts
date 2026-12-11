@@ -49,7 +49,7 @@ export const FAQ_ITEMS: FaqItem[] = [
         question: "Como crio minha conta?",
         answer: [
             "Em [Criar conta](/signup): escolha um apelido, informe e-mail e senha e aceite as regras. A conta fica pronta na hora, sem confirmação por e-mail.",
-            "É preciso ter **16 anos ou mais** para criar conta.",
+            "É preciso ter **18 anos ou mais** para criar conta.",
         ],
     },
     {

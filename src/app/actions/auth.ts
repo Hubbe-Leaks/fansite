@@ -101,7 +101,7 @@ export async function signup(_state: AuthFormState, formData: FormData): Promise
         fieldErrors.password = `Use no máximo ${MAX_PASSWORD_LENGTH} caracteres.`;
     }
     if (formData.get("age") !== "on") {
-        fieldErrors.age = "É preciso ter a idade mínima para criar conta.";
+        fieldErrors.age = "É preciso ter 18 anos ou mais para criar conta.";
     }
     if (formData.get("terms") !== "on") {
         fieldErrors.terms = "Aceite as regras e a Política de Privacidade para continuar.";

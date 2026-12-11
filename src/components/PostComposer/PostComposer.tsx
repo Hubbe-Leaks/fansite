@@ -8,6 +8,7 @@ import { Avatar } from "@/components/Avatar/Avatar";
 import { Button } from "@/components/Button/Button";
 import { EmojiPicker } from "@/components/EmojiPicker/EmojiPicker";
 import { Icon } from "@/components/Icon/Icon";
+import { PixelLoader } from "@/components/PixelLoader/PixelLoader";
 import { QuotedPost } from "@/components/QuotedPost/QuotedPost";
 import { Switch } from "@/components/Switch/Switch";
 import { useToast } from "@/components/Toast/ToastProvider";
@@ -29,6 +30,8 @@ interface SelectedImage {
 }
 
 type Outcome = { kind: "profile"; nickname: string } | { kind: "anonymous"; trackingCode: string };
+
+const POST_MAX_LENGTH = 2000;
 
 const DEVICE_TOKEN_KEY = "leaks_device_token";
 
@@ -77,6 +80,25 @@ export function PostComposer({ viewer, replyTo = null, quoteOf = null }: PostCom
                 }}
             />
         </div>
+    );
+}
+
+/**
+ * Contador "123 / 2.000" do texto. Muda de cor perto do limite e avisa o leitor de tela só quando faltam
+ * poucos caracteres (anunciar cada tecla seria cansativo).
+ */
+function CharacterCounter({ id, length, max }: { id: string; length: number; max: number }) {
+    const left = max - length;
+    const isNear = left <= max * 0.1;
+    return (
+        <p id={id} className={isNear ? "post-composer__counter post-composer__counter--near" : "post-composer__counter"}>
+            <span aria-hidden="true">
+                {length.toLocaleString("pt-BR")} / {max.toLocaleString("pt-BR")}
+            </span>
+            <span className="visually-hidden" aria-live={isNear ? "polite" : "off"}>
+                {isNear ? `Restam ${left} caracteres` : `Limite de ${max} caracteres`}
+            </span>
+        </p>
     );
 }
 
@@ -133,6 +155,7 @@ function ComposerForm({ viewer, replyTo, quoteOf, onSubmitted }: ComposerFormPro
         poll: `${uid}-poll`,
         pollError: `${uid}-poll-error`,
         modeHint: `${uid}-mode-hint`,
+        counter: `${uid}-counter`,
     };
 
     const [body, setBody] = useState("");
@@ -171,7 +194,7 @@ function ComposerForm({ viewer, replyTo, quoteOf, onSubmitted }: ComposerFormPro
         const el = textareaRef.current;
         const start = el?.selectionStart ?? body.length;
         const end = el?.selectionEnd ?? body.length;
-        const next = `${body.slice(0, start)}${emoji}${body.slice(end)}`.slice(0, 2000);
+        const next = `${body.slice(0, start)}${emoji}${body.slice(end)}`.slice(0, POST_MAX_LENGTH);
         setBody(next);
         requestAnimationFrame(() => {
             if (!el) {
@@ -327,8 +350,15 @@ function ComposerForm({ viewer, replyTo, quoteOf, onSubmitted }: ComposerFormPro
             className="post-composer__form"
             onSubmit={handleSubmit}
             noValidate
+            aria-busy={isSubmitting || undefined}
             aria-label={replyTo ? "Nova atualização" : quoteOf ? "Repostar com comentário" : "Nova publicação"}
         >
+            {isSubmitting && (
+                <div className="post-composer__sending">
+                    <PixelLoader label={isAnonymous ? "Enviando sua publicação anônima…" : "Enviando sua publicação…"} />
+                </div>
+            )}
+
             {reference && (
                 <div className="post-composer__reply">
                     <QuotedPost quote={reference} kind={replyTo ? "reply" : "quote"} isStatic />
@@ -354,7 +384,7 @@ function ComposerForm({ viewer, replyTo, quoteOf, onSubmitted }: ComposerFormPro
                         id={ids.body}
                         className={`post-composer__textarea${errors.body ? " post-composer__textarea--invalid" : ""}`}
                         rows={2}
-                        maxLength={2000}
+                        maxLength={POST_MAX_LENGTH}
                         placeholder={placeholder}
                         value={body}
                         onChange={(event) => {
@@ -362,8 +392,9 @@ function ComposerForm({ viewer, replyTo, quoteOf, onSubmitted }: ComposerFormPro
                             autoResize();
                         }}
                         aria-invalid={errors.body ? true : undefined}
-                        aria-describedby={errors.body ? ids.bodyError : undefined}
+                        aria-describedby={errors.body ? `${ids.bodyError} ${ids.counter}` : ids.counter}
                     />
+                    <CharacterCounter id={ids.counter} length={body.length} max={POST_MAX_LENGTH} />
                     {errors.body && (
                         <p id={ids.bodyError} className="post-composer__error">
                             {errors.body}

@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { Avatar } from "@/components/Avatar/Avatar";
 import { Countdown } from "@/components/Countdown/Countdown";
@@ -11,6 +10,7 @@ import { CATEGORY_LABELS } from "@/lib/constants";
 import { formatDateTime, formatRelative, toExcerpt } from "@/lib/format";
 import type { Post, Viewer } from "@/types";
 import { PostActions } from "./PostActions";
+import { PostGallery } from "./PostGallery";
 import { PostMenu } from "./PostMenu";
 import "./post-card.css";
 
@@ -30,8 +30,6 @@ export function PostCard({ post, viewer, headingLevel = "h2", isDetail = false, 
     const heading = post.title;
     const hiddenHeading = !heading && isDetail ? (isTeaser ? `Leak em contagem regressiva de ${authorLabel}` : toExcerpt(post.body, 70)) : null;
     const time = formatRelative(post.publishedAt);
-    const images = post.images.slice(0, 4);
-    const extraImages = post.images.length - images.length;
 
     const classes = ["post-card", post.isLeak && "post-card--leak", isDetail && "post-card--detail"].filter(Boolean).join(" ");
 
@@ -117,27 +115,7 @@ export function PostCard({ post, viewer, headingLevel = "h2", isDetail = false, 
 
                 {post.quoteOf && <QuotedPost quote={post.quoteOf} kind="quote" />}
 
-                {images.length > 0 && (
-                    <ul className={`post-card__gallery post-card__gallery--${images.length}`}>
-                        {images.map((image, index) => (
-                            <li key={image.id} className="post-card__media">
-                                <Image
-                                    className={`post-card__image${isTeaser ? " post-card__image--teaser" : ""}`}
-                                    src={image.url}
-                                    width={image.width}
-                                    height={image.height}
-                                    alt={isTeaser ? "Imagem escondida até a revelação" : image.alt}
-                                    sizes={images.length === 1 ? "(min-width: 768px) 360px, 80vw" : "(min-width: 768px) 180px, 40vw"}
-                                    preload={isAboveFold && index === 0}
-                                    loading={isAboveFold && index === 0 ? "eager" : "lazy"}
-                                />
-                                {extraImages > 0 && index === images.length - 1 && (
-                                    <span className="post-card__more">+{extraImages}</span>
-                                )}
-                            </li>
-                        ))}
-                    </ul>
-                )}
+                {post.images.length > 0 && <PostGallery images={post.images} isTeaser={isTeaser} isAboveFold={isAboveFold} />}
 
                 <PostActions
                     postId={post.id}

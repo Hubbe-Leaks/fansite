@@ -22,14 +22,10 @@
 }
 
 .share-menu__toggle:hover {
-    color: var(--color-text-hover);
-}
-
-.share-menu__toggle--active {
     color: var(--color-accent);
 }
 
-.share-menu__toggle--repost:hover {
+.share-menu__toggle--active {
     color: var(--color-accent);
 }
 

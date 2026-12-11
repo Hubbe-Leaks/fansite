@@ -349,7 +349,7 @@ Guarde o token da API em variável de ambiente.
 
 Não bloqueiam o código, mas mudam configurações:
 
-- Idade mínima (o cadastro pede "16 anos ou mais") e a forma de verificação exigida pelo ECA Digital: consultar um advogado.
+- Idade mínima (o cadastro pede "18 anos ou mais") e a forma de verificação exigida pelo ECA Digital: consultar um advogado.
 - Duração da suspensão (X dias) e se as advertências expiram.
 - Cor do nick "especial" (hoje `#C9A7FF`, com contraste AA no Preto).
 - Retenção de logs exigida pelo Marco Civil × a rota anônima.

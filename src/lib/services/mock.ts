@@ -24,8 +24,8 @@ import type { Services } from "./types";
 export const MOCK_SESSION_COOKIE = "leaks_mock_session";
 
 const mockNotifications: AppNotification[] = [
-    { id: "n-1", kind: "post_approved", postSlug: "quarto-jardim-suspenso", postTitle: "Quarto destaque: Jardim Suspenso", reason: null, createdAt: new Date(Date.now() - 3600_000).toISOString(), isRead: false },
-    { id: "n-2", kind: "post_rejected", postSlug: null, postTitle: "Fila gigante na recepção", reason: "off_topic", createdAt: new Date(Date.now() - 86400_000).toISOString(), isRead: true },
+    { id: "n-1", kind: "post_approved", postSlug: "quarto-jardim-suspenso", postTitle: "Quarto destaque: Jardim Suspenso", reason: null, count: null, createdAt: new Date(Date.now() - 3600_000).toISOString(), isRead: false },
+    { id: "n-2", kind: "post_rejected", postSlug: null, postTitle: "Fila gigante na recepção", reason: "off_topic", count: null, createdAt: new Date(Date.now() - 86400_000).toISOString(), isRead: true },
 ];
 let mockReadAll = false;
 const mockReadIds = new Set<string>();
@@ -183,6 +183,9 @@ export const mockServices: Services = {
         },
         async listLog() {
             return mockLog;
+        },
+        async counts() {
+            return { queue: mockQueue.length, reports: mockReports.length + mockPostReports.length, log: 0 };
         },
         async approve() {},
         async reject() {},
