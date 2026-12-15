@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
-import { CATEGORY_ICONS } from "@/components/FeedFilters/FeedFilters";
 import { Icon } from "@/components/Icon/Icon";
+import { PixelIcon } from "@/components/PixelIcon/PixelIcon";
+import { CATEGORY_IMAGES } from "@/lib/categoryImages";
 import { CATEGORIES, CATEGORY_LABELS } from "@/lib/constants";
 import "./mobile-menu.css";
 
@@ -67,12 +68,12 @@ export function MobileMenu({ isStaff }: MobileMenuProps) {
     ];
 
     const categoryLinks = [
-        { key: "all", href: "/", label: "Todas as categorias", icon: "home" as const, isActive: pathname === "/" && !activeCategory },
+        { key: "all", href: "/", label: "Todas as categorias", image: CATEGORY_IMAGES.all, isActive: pathname === "/" && !activeCategory },
         ...CATEGORIES.map((category) => ({
             key: category,
             href: `/?category=${category}`,
             label: CATEGORY_LABELS[category],
-            icon: CATEGORY_ICONS[category],
+            image: CATEGORY_IMAGES[category],
             isActive: activeCategory === category,
         })),
     ];
@@ -85,6 +86,8 @@ export function MobileMenu({ isStaff }: MobileMenuProps) {
                 className={`mobile-menu__toggle${isOpen ? " mobile-menu__toggle--open" : ""}`}
                 aria-expanded={isOpen}
                 aria-controls={panelId}
+                data-tooltip={isOpen ? undefined : "Menu"}
+                data-tooltip-position="bottom"
                 onClick={() => setIsOpen((value) => !value)}
             >
                 <Icon name={isOpen ? "close" : "menu"} />
@@ -124,7 +127,7 @@ export function MobileMenu({ isStaff }: MobileMenuProps) {
                                         href={link.href}
                                         aria-current={link.isActive ? "page" : undefined}
                                     >
-                                        <Icon name={link.icon} className="mobile-menu__icon" />
+                                        <PixelIcon src={link.image} size={24} />
                                         {link.label}
                                     </Link>
                                 </li>

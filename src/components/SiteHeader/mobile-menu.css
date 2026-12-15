@@ -21,7 +21,7 @@
 }
 
 .mobile-menu__toggle--open {
-    color: var(--color-accent);
+    color: var(--color-selected);
     background-color: var(--color-surface-raised);
 }
 
@@ -51,7 +51,6 @@
 }
 
 .mobile-menu__title {
-    font-family: var(--font-family-heading);
     color: var(--color-text-muted);
     font-size: var(--font-size-xs);
     font-weight: var(--font-weight-bold);
@@ -89,14 +88,11 @@
 }
 
 .mobile-menu__link--active {
-    border-left-color: var(--color-accent);
+    border-left-color: var(--color-selected);
     background-color: var(--color-surface);
-    color: var(--color-accent);
+    color: var(--color-selected);
 }
 
-.mobile-menu__icon {
-    flex-shrink: 0;
-}
 
 @media (min-width: 768px) {
     .mobile-menu__content {

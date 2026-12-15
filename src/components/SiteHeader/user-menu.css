@@ -22,7 +22,7 @@
 }
 
 .user-menu__toggle--open {
-    border-color: var(--color-accent);
+    border-color: var(--color-selected);
 }
 
 .user-menu__panel {

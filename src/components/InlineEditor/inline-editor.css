@@ -22,7 +22,7 @@
 }
 
 .inline-editor__toggle--open {
-    color: var(--color-accent);
+    color: var(--color-selected);
 }
 
 .inline-editor__panel {
@@ -55,7 +55,6 @@
 }
 
 .inline-editor__title {
-    font-family: var(--font-family-heading);
     font-size: var(--font-size-md);
 }
 

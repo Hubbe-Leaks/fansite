@@ -24,11 +24,15 @@ import type {
     Viewer,
     Role,
 } from "@/types";
+import type { FeedAuthor, FeedSort } from "@/lib/feed";
 import type { ProcessedImage } from "@/lib/images";
 
 export interface FeedQuery {
     category?: PostCategory;
     search?: string;
+    sort?: FeedSort;
+    /** Vazio = todos os autores. */
+    authors?: FeedAuthor[];
 }
 
 export interface FeedResult {
@@ -38,6 +42,8 @@ export interface FeedResult {
 
 export interface PostService {
     listFeed(query: FeedQuery): Promise<FeedResult>;
+    /** Quantas publicações há no feed em cada categoria (e no total, em "all"). */
+    countByCategory(): Promise<Record<PostCategory | "all", number>>;
     getBySlug(slug: string): Promise<Post | null>;
     /** Publicações que marcam esta ("Ver atualização"). */
     listUpdates(postId: string): Promise<Post[]>;

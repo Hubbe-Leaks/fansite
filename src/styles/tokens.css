@@ -6,6 +6,7 @@
     --color-secondary-hover: #ffb443;
     --gradient-brand: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary) 38%, var(--color-secondary) 62%, var(--color-secondary) 100%);
     --color-tertiary: #3ddc97;
+    --gradient-divider: linear-gradient(90deg, var(--color-secondary) 0%, var(--color-white) 100%);
     --color-gray: #6b6b6b;
     --color-gray-light: #c2c2c2;
     --color-black: #1e1e1e;
@@ -25,11 +26,12 @@
     --color-surface-raised: #1c1c1c;
     --color-text: var(--color-white);
     --color-text-muted: var(--color-gray-light);
-    --color-text-hover: var(--color-gray-light);
+    --color-text-hover: var(--color-accent-hover);
     --color-divider: #333333;
     --color-border-input: #999999;
     --color-accent: #7cc2f7;
     --color-accent-hover: #b5dcfb;
+    --color-selected: var(--color-accent);
     --color-link: var(--color-accent);
     --color-focus: var(--color-secondary);
     --color-secondary-text: var(--color-secondary);
@@ -58,7 +60,6 @@
 
     --font-family-base: var(--font-ubuntu), "Ubuntu", system-ui, -apple-system, "Segoe UI", sans-serif;
     --font-family-italic: var(--font-ubuntu-italic), var(--font-ubuntu), system-ui, sans-serif;
-    --font-family-heading: var(--font-montserrat), "Montserrat", var(--font-ubuntu), system-ui, sans-serif;
     --font-weight-regular: 400;
     --font-weight-bold: 700;
 
@@ -101,6 +102,7 @@
     --shadow-raised: 0 8px 24px rgb(0 0 0 / 35%);
     --color-tile-bg: var(--color-surface-raised);
     --shadow-tile: none;
+    --pixel-icon-filter: drop-shadow(0 0 1px rgb(255 255 255 / 70%));
 }
 
 [data-theme="light"] {
@@ -109,12 +111,13 @@
     --color-surface-raised: #e3eefa;
     --color-text: var(--color-black);
     --color-text-muted: var(--color-black);
-    --color-text-hover: #5c5c5c;
+    --color-text-hover: var(--color-primary);
     --color-divider: #d3deea;
     --color-border-input: #6b819b;
     --color-gray: #6b819b;
     --color-accent: var(--color-primary);
     --color-accent-hover: var(--color-primary-hover);
+    --color-selected: var(--color-primary-hover);
     --color-focus: var(--color-secondary-text);
     --color-secondary-text: #995900;
     --color-success-text: #0b7046;
@@ -128,10 +131,12 @@
     --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%231E1E1E' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
     --color-header-bg: var(--color-white);
     --color-banner-bg: var(--color-navy);
+    --gradient-divider: linear-gradient(90deg, var(--color-secondary) 0%, #fcd9a4 100%);
     --color-banner-text: var(--color-white);
     --shadow-raised: 0 8px 24px rgb(16 59 93 / 15%);
     --color-tile-bg: var(--color-white);
     --shadow-tile: 0 2px 10px rgb(16 59 93 / 14%);
+    --pixel-icon-filter: none;
     --color-feed-wall: var(--color-bg);
     --color-glass-bg: rgb(255 255 255 / 92%);
     --color-glass-border: rgb(16 59 93 / 12%);

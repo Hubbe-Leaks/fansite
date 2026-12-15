@@ -162,6 +162,8 @@ function ComposerForm({ viewer, replyTo, quoteOf, onSubmitted }: ComposerFormPro
     const [category, setCategory] = useState<PostCategory | "">("");
     const [images, setImages] = useState<SelectedImage[]>([]);
     const [mode, setMode] = useState<PublishMode>(viewer ? "profile" : "anonymous");
+    const noticeRef = useRef<HTMLDivElement>(null);
+    const focusNoticeAction = useRef(false);
     const [pollOptions, setPollOptions] = useState<string[] | null>(null);
     const [errors, setErrors] = useState<{ body?: string; category?: string; images?: string; poll?: string; form?: string }>({});
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -179,6 +181,19 @@ function ComposerForm({ viewer, replyTo, quoteOf, onSubmitted }: ComposerFormPro
     }, [replyTo, quoteOf]);
 
     const isAnonymous = mode === "anonymous";
+
+    useEffect(() => {
+        if (focusNoticeAction.current) {
+            focusNoticeAction.current = false;
+            noticeRef.current?.querySelector<HTMLElement>(".post-composer__notice-action")?.focus();
+        }
+    }, [mode]);
+
+    /** Troca o modo pelo botão do aviso e devolve o foco ao novo botão (o aviso é trocado inteiro). */
+    function switchModeFromNotice(next: PublishMode) {
+        focusNoticeAction.current = true;
+        setMode(next);
+    }
     const submitLabel = isAnonymous ? "Publicar como Anônimo" : `Publicar como @${viewer?.nickname ?? ""}`;
 
     // Cresce conforme o texto (até um limite).
@@ -541,28 +556,55 @@ function ComposerForm({ viewer, replyTo, quoteOf, onSubmitted }: ComposerFormPro
                 </p>
             )}
 
-            <div id={ids.modeHint} aria-live="polite">
+            <div id={ids.modeHint} ref={noticeRef} aria-live="polite">
                 {isAnonymous ? (
-                    <div key="anonymous" className="post-composer__notice">
-                        <Icon name="lock" size={20} className="post-composer__notice-icon post-composer__notice-icon--code" />
-                        <p className="post-composer__notice-text">
-                            <strong className="post-composer__notice-title">Publicando como Anônimo.</strong> Não fica ligado a nenhuma conta, nem os
-                            admins sabem quem publicou. Você recebe um código de acompanhamento uma única vez:{" "}
-                            <strong className="post-composer__notice-title">guarde-o, não dá para recuperar.</strong>{" "}
-                            {viewer ? (
-                                <Link href="/faq?topic=anonymity">Como garantimos isso?</Link>
-                            ) : (
-                                <Link href="/login">Entre para publicar com seu perfil.</Link>
-                            )}
-                        </p>
+                    <div key="anonymous" className="post-composer__notice post-composer__notice--anonymous">
+                        <span className="post-composer__notice-badge" aria-hidden="true">
+                            <Icon name="lock" size={18} />
+                        </span>
+                        <div className="post-composer__notice-content">
+                            <p className="post-composer__notice-title">Modo Anônimo ativado</p>
+                            <p className="post-composer__notice-text">
+                                Sua publicação não fica ligada a nenhuma conta, nem os admins sabem quem publicou. Você recebe um código de
+                                acompanhamento uma única vez: <strong className="post-composer__notice-strong">guarde-o, não dá para recuperar.</strong>{" "}
+                                <Link className="post-composer__notice-link" href="/faq?topic=anonymity">
+                                    Como garantimos isso?
+                                </Link>
+                            </p>
+                        </div>
+                        {viewer ? (
+                            <Button variant="secondary" size="small" className="post-composer__notice-action" onClick={() => switchModeFromNotice("profile")}>
+                                <span className="post-composer__notice-action-label">
+                                    Publicar com meu perfil
+                                    <Icon name="chevron" size={16} />
+                                </span>
+                            </Button>
+                        ) : (
+                            <Button variant="secondary" size="small" className="post-composer__notice-action" href="/login">
+                                <span className="post-composer__notice-action-label">
+                                    Entrar e usar meu perfil
+                                    <Icon name="chevron" size={16} />
+                                </span>
+                            </Button>
+                        )}
                     </div>
                 ) : (
-                    <div key="profile" className="post-composer__notice">
-                        <Icon name="user" size={20} className="post-composer__notice-icon post-composer__notice-icon--profile" />
-                        <p className="post-composer__notice-text">
-                            <strong className="post-composer__notice-title post-composer__notice-title--profile">Publicando como @{viewer?.nickname}.</strong>{" "}
-                            Aparece no seu perfil e conta para insígnias. Toda publicação passa pela equipe antes de ir para o feed.
-                        </p>
+                    <div key="profile" className="post-composer__notice post-composer__notice--profile">
+                        <span className="post-composer__notice-badge post-composer__notice-badge--profile" aria-hidden="true">
+                            <Icon name="user" size={18} />
+                        </span>
+                        <div className="post-composer__notice-content">
+                            <p className="post-composer__notice-title post-composer__notice-title--profile">Publicando como @{viewer?.nickname}</p>
+                            <p className="post-composer__notice-text">
+                                Aparece no seu perfil e conta para insígnias. Toda publicação passa pela equipe antes de ir para o feed.
+                            </p>
+                        </div>
+                        <Button variant="secondary" size="small" className="post-composer__notice-action" onClick={() => switchModeFromNotice("anonymous")}>
+                            <span className="post-composer__notice-action-label">
+                                    Publicar como Anônimo
+                                    <Icon name="chevron" size={16} />
+                                </span>
+                        </Button>
                     </div>
                 )}
             </div>

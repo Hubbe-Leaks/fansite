@@ -20,7 +20,7 @@
 }
 
 .switch--on {
-    color: var(--color-accent);
+    color: var(--color-selected);
 }
 
 .switch[aria-disabled="true"] {

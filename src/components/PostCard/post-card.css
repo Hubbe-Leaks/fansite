@@ -117,7 +117,6 @@
 }
 
 .post-card__title {
-    font-family: var(--font-family-heading);
     font-size: var(--font-size-md);
     line-height: var(--line-height-tight);
 }
@@ -223,7 +222,7 @@
 }
 
 .post-card__action--active {
-    color: var(--color-accent);
+    color: var(--color-selected);
     font-weight: var(--font-weight-bold);
 }
 

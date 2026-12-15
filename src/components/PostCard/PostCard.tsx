@@ -3,9 +3,11 @@ import { Avatar } from "@/components/Avatar/Avatar";
 import { Countdown } from "@/components/Countdown/Countdown";
 import { Icon } from "@/components/Icon/Icon";
 import { NickName } from "@/components/NickName/NickName";
+import { PixelIcon } from "@/components/PixelIcon/PixelIcon";
 import { PostPoll } from "@/components/PostPoll/PostPoll";
 import { QuotedPost } from "@/components/QuotedPost/QuotedPost";
 import { Tag } from "@/components/Tag/Tag";
+import { CATEGORY_IMAGES, PINNED_IMAGE } from "@/lib/categoryImages";
 import { CATEGORY_LABELS } from "@/lib/constants";
 import { formatDateTime, formatRelative, toExcerpt } from "@/lib/format";
 import type { Post, Viewer } from "@/types";
@@ -81,11 +83,13 @@ export function PostCard({ post, viewer, headingLevel = "h2", isDetail = false, 
                     <div className="post-card__header-side">
                         <div className="post-card__tags">
                             {post.isPinned && (
-                                <Tag variant="pinned" icon={<Icon name="pin" size={14} />}>
+                                <Tag variant="pinned" icon={<PixelIcon src={PINNED_IMAGE} size={16} />}>
                                     Destaque
                                 </Tag>
                             )}
-                            <Tag variant={post.category === "rare" ? "rare" : "category"}>{CATEGORY_LABELS[post.category]}</Tag>
+                            <Tag variant={post.category === "rare" ? "rare" : "category"} icon={<PixelIcon src={CATEGORY_IMAGES[post.category]} size={16} />}>
+                                {CATEGORY_LABELS[post.category]}
+                            </Tag>
                         </div>
                         <PostMenu postId={post.id} authorLabel={authorLabel} postAuthorId={post.author?.id ?? null} viewer={viewer} isDetail={isDetail} />
                     </div>

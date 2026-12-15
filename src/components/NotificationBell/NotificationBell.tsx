@@ -125,6 +125,8 @@ export function NotificationBell({ unread }: { unread: number }) {
                 aria-expanded={isOpen}
                 aria-controls={panelId}
                 aria-label={label}
+                data-tooltip={isOpen ? undefined : "Notificações"}
+                data-tooltip-position="bottom"
                 onClick={toggle}
             >
                 <Icon name="bell" />

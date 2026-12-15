@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
-import { CategoryNav, FeedSearch } from "@/components/FeedFilters/FeedFilters";
+import Link from "next/link";
+import { CategoryNav, FeedAuthorNav, FeedSearch, FeedSortNav, buildFeedHref } from "@/components/FeedFilters/FeedFilters";
 import { JsonLd } from "@/components/JsonLd/JsonLd";
 import { PostCard } from "@/components/PostCard/PostCard";
 import { PostComposer } from "@/components/PostComposer/PostComposer";
 import { CATEGORIES, SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE } from "@/lib/constants";
+import { FEED_AUTHORS, FEED_SORTS, parseFeedAuthors, parseFeedSort } from "@/lib/feed";
 import { toExcerpt } from "@/lib/format";
 import { absoluteUrl, CATEGORY_SEO } from "@/lib/seo";
 import { services } from "@/lib/services";
@@ -11,21 +13,27 @@ import type { PostCategory, QuotedPostSummary } from "@/types";
 import "./home.css";
 
 interface HomeProps {
-    searchParams: Promise<{ category?: string; q?: string; replyTo?: string; quote?: string; welcome?: string }>;
+    searchParams: Promise<{ category?: string; q?: string; sort?: string; author?: string; replyTo?: string; quote?: string; welcome?: string }>;
 }
 
 function parseFilters(params: Awaited<HomeProps["searchParams"]>) {
     const category = CATEGORIES.includes(params.category as PostCategory) ? (params.category as PostCategory) : undefined;
     const search = params.q?.trim() || undefined;
-    return { category, search };
+    return { category, search, sort: parseFeedSort(params.sort), authors: parseFeedAuthors(params.author) };
 }
 
 /**
  * Início usa o título padrão do site; cada categoria tem título, descrição e endereço próprios.
- * Busca não é indexada (resultado muda o tempo todo e gera páginas quase iguais).
+ * Busca, ordenação e filtro de autor não são indexados (geram páginas quase iguais às da categoria).
  */
 export async function generateMetadata({ searchParams }: HomeProps): Promise<Metadata> {
-    const { category, search } = parseFilters(await searchParams);
+    const { category, search, sort, authors } = parseFilters(await searchParams);
+    if (sort !== "recent" || authors.length > 0) {
+        return {
+            robots: { index: false, follow: true },
+            alternates: { canonical: category ? `/?category=${category}` : "/" },
+        };
+    }
     if (search) {
         return {
             title: `Busca: “${search}”`,
@@ -51,12 +59,14 @@ export async function generateMetadata({ searchParams }: HomeProps): Promise<Met
 
 export default async function HomePage({ searchParams }: HomeProps) {
     const params = await searchParams;
-    const { category, search } = parseFilters(params);
+    const filters = parseFilters(params);
+    const { category, search, sort, authors } = filters;
 
     const referenceSlug = params.replyTo ?? params.quote ?? null;
-    const [viewer, feed, referenceTarget] = await Promise.all([
+    const [viewer, feed, counts, referenceTarget] = await Promise.all([
         services.auth.getViewer(),
-        services.posts.listFeed({ category, search }),
+        services.posts.listFeed({ category, search, sort, authors }),
+        services.posts.countByCategory(),
         referenceSlug ? services.posts.getBySlug(referenceSlug) : Promise.resolve(null),
     ]);
 
@@ -72,8 +82,18 @@ export default async function HomePage({ searchParams }: HomeProps) {
     const quoteOf = !params.replyTo && params.quote ? reference : null;
 
     const posts = [...feed.pinned, ...feed.posts];
-    const isFiltered = Boolean(category || search);
-    const title = search ? `Resultados para “${search}”` : category ? CATEGORY_SEO[category].title : "Novidades do hotel";
+    const isFiltered = Boolean(category || search) || sort !== "recent" || authors.length > 0;
+    const sortLabel = FEED_SORTS.find((item) => item.id === sort)?.label;
+    const authorLabel = FEED_AUTHORS.filter((item) => authors.includes(item.id))
+        .map((item) => item.label)
+        .join(" + ");
+    const title = search
+        ? `Resultados para “${search}”`
+        : category
+          ? CATEGORY_SEO[category].title
+          : sort !== "recent"
+            ? `${sortLabel} do hotel`
+            : "Novidades do hotel";
 
     return (
         <section className="feed">
@@ -83,7 +103,7 @@ export default async function HomePage({ searchParams }: HomeProps) {
                         "@context": "https://schema.org",
                         "@type": "WebSite",
                         name: SITE_NAME,
-                        alternateName: "Leaks — notícias do hotel",
+                        alternateName: "Leaks: notícias do hotel",
                         url: absoluteUrl("/"),
                         description: SITE_DESCRIPTION,
                         inLanguage: "pt-BR",
@@ -98,10 +118,12 @@ export default async function HomePage({ searchParams }: HomeProps) {
             )}
             <div className="feed__container">
                 <div className="feed__sidebar">
-                    <FeedSearch activeCategory={category} search={search} />
+                    <FeedSearch state={filters} />
+                    <FeedSortNav state={filters} />
                     <div className="feed__categories">
-                        <CategoryNav activeCategory={category} search={search} />
+                        <CategoryNav state={filters} counts={counts} />
                     </div>
+                    <FeedAuthorNav state={filters} />
                 </div>
 
                 <div className="feed__timeline">
@@ -129,7 +151,10 @@ export default async function HomePage({ searchParams }: HomeProps) {
                             <p className="feed__count" role="status">
                                 {`${posts.length} ${posts.length === 1 ? "publicação encontrada" : "publicações encontradas"}${
                                     search ? ` para “${search}”` : ""
-                                }.`}
+                                }${authors.length > 0 ? ` · ${authorLabel}` : ""}.`}{" "}
+                                <Link className="feed__clear" href={buildFeedHref({ sort: "recent", authors: [] })}>
+                                    Limpar filtros
+                                </Link>
                             </p>
                         )}
 

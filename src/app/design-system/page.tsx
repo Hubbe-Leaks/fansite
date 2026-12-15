@@ -20,10 +20,10 @@ const SWATCHES = [
 ] as const;
 
 const BUTTON_VARIANTS: { variant: ButtonVariant; title: string; hint: string; label: string }[] = [
-    { variant: "primary", title: "Primário — ação principal da tela", hint: "Fundo Laranja. Hover: Laranja mais claro. Selecionado: anel escuro.", label: "Publicar" },
-    { variant: "secondary", title: "Secundário — ação alternativa", hint: "Contorno azul, sem fundo. Hover: texto e borda em azul mais forte (mesmo hover dos links azuis). Selecionado: preenchido de azul.", label: "Ver atualização" },
-    { variant: "tertiary", title: "Terciário — ação discreta", hint: "Só texto ou ícone, sem fundo (vale para links do header, filtros, menus e ícones de ação). Hover: cinza. Selecionado/atual: azul com sublinhado fixo.", label: "Cancelar" },
-    { variant: "danger", title: "Perigo — ações destrutivas", hint: "Fundo vermelho claro. Hover: tom mais claro. Sempre com confirmação antes.", label: "Apagar" },
+    { variant: "primary", title: "Primário: ação principal da tela", hint: "Fundo Laranja. Hover: Laranja mais claro. Selecionado: anel escuro.", label: "Publicar" },
+    { variant: "secondary", title: "Secundário: ação alternativa", hint: "Contorno azul, sem fundo. Hover: texto e borda em azul mais forte (mesmo hover dos links azuis). Selecionado: preenchido de azul.", label: "Ver atualização" },
+    { variant: "tertiary", title: "Terciário: ação discreta", hint: "Só texto ou ícone, sem fundo (vale para links do header, filtros, menus e ícones de ação). Hover: azul claro. Selecionado/atual: azul da marca com sinal fixo (sublinhado, negrito ou ✓).", label: "Cancelar" },
+    { variant: "danger", title: "Perigo: ações destrutivas", hint: "Fundo vermelho claro. Hover: tom mais claro. Sempre com confirmação antes.", label: "Apagar" },
 ];
 
 export default function DesignSystemPage() {
@@ -68,13 +68,13 @@ export default function DesignSystemPage() {
             <section className="ds-type" aria-labelledby="ds-type-title">
                 <div className="ds-type__container">
                     <h2 id="ds-type-title" className="ds-type__title">
-                        Tipografia — Montserrat (títulos) e Ubuntu (texto)
+                        Tipografia: Ubuntu (títulos e texto)
                     </h2>
                     <div className="ds-type__samples">
-                        <p className="ds-type__sample ds-type__sample--lg">20px · Bold — título da página (h1)</p>
-                        <p className="ds-type__sample ds-type__sample--md">16px · Bold — títulos de card e de seção, botões</p>
-                        <p className="ds-type__sample">14px · Regular — texto base: posts, comentários, nomes e navegação.</p>
-                        <p className="ds-type__sample ds-type__sample--xs">12px · Regular — metadados: tempo, legendas e selos</p>
+                        <p className="ds-type__sample ds-type__sample--lg">20px · Bold: título da página (h1)</p>
+                        <p className="ds-type__sample ds-type__sample--md">16px · Bold: títulos de card e de seção, botões</p>
+                        <p className="ds-type__sample">14px · Regular: texto base: posts, comentários, nomes e navegação.</p>
+                        <p className="ds-type__sample ds-type__sample--xs">12px · Regular: metadados: tempo, legendas e selos</p>
                     </div>
                 </div>
             </section>
@@ -119,8 +119,8 @@ export default function DesignSystemPage() {
                             </li>
                             <li>
                                 <strong>Hover em botão sem fundo</strong>: nunca ganha fundo. Secundário e links azuis ficam azul mais forte; terciário
-                                (texto/ícone: header, filtros, menus, ícones de ação) fica cinza. O azul do terciário é só do selecionado/página atual,
-                                para hover e selecionado nunca ficarem iguais. Curtir (vermelho), super curtida (laranja) e perigo (vermelho) mantêm a cor
+                                (texto/ícone: header, filtros, menus, ícones de ação) fica azul claro. O selecionado/página atual usa o azul da marca e
+                                um sinal fixo (sublinhado, negrito ou ✓), para hover e selecionado nunca ficarem iguais. Curtir (vermelho), super curtida (laranja) e perigo (vermelho) mantêm a cor
                                 da ação.
                             </li>
                             <li>

@@ -103,7 +103,7 @@ export function LikeButton({
                     ref={buttonRef as Ref<HTMLAnchorElement>}
                     className={`like-button${styleClass}`}
                     href="/login"
-                    aria-label={`${label} — entre para curtir (${count} curtidas)`}
+                    aria-label={`${label}. Entre para curtir (${count} curtidas)`}
                     data-tooltip="Curtir"
                     onMouseEnter={replay}
                 >

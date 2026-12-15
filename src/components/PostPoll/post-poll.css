@@ -1,13 +1,43 @@
 .post-poll {
     display: flex;
     flex-direction: column;
+    overflow: hidden;
+    border: var(--border-width) solid var(--color-divider);
+    border-radius: var(--radius);
+    background-color: var(--color-surface);
+}
+
+.post-poll__header {
+    display: flex;
+    align-items: center;
     gap: var(--space-2);
+    padding: var(--space-3) var(--space-4);
+    border-bottom: var(--border-width) solid var(--color-divider);
+    background-color: var(--color-glass-tint);
+    color: var(--color-text-muted);
+}
+
+.post-poll__title {
+    color: var(--color-text);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+}
+
+.post-poll__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-4);
 }
 
 .post-poll__options {
     display: flex;
     flex-direction: column;
     gap: var(--space-2);
+}
+
+.post-poll__item {
+    display: flex;
 }
 
 .post-poll__option {
@@ -18,11 +48,11 @@
     gap: var(--space-3);
     width: 100%;
     min-height: var(--touch-target);
-    padding: 0 var(--space-3);
+    padding: var(--space-1) var(--space-4);
     overflow: hidden;
     border: var(--border-width) solid var(--color-border-input);
     border-radius: var(--radius);
-    background-color: transparent;
+    background-color: var(--color-glass-tint);
     color: var(--color-text);
     font-family: inherit;
     font-size: var(--font-size-sm);
@@ -38,13 +68,25 @@
     color: var(--color-text-hover);
 }
 
-.post-poll__option--mine {
-    border-color: var(--color-accent);
+.post-poll__option--static {
+    min-height: 40px;
+    border-color: transparent;
+    cursor: default;
+}
+
+.post-poll__option--static:hover {
+    border-color: transparent;
+    color: var(--color-text);
+}
+
+.post-poll__option--leading {
+    border-color: var(--color-primary);
     font-weight: var(--font-weight-bold);
 }
 
-.post-poll__option--static {
-    cursor: default;
+.post-poll__option--mine {
+    border-color: var(--color-selected);
+    font-weight: var(--font-weight-bold);
 }
 
 .post-poll__bar {
@@ -55,22 +97,60 @@
     transition: transform var(--transition-hover);
 }
 
+.post-poll__fill {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-1) var(--space-4);
+    background-color: var(--color-primary);
+    color: var(--color-on-primary);
+    clip-path: inset(0 calc(100% - var(--poll-percent)) 0 0);
+}
+
 .post-poll__label {
     position: relative;
     display: inline-flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-1);
+    gap: var(--space-2);
     min-width: 0;
     overflow-wrap: anywhere;
 }
 
-.post-poll__percent {
+.post-poll__result {
     position: relative;
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--space-1);
     flex-shrink: 0;
+}
+
+.post-poll__percent {
     font-weight: var(--font-weight-bold);
 }
 
+.post-poll__votes {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-regular);
+}
+
+.post-poll__votes--on-fill {
+    color: var(--color-on-primary);
+}
+
 .post-poll__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-3);
+}
+
+.post-poll__meta {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -79,29 +159,10 @@
     font-size: var(--font-size-xs);
 }
 
-.post-poll__undo {
-    min-height: var(--touch-target);
-    padding: 0;
-    border: 0;
-    background-color: transparent;
-    color: var(--color-text);
-    font-family: inherit;
-    font-size: var(--font-size-xs);
-    font-weight: var(--font-weight-bold);
-    text-decoration: underline;
-    cursor: pointer;
-    transition: color var(--transition-hover);
-}
-
-.post-poll__undo:hover {
-    color: var(--color-text-hover);
-}
-
-.post-poll__login {
+.post-poll__total {
     display: inline-flex;
     align-items: center;
-    min-height: var(--touch-target);
-    font-weight: var(--font-weight-bold);
+    gap: var(--space-2);
 }
 
 .post-poll__status {
@@ -111,4 +172,10 @@
 
 .post-poll__status--error {
     color: var(--color-danger-text);
+}
+
+@media (min-width: 768px) {
+    .post-poll__option {
+        min-height: 40px;
+    }
 }

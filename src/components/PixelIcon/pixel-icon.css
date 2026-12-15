@@ -1,0 +1,5 @@
+.pixel-icon {
+    flex-shrink: 0;
+    object-fit: contain;
+    filter: var(--pixel-icon-filter);
+}

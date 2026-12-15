@@ -59,7 +59,7 @@ export function InlineEditor({ label, icon = "edit", children }: InlineEditorPro
                 aria-expanded={isOpen}
                 aria-controls={panelId}
                 aria-label={label}
-                title={label}
+                data-tooltip={isOpen ? undefined : label}
                 onClick={() => setIsOpen((value) => !value)}
             >
                 <Icon name={icon} size={18} />

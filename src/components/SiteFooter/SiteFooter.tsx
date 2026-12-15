@@ -40,7 +40,7 @@ export function SiteFooter() {
             <div className="site-footer__container">
                 <div className="site-footer__top">
                     <div className="site-footer__brand">
-                        <Link className="site-footer__logo-link" href="/" aria-label="Leaks — página inicial">
+                        <Link className="site-footer__logo-link" href="/" aria-label="Leaks, página inicial">
                             {/* eslint-disable-next-line @next/next/no-img-element -- já otimizado em WebP */}
                             <img
                                 className="site-footer__logo"
@@ -92,6 +92,12 @@ export function SiteFooter() {
                     <div className="site-footer__legal">
                         <p className="site-footer__disclaimer">{FANSITE_DISCLAIMER}</p>
                         <p className="site-footer__copyright">© {year} Leaks. Feito pela comunidade, para a comunidade.</p>
+                        <p className="site-footer__credit">
+                            Desenvolvido por{" "}
+                            <span className="site-footer__credit-name" translate="no">
+                                @itstfs
+                            </span>
+                        </p>
                     </div>
                     {socials.length > 0 && (
                         <ul className="site-footer__socials" aria-label="Redes do Leaks">

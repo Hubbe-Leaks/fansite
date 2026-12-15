@@ -9,6 +9,7 @@ import { SiteHeader } from "@/components/SiteHeader/SiteHeader";
 import { SITE_DESCRIPTION, SITE_NAME } from "@/lib/constants";
 import { siteUrl } from "@/lib/seo";
 import { services } from "@/lib/services";
+import { parseLanguage, TRANSLATE_COOKIE } from "@/lib/language";
 import { parseTheme, THEME_COOKIE } from "@/lib/theme";
 import "@/styles/tokens.css";
 import "@/styles/base.css";
@@ -41,18 +42,10 @@ const ubuntuItalic = localFont({
     preload: false,
 });
 
-const montserrat = localFont({
-    src: "../fonts/montserrat-latin-wght-normal.woff2",
-    weight: "100 900",
-    style: "normal",
-    variable: "--font-montserrat",
-    display: "swap",
-});
-
 export const metadata: Metadata = {
     metadataBase: new URL(siteUrl()),
     title: {
-        default: `${SITE_NAME} — o que rola no hotel antes de todo mundo`,
+        default: `${SITE_NAME}: o que rola no hotel antes de todo mundo`,
         template: `%s · ${SITE_NAME}`,
     },
     description: SITE_DESCRIPTION,
@@ -85,16 +78,17 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     const [viewer, cookieStore] = await Promise.all([services.auth.getViewer(), cookies()]);
     const unreadNotifications = viewer ? await services.notifications.unreadCount() : 0;
     const theme = parseTheme(cookieStore.get(THEME_COOKIE)?.value);
+    const language = parseLanguage(cookieStore.get(TRANSLATE_COOKIE)?.value);
 
     return (
-        <html lang="pt-BR" className={`${ubuntu.variable} ${ubuntuItalic.variable} ${montserrat.variable}`} data-theme={theme}>
+        <html lang="pt-BR" className={`${ubuntu.variable} ${ubuntuItalic.variable}`} data-theme={theme}>
             <body>
                 <ToastProvider>
                     <FocusModality />
                     <a className="skip-link" href="#main-content">
                         Pular para o conteúdo
                     </a>
-                    <SiteHeader viewer={viewer} theme={theme} unreadNotifications={unreadNotifications} />
+                    <SiteHeader viewer={viewer} theme={theme} language={language} unreadNotifications={unreadNotifications} />
                     <main id="main-content" className="site-main" tabIndex={-1}>
                         {children}
                     </main>

@@ -5,7 +5,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
  * Entrega uma imagem de post (bucket PRIVADO post-images). A leitura usa a sessão de quem pede:
- * a política do Storage só libera imagens de posts públicos — ou todas, para a equipe moderar.
+ * a política do Storage só libera imagens de posts públicos, ou todas, para a equipe moderar.
  */
 export async function GET(_request: Request, { params }: { params: Promise<{ postId: string; file: string }> }) {
     const { postId, file } = await params;

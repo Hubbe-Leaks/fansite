@@ -7,7 +7,7 @@ interface HeaderNavProps {
     isStaff: boolean;
 }
 
-/** Navegação principal centralizada. Marca a página atual (aria-current), para o usuário saber onde está. */
+/** Navegação principal, alinhada à direita junto das ações. Marca a página atual (aria-current), para o usuário saber onde está. */
 export function HeaderNav({ isStaff }: HeaderNavProps) {
     const pathname = usePathname();
     const links = [

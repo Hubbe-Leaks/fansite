@@ -249,3 +249,9 @@ a {
     transform: translate(-50%, 0);
 }
 
+[data-tooltip-position="bottom"]::after {
+    top: calc(100% + 2px);
+    bottom: auto;
+    transform: translate(-50%, -4px);
+}
+

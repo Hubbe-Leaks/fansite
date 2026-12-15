@@ -9,7 +9,6 @@
 }
 
 .ds-intro__title {
-    font-family: var(--font-family-heading);
     font-size: var(--font-size-lg);
     line-height: var(--line-height-tight);
 }
@@ -29,7 +28,6 @@
 }
 
 .ds-palette__title {
-    font-family: var(--font-family-heading);
     font-size: var(--font-size-md);
 }
 
@@ -130,7 +128,6 @@
 }
 
 .ds-type__title {
-    font-family: var(--font-family-heading);
     font-size: var(--font-size-md);
 }
 
@@ -170,7 +167,6 @@
 }
 
 .ds-buttons__title {
-    font-family: var(--font-family-heading);
     font-size: var(--font-size-md);
 }
 

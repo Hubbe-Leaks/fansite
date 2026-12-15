@@ -58,7 +58,6 @@
 }
 
 .toast__title {
-    font-family: var(--font-family-heading);
     font-weight: var(--font-weight-bold);
 }
 

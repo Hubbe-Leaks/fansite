@@ -29,7 +29,6 @@
 }
 
 .panel__title {
-    font-family: var(--font-family-heading);
     font-size: var(--font-size-lg);
     line-height: var(--line-height-tight);
 }
@@ -51,7 +50,6 @@
 }
 
 .panel__subtitle {
-    font-family: var(--font-family-heading);
     font-size: var(--font-size-md);
     line-height: var(--line-height-tight);
 }

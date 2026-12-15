@@ -21,7 +21,7 @@ export async function toBlurredWebp(processed: Buffer): Promise<Buffer> {
 
 /**
  * Valida e recria a imagem em WebP: corrige a rotação, redimensiona e descarta metadados
- * (EXIF, localização, câmera) — o sharp não copia metadados por padrão.
+ * (EXIF, localização, câmera): o sharp não copia metadados por padrão.
  */
 export async function toSafeWebp(
     input: Buffer,

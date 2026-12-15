@@ -26,11 +26,11 @@
 }
 
 .share-menu__toggle--active {
-    color: var(--color-accent);
+    color: var(--color-selected);
 }
 
 .share-menu__toggle--open {
-    color: var(--color-accent);
+    color: var(--color-selected);
     font-weight: var(--font-weight-bold);
 }
 

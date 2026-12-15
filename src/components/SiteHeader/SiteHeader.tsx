@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { Button } from "@/components/Button/Button";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher/LanguageSwitcher";
 import { NotificationBell } from "@/components/NotificationBell/NotificationBell";
 import { ThemeToggle } from "@/components/ThemeToggle/ThemeToggle";
+import type { LanguageCode } from "@/lib/language";
 import type { Theme } from "@/lib/theme";
 import type { Viewer } from "@/types";
 import { HeaderNav } from "./HeaderNav";
@@ -13,16 +15,17 @@ import "./site-header.css";
 interface SiteHeaderProps {
     viewer: Viewer | null;
     theme: Theme;
+    language: LanguageCode;
     unreadNotifications?: number;
 }
 
-export function SiteHeader({ viewer, theme, unreadNotifications = 0 }: SiteHeaderProps) {
+export function SiteHeader({ viewer, theme, language, unreadNotifications = 0 }: SiteHeaderProps) {
     const isStaff = viewer?.role === "editor" || viewer?.role === "admin";
 
     return (
         <header className="site-header">
             <div className="site-header__container">
-                <Link href="/" className="site-header__brand" aria-label="Leaks — página inicial">
+                <Link href="/" className="site-header__brand" aria-label="Leaks, página inicial">
                     {/* eslint-disable-next-line @next/next/no-img-element -- já otimizado em WebP por scripts/optimize-brand.mjs */}
                     <img
                         className="site-header__logo"
@@ -47,6 +50,7 @@ export function SiteHeader({ viewer, theme, unreadNotifications = 0 }: SiteHeade
                             Entrar
                         </Button>
                     )}
+                    <LanguageSwitcher initialLanguage={language} />
                     <Suspense fallback={null}>
                         <MobileMenu isStaff={isStaff} />
                     </Suspense>

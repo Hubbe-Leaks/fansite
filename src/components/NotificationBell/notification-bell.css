@@ -24,7 +24,7 @@
 }
 
 .notification-bell__toggle--open {
-    color: var(--color-accent);
+    color: var(--color-selected);
     background-color: var(--color-surface-raised);
 }
 
@@ -84,7 +84,6 @@
 }
 
 .notification-bell__title {
-    font-family: var(--font-family-heading);
     font-size: var(--font-size-md);
 }
 

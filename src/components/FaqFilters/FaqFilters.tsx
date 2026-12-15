@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { Icon, type IconName } from "@/components/Icon/Icon";
-import { FAQ_TOPICS, type FaqTopic } from "@/lib/faq";
+import { FilterSection, SearchBox } from "@/components/FeedFilters/FeedFilters";
+import { PixelIcon } from "@/components/PixelIcon/PixelIcon";
+import { FAQ_ITEMS, FAQ_TOPICS, type FaqTopic } from "@/lib/faq";
 import "@/components/FeedFilters/feed-filters.css";
 
 function buildHref(topic?: FaqTopic, search?: string): string {
@@ -20,55 +21,56 @@ interface FaqFiltersProps {
     search?: string;
 }
 
-/** Tópicos da FAQ: lista vertical no desktop, chips roláveis no celular (igual às categorias do feed). */
+/** Tópicos da FAQ com a quantidade de dúvidas de cada um: lista vertical no desktop, faixa rolável no celular. */
 export function FaqTopicNav({ activeTopic, search }: FaqFiltersProps) {
-    const items: { key: string; topic?: FaqTopic; label: string; icon: IconName }[] = [
-        { key: "all", label: "Todos os tópicos", icon: "menu" },
-        ...FAQ_TOPICS.map((topic) => ({ key: topic.id, topic: topic.id, label: topic.label, icon: topic.icon })),
+    const items: { key: string; topic?: FaqTopic; label: string; image: string; count: number }[] = [
+        { key: "all", label: "Todos os tópicos", image: "/icons/faq/all", count: FAQ_ITEMS.length },
+        ...FAQ_TOPICS.map((topic) => ({
+            key: topic.id,
+            topic: topic.id,
+            label: topic.label,
+            image: `/icons/faq/${topic.id}`,
+            count: FAQ_ITEMS.filter((item) => item.topic === topic.id).length,
+        })),
     ];
 
     return (
-        <nav className="category-nav" aria-label="Filtrar por tópico">
+        <FilterSection id="faq-topic-title" title="Tópicos">
             <ul className="category-nav__list">
                 {items.map((item) => {
                     const isActive = item.topic === activeTopic;
                     return (
-                        <li key={item.key}>
+                        <li key={item.key} className="category-nav__item">
                             <Link
                                 className={`category-nav__link${isActive ? " category-nav__link--active" : ""}`}
                                 href={buildHref(item.topic, search)}
                                 aria-current={isActive ? "page" : undefined}
                             >
-                                <Icon name={item.icon} className="category-nav__icon" />
-                                {item.label}
+                                <PixelIcon src={item.image} />
+                                <span className="category-nav__label">{item.label}</span>
+                                <span className={`category-nav__count${isActive ? " category-nav__count--active" : ""}`}>
+                                    ({item.count})<span className="visually-hidden"> dúvidas</span>
+                                </span>
                             </Link>
                         </li>
                     );
                 })}
             </ul>
-        </nav>
+        </FilterSection>
     );
 }
 
 /** Busca nas perguntas e respostas. Funciona sem JavaScript (formulário GET) e mantém o tópico escolhido. */
 export function FaqSearch({ activeTopic, search }: FaqFiltersProps) {
     return (
-        <form className="feed-search" role="search" action="/faq" method="get">
-            <label className="feed-search__label" htmlFor="faq-search">
-                <Icon name="search" size={22} className="feed-search__icon" />
-                <span className="visually-hidden">Buscar dúvidas</span>
-            </label>
-            <input
-                id="faq-search"
-                className="feed-search__input"
-                type="search"
-                name="q"
-                defaultValue={search}
-                placeholder="Buscar dúvida"
-                enterKeyHint="search"
-                autoComplete="off"
-            />
-            {activeTopic && <input type="hidden" name="topic" value={activeTopic} />}
-        </form>
+        <SearchBox
+            action="/faq"
+            inputId="faq-search"
+            label="Buscar dúvidas"
+            placeholder="Buscar dúvida…"
+            search={search}
+            clearHref={buildHref(activeTopic)}
+            hidden={{ topic: activeTopic }}
+        />
     );
 }

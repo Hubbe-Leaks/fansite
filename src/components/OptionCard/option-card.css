@@ -21,7 +21,7 @@
 }
 
 .option-card--checked {
-    border-color: var(--color-accent);
+    border-color: var(--color-selected);
 }
 
 .option-card--locked {

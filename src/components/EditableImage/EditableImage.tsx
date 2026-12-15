@@ -129,7 +129,7 @@ export function EditableImage({ kind, hasImage, children }: EditableImageProps) 
                     onClick={remove}
                     disabled={isSaving}
                     aria-label={copy.remove}
-                    title={copy.remove}
+                    data-tooltip={copy.remove}
                 >
                     <Icon name="trash" size={16} />
                 </button>

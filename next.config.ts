@@ -3,15 +3,20 @@ import type { NextConfig } from "next";
 const supabaseOrigin = process.env.SUPABASE_URL ? new URL(process.env.SUPABASE_URL).origin : "";
 const isDev = process.env.NODE_ENV === "development";
 
-/** Política de segurança do conteúdo: só carrega script, estilo, imagem e conexão do próprio site (e imagens do Storage). */
+const googleTranslate = "https://translate.google.com https://translate.googleapis.com https://translate-pa.googleapis.com https://www.gstatic.com";
+
+/**
+ * Política de segurança do conteúdo: só carrega script, estilo, imagem e conexão do próprio site, imagens do Storage
+ * e o Google Tradutor (que só é baixado quando a pessoa escolhe PT-PT ou EN no cabeçalho).
+ */
 function contentSecurityPolicy(): string {
     return [
         "default-src 'self'",
-        `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
-        "style-src 'self' 'unsafe-inline'",
-        `img-src 'self' data: blob: ${supabaseOrigin}`.trim(),
+        `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} ${googleTranslate}`,
+        `style-src 'self' 'unsafe-inline' ${googleTranslate}`,
+        `img-src 'self' data: blob: ${supabaseOrigin} ${googleTranslate} https://www.google.com`.trim(),
         "font-src 'self' data:",
-        "connect-src 'self'",
+        `connect-src 'self' ${googleTranslate}`,
         "object-src 'none'",
         "base-uri 'self'",
         "form-action 'self'",

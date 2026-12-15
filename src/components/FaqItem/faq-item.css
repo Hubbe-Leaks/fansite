@@ -34,7 +34,6 @@
     min-height: var(--touch-target);
     padding: var(--space-3) calc(var(--space-4) + 28px) var(--space-3) var(--space-4);
     border-radius: var(--radius);
-    font-family: var(--font-family-heading);
     font-size: var(--font-size-md);
     font-weight: var(--font-weight-bold);
     line-height: var(--line-height-tight);

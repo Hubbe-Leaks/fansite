@@ -17,7 +17,8 @@ import {
 import { dayKey } from "@/lib/calendar";
 import { saveMockMedia } from "@/lib/mock/media";
 import { isMockLoginAllowed } from "@/lib/supabase/env";
-import { SUPER_LIKES_PER_DAY } from "@/lib/constants";
+import { CATEGORIES, SUPER_LIKES_PER_DAY } from "@/lib/constants";
+import { arrangeFeed, matchesFeedAuthors } from "@/lib/feed";
 import type { AppNotification, PublicAuthor, Role, TeamMember, Viewer } from "@/types";
 import type { Services } from "./types";
 
@@ -56,17 +57,22 @@ function isTeaserActive(teaserUntil: string | null): boolean {
 
 export const mockServices: Services = {
     posts: {
-        async listFeed({ category, search }) {
+        async listFeed({ category, search, sort = "recent", authors = [] }) {
             const term = search ? normalize(search) : "";
             const filtered = mockPosts
                 .filter((post) => !category || post.category === category)
                 .filter((post) => !term || normalize(`${post.title ?? ""} ${post.body}`).includes(term))
+                .filter((post) => matchesFeedAuthors(post, authors))
                 .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
 
-            return {
-                pinned: filtered.filter((post) => post.isPinned),
-                posts: filtered.filter((post) => !post.isPinned),
-            };
+            return arrangeFeed(filtered, sort);
+        },
+        async countByCategory() {
+            const counts = Object.fromEntries(CATEGORIES.map((category) => [category, 0])) as Record<(typeof CATEGORIES)[number], number>;
+            for (const post of mockPosts) {
+                counts[post.category] += 1;
+            }
+            return { ...counts, all: mockPosts.length };
         },
         async getBySlug(slug) {
             return mockPosts.find((post) => post.slug === slug) ?? null;

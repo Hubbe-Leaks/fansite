@@ -62,7 +62,7 @@ export function RepostMenu({ postId, slug, count: initialCount, isReposted: init
             <Link
                 className="share-menu__toggle"
                 href={`/login?redirectTo=/post/${slug}`}
-                aria-label={`Repostar — entre para repostar (${countLabel})`}
+                aria-label={`Repostar. Entre para repostar (${countLabel})`}
                 data-tooltip="Repostar"
             >
                 <Icon name="repost" />

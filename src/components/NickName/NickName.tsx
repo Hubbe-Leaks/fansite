@@ -22,7 +22,7 @@ export function NickName({ nickname, color, paint, role }: NickNameProps) {
 
     return (
         <span className="nick-name">
-            <span className={`nick-name__text nick-name__text--${variant}`} style={isPainted ? nickPaintStyle(paint) : undefined}>
+            <span translate="no" className={`nick-name__text nick-name__text--${variant}`} style={isPainted ? nickPaintStyle(paint) : undefined}>
                 @{nickname}
             </span>
             {roleLabel && <span className={`nick-name__role nick-name__role--${role}`}>{roleLabel}</span>}

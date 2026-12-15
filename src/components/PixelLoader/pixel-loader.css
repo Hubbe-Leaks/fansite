@@ -37,7 +37,6 @@
 }
 
 .pixel-loader__label {
-    font-family: var(--font-family-heading);
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-bold);
     letter-spacing: 0.04em;

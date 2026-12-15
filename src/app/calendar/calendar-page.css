@@ -15,7 +15,6 @@
 }
 
 .calendar-page__title {
-    font-family: var(--font-family-heading);
     font-size: var(--font-size-lg);
     line-height: var(--line-height-tight);
 }
@@ -85,7 +84,6 @@
 }
 
 .calendar-page__month {
-    font-family: var(--font-family-heading);
     font-size: var(--font-size-md);
     line-height: var(--line-height-tight);
     white-space: nowrap;
@@ -254,7 +252,6 @@
 }
 
 .calendar-page__agenda-title {
-    font-family: var(--font-family-heading);
     font-size: var(--font-size-md);
 }
 
@@ -324,7 +321,6 @@
 }
 
 .calendar-page__agenda-day {
-    font-family: var(--font-family-heading);
     font-size: var(--font-size-lg);
     font-weight: var(--font-weight-bold);
     line-height: var(--line-height-tight);
@@ -415,13 +411,13 @@
 }
 
 .calendar-filter__tab--active {
-    box-shadow: inset 0 -2px 0 var(--color-accent);
-    color: var(--color-accent);
+    box-shadow: inset 0 -2px 0 var(--color-selected);
+    color: var(--color-selected);
     font-weight: var(--font-weight-bold);
 }
 
 .calendar-filter__tab--active:hover {
-    color: var(--color-accent);
+    color: var(--color-selected);
 }
 
 .calendar-filter__count {

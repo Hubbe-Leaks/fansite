@@ -34,7 +34,7 @@
 }
 
 .panel-nav__link--active {
-    border-color: var(--color-accent);
+    border-color: var(--color-selected);
     background-color: var(--color-primary);
     color: var(--color-on-primary);
 }

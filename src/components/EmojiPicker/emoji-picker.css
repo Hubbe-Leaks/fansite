@@ -23,7 +23,7 @@
 }
 
 .emoji-picker__toggle--open {
-    color: var(--color-accent);
+    color: var(--color-selected);
 }
 
 .emoji-picker__panel {

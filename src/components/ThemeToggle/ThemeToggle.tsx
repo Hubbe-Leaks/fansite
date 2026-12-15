@@ -21,7 +21,7 @@ export function ThemeToggle({ initialTheme }: { initialTheme: Theme }) {
     }
 
     return (
-        <button type="button" className="theme-toggle" onClick={toggle} aria-label={label} title={label}>
+        <button type="button" className="theme-toggle" onClick={toggle} aria-label={label} data-tooltip={label} data-tooltip-position="bottom">
             <Icon name={next === "light" ? "sun" : "moon"} />
         </button>
     );

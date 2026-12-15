@@ -1,6 +1,8 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { hashTrackingCode, normalizeTrackingCode } from "@/lib/anonymous";
+import { CATEGORIES } from "@/lib/constants";
+import { arrangeFeed, matchesFeedAuthors } from "@/lib/feed";
 import { slugify } from "@/lib/format";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { supabaseEnv } from "@/lib/supabase/env";
@@ -212,7 +214,7 @@ async function hydratePosts(supabase: Client, rows: PostRow[]): Promise<Post[]> 
 
 export const supabaseServices: Services = {
     posts: {
-        async listFeed({ category, search }) {
+        async listFeed({ category, search, sort = "recent", authors = [] }) {
             const supabase = await createSupabaseServerClient();
             let rows: PostRow[];
             if (search) {
@@ -226,14 +228,37 @@ export const supabaseServices: Services = {
                 if (category) {
                     query = query.eq("category", category);
                 }
+                if (authors.length === 1 && authors[0] === "team") {
+                    query = query.in("author_role", ["editor", "admin"]);
+                } else if (authors.length === 1 && authors[0] === "anonymous") {
+                    query = query.eq("is_anonymous", true);
+                } else if (authors.length > 1) {
+                    query = query.or("is_anonymous.eq.true,author_role.in.(editor,admin)");
+                }
+                if (sort === "pinned") {
+                    query = query.eq("is_pinned", true);
+                }
                 const { data, error } = await query;
                 if (error) {
                     throw friendlyError(error, "Não foi possível carregar o feed.");
                 }
                 rows = (data ?? []) as PostRow[];
             }
-            const posts = await hydratePosts(supabase, rows);
-            return { pinned: posts.filter((post) => post.isPinned), posts: posts.filter((post) => !post.isPinned) };
+            const posts = (await hydratePosts(supabase, rows)).filter((post) => matchesFeedAuthors(post, authors));
+            return arrangeFeed(posts, sort);
+        },
+        async countByCategory() {
+            const supabase = await createSupabaseServerClient();
+            const count = async (category?: (typeof CATEGORIES)[number]) => {
+                let query = supabase.from("public_posts").select("id", { count: "exact", head: true });
+                if (category) {
+                    query = query.eq("category", category);
+                }
+                const { count: total } = await query;
+                return total ?? 0;
+            };
+            const [all, ...perCategory] = await Promise.all([count(), ...CATEGORIES.map((category) => count(category))]);
+            return { ...(Object.fromEntries(CATEGORIES.map((category, index) => [category, perCategory[index]])) as Record<(typeof CATEGORIES)[number], number>), all };
         },
         async getBySlug(slug) {
             const supabase = await createSupabaseServerClient();
@@ -1035,7 +1060,7 @@ export const supabaseServices: Services = {
     tracking: {
         /**
          * Consulta pelo código. Usa a service role porque a publicação anônima não tem dono para a RLS conferir;
-         * a busca é só pelo HMAC do código e devolve apenas status, motivo e link — nunca dados do post.
+         * a busca é só pelo HMAC do código e devolve apenas status, motivo e link, nunca dados do post.
          */
         async getStatus(input) {
             const code = normalizeTrackingCode(input);

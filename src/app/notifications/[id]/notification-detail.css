@@ -39,7 +39,6 @@
 }
 
 .notification-detail__title {
-    font-family: var(--font-family-heading);
     font-size: var(--font-size-lg);
     line-height: var(--line-height-tight);
 }
@@ -93,7 +92,6 @@
 }
 
 .notification-detail__reason-title {
-    font-family: var(--font-family-heading);
     font-size: var(--font-size-md);
 }
 
@@ -109,7 +107,6 @@
 }
 
 .notification-detail__fix-title {
-    font-family: var(--font-family-heading);
     font-size: var(--font-size-sm);
 }
 
@@ -138,7 +135,6 @@
 }
 
 .notification-detail__preview-title {
-    font-family: var(--font-family-heading);
     font-size: var(--font-size-md);
 }
 
@@ -165,7 +161,6 @@
 }
 
 .notification-detail__post-title {
-    font-family: var(--font-family-heading);
     font-size: var(--font-size-md);
     font-weight: var(--font-weight-bold);
 }

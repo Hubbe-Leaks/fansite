@@ -19,7 +19,6 @@
 }
 
 .settings-card__title {
-    font-family: var(--font-family-heading);
     font-size: var(--font-size-md);
 }
 
