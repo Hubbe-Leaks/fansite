@@ -1,6 +1,6 @@
 # Leaks, fansite
 
-Next.js 16 (App Router) + TypeScript + CSS puro (BEM). Backend planejado: Supabase. Veja [docs/backend.md](docs/backend.md).
+Next.js 16 (App Router) + TypeScript + CSS puro (BEM). Backend planejado: Supabase.
 
 ## Rodar
 
