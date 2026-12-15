@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useId, useState, useTransition } from "react";
 import { fetchComments } from "@/app/actions/comments";
 import { superLikePost, togglePostLike } from "@/app/actions/interactions";
+import { Button } from "@/components/Button/Button";
 import { CommentSection } from "@/components/CommentSection/CommentSection";
 import { Icon } from "@/components/Icon/Icon";
 import { LikeButton } from "@/components/LikeButton/LikeButton";
@@ -114,10 +115,9 @@ export function PostActions({
                     actionsBeforeSuper={<ShareMenu slug={slug} title={shareTitle} />}
                 />
                 {updateCount > 0 && (
-                    <Link className="post-card__update" href={`/post/${slug}#updates`}>
-                        <Icon name="reply" size={18} />
+                    <Button variant="secondary" size="small" className="post-card__update" href={`/post/${slug}#updates`} icon={<Icon name="reply" size={16} />}>
                         Ver atualização
-                    </Link>
+                    </Button>
                 )}
             </footer>
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import { buildButtonClassName } from "@/components/Button/Button";
 import { Icon } from "@/components/Icon/Icon";
 import { loadGoogleTranslate, saveLanguage } from "@/lib/googleTranslate";
 import { DEFAULT_LANGUAGE, LANGUAGES, type LanguageCode } from "@/lib/language";
@@ -71,7 +72,7 @@ export function LanguageSwitcher({ initialLanguage }: LanguageSwitcherProps) {
             <button
                 ref={buttonRef}
                 type="button"
-                className={`language-switcher__toggle${isOpen ? " language-switcher__toggle--open" : ""}`}
+                className={buildButtonClassName({ variant: "secondary", size: "small", className: `language-switcher__toggle${isOpen ? " button--selected" : ""}` })}
                 aria-expanded={isOpen}
                 aria-controls={panelId}
                 aria-busy={pending ? true : undefined}

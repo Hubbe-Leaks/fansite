@@ -4,38 +4,8 @@
 }
 
 .language-switcher__toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    height: 43px;
-    min-width: var(--touch-target);
-    padding: 0 var(--space-3);
-    border: var(--border-width) solid var(--color-border-input);
-    border-radius: var(--radius);
-    background-color: transparent;
-    color: var(--color-text);
-    font-family: inherit;
-    font-size: var(--font-size-sm);
-    font-weight: var(--font-weight-bold);
-    cursor: pointer;
-    transition:
-        color var(--transition-hover),
-        border-color var(--transition-hover);
-}
-
-.language-switcher__toggle:hover {
-    border-color: var(--color-text-hover);
-    color: var(--color-text-hover);
-}
-
-.language-switcher__toggle--open {
-    border-color: var(--color-selected);
-    color: var(--color-selected);
-}
-
-.language-switcher__toggle--open:hover {
-    border-color: var(--color-selected);
-    color: var(--color-selected);
+    padding-left: var(--space-3);
+    padding-right: var(--space-3);
 }
 
 .language-switcher__code {

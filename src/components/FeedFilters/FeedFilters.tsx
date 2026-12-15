@@ -57,21 +57,21 @@ interface FeedFilterProps {
     state: FeedFilterState;
 }
 
-/** Ordenação do feed: Recentes, Em alta (mais engajamento) e Destaques (só os fixados). */
+/** Ordenação do feed em controle segmentado (escolha única): Recentes, Em alta (mais engajamento) e Destaques (só os fixados). */
 export function FeedSortNav({ state }: FeedFilterProps) {
     return (
         <FilterSection id="feed-sort-title" title="Ordenar por">
-            <ul className="feed-filters__chips">
+            <ul className="feed-filters__segmented">
                 {FEED_SORTS.map((sort) => {
                     const isActive = sort.id === state.sort;
                     return (
-                        <li key={sort.id} className="feed-filters__chip-item">
+                        <li key={sort.id} className="feed-filters__segment-item">
                             <Link
-                                className={`feed-filters__chip${isActive ? " feed-filters__chip--active" : ""}`}
+                                className={`feed-filters__segment${isActive ? " feed-filters__segment--active" : ""}`}
                                 href={buildFeedHref(state, { sort: sort.id })}
                                 aria-current={isActive ? "true" : undefined}
                             >
-                                <PixelIcon src={sort.image} size={24} />
+                                <PixelIcon src={sort.image} size={20} />
                                 {sort.label}
                             </Link>
                         </li>

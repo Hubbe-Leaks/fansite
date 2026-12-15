@@ -233,26 +233,6 @@
 .post-card__update {
     order: 3;
     margin-left: auto;
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    min-height: var(--touch-target);
-    padding: 0 var(--space-2);
-    border-radius: var(--radius);
-    color: var(--color-accent);
-    font-size: var(--font-size-sm);
-    font-weight: var(--font-weight-bold);
-    text-decoration: underline;
-    text-decoration-color: transparent;
-    text-underline-offset: 3px;
-    transition:
-        text-decoration-color var(--transition-hover),
-        color var(--transition-hover);
-}
-
-.post-card__update:hover {
-    color: var(--color-accent-hover);
-    text-decoration-color: currentColor;
 }
 
 .post-card__comments {
