@@ -34,6 +34,9 @@ export function LoginForm({ redirectTo }: { redirectTo?: string }) {
                 required
                 error={state.fieldErrors?.password}
             />
+            <p className="auth-form__forgot">
+                <Link href="/forgot-password">Esqueci minha senha</Link>
+            </p>
             {state.error && (
                 <p className="auth-form__error" role="alert">
                     {state.error}

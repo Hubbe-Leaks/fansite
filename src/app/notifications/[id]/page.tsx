@@ -4,9 +4,10 @@ import { notFound, redirect } from "next/navigation";
 import { Button } from "@/components/Button/Button";
 import { Icon } from "@/components/Icon/Icon";
 import { Tag } from "@/components/Tag/Tag";
-import { CATEGORY_LABELS, REJECTION_REASON_DETAILS, REJECTION_REASON_LABELS } from "@/lib/constants";
+import { CATEGORY_LABELS, CONTACT_EMAIL, REJECTION_REASON_DETAILS, REJECTION_REASON_LABELS, SANCTION_REASON_LABELS, SANCTION_TYPE_LABELS } from "@/lib/constants";
 import { formatDateTime } from "@/lib/format";
 import { services } from "@/lib/services";
+import type { AppNotification } from "@/types";
 import { MarkAsRead } from "./MarkAsRead";
 import "./notification-detail.css";
 
@@ -20,7 +21,88 @@ interface NotificationDetailPageProps {
     params: Promise<{ id: string }>;
 }
 
-/** Detalhe de um aviso: hoje usado para explicar a reprovação de uma publicação com perfil. */
+const SANCTION_EFFECTS: Record<"notice" | "warning" | "suspension" | "ban", string> = {
+    notice: "É só uma orientação: sua conta continua funcionando normalmente e o aviso não conta para punições futuras.",
+    warning:
+        "Sua conta continua funcionando normalmente. A advertência conta por 90 dias: com 2 advertências valendo, a próxima infração leva a uma suspensão.",
+    suspension:
+        "Durante a suspensão você pode ler o site, mas não pode comentar, curtir, repostar, votar em enquetes nem publicar com seu perfil.",
+    ban: "A conta foi removida do site.",
+};
+
+/** Explica um aviso de punição (aplicada ou desfeita): motivo, até quando vale e o que a pessoa ainda pode fazer. */
+function SanctionDetail({ notification }: { notification: AppNotification }) {
+    const sanction = notification.sanction!;
+    const isRevoked = notification.kind === "sanction_revoked";
+    const typeLabel = SANCTION_TYPE_LABELS[sanction.type];
+    const title = isRevoked
+        ? `A equipe desfez uma punição sua (${typeLabel.toLowerCase()})`
+        : sanction.type === "suspension" && sanction.until
+          ? `Sua conta está suspensa até ${formatDateTime(sanction.until)}`
+          : `Você recebeu ${sanction.type === "notice" ? "um aviso" : "uma advertência"} da equipe`;
+
+    return (
+        <section className="notification-detail">
+            <div className="notification-detail__container">
+                {!notification.isRead && <MarkAsRead id={notification.id} />}
+
+                <Link className="notification-detail__back" href="/">
+                    <Icon name="chevron" size={16} className="notification-detail__back-icon" />
+                    Voltar ao feed
+                </Link>
+
+                <header className="notification-detail__header">
+                    <Tag variant={isRevoked ? "success" : "danger"} icon={<Icon name={isRevoked ? "check" : "flag"} size={14} />}>
+                        {isRevoked ? "Punição desfeita" : typeLabel}
+                    </Tag>
+                    <h1 className="notification-detail__title">{title}</h1>
+                    <p className="notification-detail__date">
+                        Em <time dateTime={notification.createdAt}>{formatDateTime(notification.createdAt)}</time>
+                    </p>
+                </header>
+
+                {isRevoked ? (
+                    <div className="notification-detail__reason">
+                        <p className="notification-detail__explanation">
+                            Depois de revisar o caso, a equipe retirou esta punição. Ela não conta mais para punições futuras.
+                        </p>
+                    </div>
+                ) : (
+                    <div className="notification-detail__reason">
+                        <div className="notification-detail__reason-header">
+                            <span className="notification-detail__reason-icon" aria-hidden="true">
+                                <Icon name="info" size={20} />
+                            </span>
+                            <div className="notification-detail__reason-text">
+                                <p className="notification-detail__label">Motivo</p>
+                                <h2 className="notification-detail__reason-title">
+                                    {sanction.reason ? SANCTION_REASON_LABELS[sanction.reason] : "Motivo não informado"}
+                                </h2>
+                            </div>
+                        </div>
+                        {sanction.details && <p className="notification-detail__explanation">“{sanction.details}”</p>}
+                        <div className="notification-detail__fix">
+                            <h3 className="notification-detail__fix-title">O que isso muda</h3>
+                            <p className="notification-detail__explanation">{SANCTION_EFFECTS[sanction.type]}</p>
+                            <p className="notification-detail__explanation">
+                                Achou que foi um engano? Escreva para <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> e peça a revisão. Um admin
+                                pode desfazer a punição.
+                            </p>
+                        </div>
+                    </div>
+                )}
+
+                <div className="notification-detail__actions">
+                    <Button href="/faq?topic=rules" variant="secondary">
+                        Ver as regras da comunidade
+                    </Button>
+                </div>
+            </div>
+        </section>
+    );
+}
+
+/** Detalhe de um aviso: reprovação de uma publicação com perfil ou punição aplicada/desfeita. */
 export default async function NotificationDetailPage({ params }: NotificationDetailPageProps) {
     const { id } = await params;
     const viewer = await services.auth.getViewer();
@@ -37,6 +119,9 @@ export default async function NotificationDetailPage({ params }: NotificationDet
     }
     if (notification.kind === "queue_new") {
         redirect("/panel");
+    }
+    if ((notification.kind === "sanction" || notification.kind === "sanction_revoked") && notification.sanction) {
+        return <SanctionDetail notification={notification} />;
     }
     if (notification.kind !== "post_rejected") {
         redirect("/");

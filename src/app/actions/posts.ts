@@ -3,6 +3,7 @@
 import { parsePollOptions } from "@/lib/poll";
 import { CATEGORIES, MAX_IMAGE_SIZE_MB, MAX_IMAGES_PER_POST } from "@/lib/constants";
 import { toSafeWebp, type ProcessedImage } from "@/lib/images";
+import { suspensionMessage } from "@/lib/sanctions";
 import { services } from "@/lib/services";
 import type { PostCategory, SubmitResult } from "@/types";
 
@@ -10,6 +11,10 @@ export async function submitProfilePost(formData: FormData): Promise<SubmitResul
     const viewer = await services.auth.getViewer();
     if (!viewer) {
         return { ok: false, error: "Sua sessão expirou. Entre de novo para publicar com seu perfil." };
+    }
+    const suspended = suspensionMessage(viewer.suspendedUntil);
+    if (suspended) {
+        return { ok: false, error: suspended };
     }
 
     const body = String(formData.get("body") ?? "").trim();

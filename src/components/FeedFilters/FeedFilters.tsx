@@ -1,5 +1,5 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
+import { FilterLink } from "@/components/FilterLink/FilterLink";
 import { Icon } from "@/components/Icon/Icon";
 import { PixelIcon } from "@/components/PixelIcon/PixelIcon";
 import { CATEGORY_IMAGES } from "@/lib/categoryImages";
@@ -13,11 +13,18 @@ export interface FeedFilterState {
     search?: string;
     sort: FeedSort;
     authors: FeedAuthor[];
+    onlyPolls: boolean;
 }
 
-/** Monta a URL do feed mantendo os filtros atuais e trocando só o que vier em `changes`. */
+/**
+ * Monta a URL do feed mantendo os filtros atuais e trocando só o que vier em `changes`.
+ * "Enquetes" é um filtro exclusivo: ligar limpa os outros filtros, e mexer em qualquer outro desliga as enquetes.
+ */
 export function buildFeedHref(state: FeedFilterState, changes: Partial<FeedFilterState> = {}): string {
-    const next = { ...state, ...changes };
+    const base = changes.onlyPolls
+        ? { category: undefined, search: undefined, sort: "recent" as FeedSort, authors: [] as FeedAuthor[], onlyPolls: true }
+        : { ...state, onlyPolls: changes.onlyPolls ?? (Object.keys(changes).length > 0 ? false : state.onlyPolls) };
+    const next = changes.onlyPolls ? base : { ...base, ...changes, onlyPolls: base.onlyPolls };
     const params = new URLSearchParams();
     if (next.category) {
         params.set("category", next.category);
@@ -30,6 +37,9 @@ export function buildFeedHref(state: FeedFilterState, changes: Partial<FeedFilte
     }
     if (next.authors.length > 0) {
         params.set("author", next.authors.join(","));
+    }
+    if (next.onlyPolls) {
+        params.set("poll", "1");
     }
     const query = params.toString();
     return query ? `/?${query}` : "/";
@@ -66,14 +76,14 @@ export function FeedSortNav({ state }: FeedFilterProps) {
                     const isActive = sort.id === state.sort;
                     return (
                         <li key={sort.id} className="feed-filters__segment-item">
-                            <Link
+                            <FilterLink
                                 className={`feed-filters__segment${isActive ? " feed-filters__segment--active" : ""}`}
                                 href={buildFeedHref(state, { sort: sort.id })}
                                 aria-current={isActive ? "true" : undefined}
                             >
                                 <PixelIcon src={sort.image} size={20} />
                                 {sort.label}
-                            </Link>
+                            </FilterLink>
                         </li>
                     );
                 })}
@@ -83,12 +93,13 @@ export function FeedSortNav({ state }: FeedFilterProps) {
 }
 
 interface CategoryNavProps extends FeedFilterProps {
-    counts?: Partial<Record<PostCategory | "all", number>>;
+    counts?: Partial<Record<PostCategory | "all" | "polls", number>>;
 }
 
 /** Categorias do feed com a quantidade de publicações de cada uma. */
 export function CategoryNav({ state, counts }: CategoryNavProps) {
-    const items: { key: string; category?: PostCategory; label: string; image: string; count?: number }[] = [
+    const pollsActive = state.onlyPolls;
+    const items: { key: string; category?: PostCategory; label: string; image: string; count?: number; isPolls?: boolean }[] = [
         { key: "all", label: "Tudo", image: CATEGORY_IMAGES.all, count: counts?.all },
         ...CATEGORIES.map((category) => ({
             key: category,
@@ -98,17 +109,26 @@ export function CategoryNav({ state, counts }: CategoryNavProps) {
             count: counts?.[category],
         })),
     ];
+    const otherIndex = items.findIndex((item) => item.category === "other");
+    items.splice(otherIndex === -1 ? items.length : otherIndex, 0, {
+        key: "polls",
+        label: "Enquetes",
+        image: "/icons/feed/poll",
+        count: counts?.polls,
+        isPolls: true,
+    });
 
     return (
         <FilterSection id="feed-category-title" title="Categorias">
             <ul className="category-nav__list">
                 {items.map((item) => {
-                    const isActive = item.category === state.category;
+                    const isActive = item.isPolls ? pollsActive : !pollsActive && item.category === state.category;
+                    const href = item.isPolls ? buildFeedHref(state, { onlyPolls: !pollsActive }) : buildFeedHref(state, { category: item.category });
                     return (
                         <li key={item.key} className="category-nav__item">
-                            <Link
+                            <FilterLink
                                 className={`category-nav__link${isActive ? " category-nav__link--active" : ""}`}
-                                href={buildFeedHref(state, { category: item.category })}
+                                href={href}
                                 aria-current={isActive ? "page" : undefined}
                             >
                                 <PixelIcon src={item.image} />
@@ -118,7 +138,7 @@ export function CategoryNav({ state, counts }: CategoryNavProps) {
                                         ({item.count})<span className="visually-hidden"> publicações</span>
                                     </span>
                                 )}
-                            </Link>
+                            </FilterLink>
                         </li>
                     );
                 })}
@@ -153,7 +173,7 @@ export function FeedAuthorNav({ state }: FeedFilterProps) {
             <ul className="feed-filters__options">
                 {options.map((option) => (
                     <li key={option.key} className="feed-filters__option-item">
-                        <Link
+                        <FilterLink
                             className={`feed-filters__option${option.isChecked ? " feed-filters__option--active" : ""}`}
                             href={buildFeedHref(state, { authors: option.authors })}
                         >
@@ -163,7 +183,7 @@ export function FeedAuthorNav({ state }: FeedFilterProps) {
                             <PixelIcon src={option.image} size={24} />
                             {option.label}
                             <span className="visually-hidden">{option.isChecked ? " (marcado)" : " (desmarcado)"}</span>
-                        </Link>
+                        </FilterLink>
                     </li>
                 ))}
             </ul>
@@ -201,9 +221,9 @@ export function SearchBox({ action, inputId, label, placeholder, search, clearHr
             />
             {Object.entries(hidden).map(([name, value]) => value && <input key={name} type="hidden" name={name} value={value} />)}
             {search && (
-                <Link className="feed-search__clear" href={clearHref} aria-label="Limpar busca">
+                <FilterLink className="feed-search__clear" href={clearHref} aria-label="Limpar busca">
                     <Icon name="close" size={16} />
-                </Link>
+                </FilterLink>
             )}
         </form>
     );

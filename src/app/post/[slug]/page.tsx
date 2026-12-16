@@ -8,6 +8,7 @@ import { JsonLd } from "@/components/JsonLd/JsonLd";
 import { PostCard } from "@/components/PostCard/PostCard";
 import { CATEGORY_LABELS, SITE_NAME } from "@/lib/constants";
 import { toExcerpt } from "@/lib/format";
+import { splitTitle } from "@/lib/postTitle";
 import { absoluteUrl, CATEGORY_SEO, DEFAULT_OG_IMAGE } from "@/lib/seo";
 import { services } from "@/lib/services";
 import type { Comment, Post } from "@/types";
@@ -25,7 +26,7 @@ export async function generateMetadata({ params }: PostPageProps): Promise<Metad
     }
 
     const isTeaser = isTeaserActive(post);
-    const title = post.title ?? toExcerpt(post.body, 60);
+    const title = post.title ?? toExcerpt(splitTitle(post.body).title, 60);
     const description = isTeaser
         ? "Leak em contagem regressiva no Leaks. Volte na hora da revelação para ver a novidade do hotel!"
         : toExcerpt(post.body, 155);
@@ -79,7 +80,7 @@ function postJsonLd(post: Post, comments: Comment[]) {
             "@id": url,
             url,
             mainEntityOfPage: url,
-            headline: post.title ?? toExcerpt(post.body, 110),
+            headline: post.title ?? toExcerpt(splitTitle(post.body).title, 110),
             text: post.body,
             datePublished: post.publishedAt,
             inLanguage: "pt-BR",
@@ -106,7 +107,7 @@ function postJsonLd(post: Post, comments: Comment[]) {
             itemListElement: [
                 { "@type": "ListItem", position: 1, name: "Início", item: absoluteUrl("/") },
                 { "@type": "ListItem", position: 2, name: CATEGORY_SEO[post.category].title, item: absoluteUrl(`/?category=${post.category}`) },
-                { "@type": "ListItem", position: 3, name: post.title ?? toExcerpt(post.body, 60), item: url },
+                { "@type": "ListItem", position: 3, name: post.title ?? toExcerpt(splitTitle(post.body).title, 60), item: url },
             ],
         },
     ];

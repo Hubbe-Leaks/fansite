@@ -6,7 +6,7 @@ export default function Loading() {
     return (
         <section className="page-loading">
             <div className="page-loading__container">
-                <PixelLoader label="Carregando o hotel…" size="large" />
+                <PixelLoader label="Carregando…" size="large" />
             </div>
         </section>
     );

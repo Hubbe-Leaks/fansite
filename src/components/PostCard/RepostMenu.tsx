@@ -62,7 +62,7 @@ export function RepostMenu({ postId, slug, count: initialCount, isReposted: init
             <Link
                 className="share-menu__toggle"
                 href={`/login?redirectTo=/post/${slug}`}
-                aria-label={`Repostar. Entre para repostar (${countLabel})`}
+                aria-label={`${countLabel}. Repostar: entre para repostar`}
                 data-tooltip="Repostar"
             >
                 <Icon name="repost" />
@@ -98,7 +98,7 @@ export function RepostMenu({ postId, slug, count: initialCount, isReposted: init
                 data-tooltip={isReposted ? "Repostado" : "Repostar"}
                 aria-expanded={isOpen}
                 aria-controls={menuId}
-                aria-label={`Repostar (${countLabel}${isReposted ? ", você repostou" : ""})`}
+                aria-label={`${countLabel}. Repostar${isReposted ? " (você repostou)" : ""}`}
                 onClick={() => {
                     setIsOpen((value) => !value);
                 }}

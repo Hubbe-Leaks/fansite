@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Button } from "@/components/Button/Button";
 import { CategoryNav, FeedAuthorNav, FeedSearch, FeedSortNav, buildFeedHref } from "@/components/FeedFilters/FeedFilters";
 import { JsonLd } from "@/components/JsonLd/JsonLd";
 import { PostCard } from "@/components/PostCard/PostCard";
@@ -12,14 +13,19 @@ import { services } from "@/lib/services";
 import type { PostCategory, QuotedPostSummary } from "@/types";
 import "./home.css";
 
+const FEED_PAGE_SIZE = 15;
+
 interface HomeProps {
-    searchParams: Promise<{ category?: string; q?: string; sort?: string; author?: string; replyTo?: string; quote?: string; welcome?: string }>;
+    searchParams: Promise<{ category?: string; q?: string; sort?: string; author?: string; poll?: string; page?: string; replyTo?: string; quote?: string; welcome?: string; conta?: string; senha?: string; email?: string }>;
 }
 
 function parseFilters(params: Awaited<HomeProps["searchParams"]>) {
     const category = CATEGORIES.includes(params.category as PostCategory) ? (params.category as PostCategory) : undefined;
     const search = params.q?.trim() || undefined;
-    return { category, search, sort: parseFeedSort(params.sort), authors: parseFeedAuthors(params.author) };
+    if (params.poll === "1") {
+        return { category: undefined, search: undefined, sort: "recent" as const, authors: [], onlyPolls: true };
+    }
+    return { category, search, sort: parseFeedSort(params.sort), authors: parseFeedAuthors(params.author), onlyPolls: false };
 }
 
 /**
@@ -27,8 +33,8 @@ function parseFilters(params: Awaited<HomeProps["searchParams"]>) {
  * Busca, ordenação e filtro de autor não são indexados (geram páginas quase iguais às da categoria).
  */
 export async function generateMetadata({ searchParams }: HomeProps): Promise<Metadata> {
-    const { category, search, sort, authors } = parseFilters(await searchParams);
-    if (sort !== "recent" || authors.length > 0) {
+    const { category, search, sort, authors, onlyPolls } = parseFilters(await searchParams);
+    if (sort !== "recent" || authors.length > 0 || onlyPolls) {
         return {
             robots: { index: false, follow: true },
             alternates: { canonical: category ? `/?category=${category}` : "/" },
@@ -60,12 +66,12 @@ export async function generateMetadata({ searchParams }: HomeProps): Promise<Met
 export default async function HomePage({ searchParams }: HomeProps) {
     const params = await searchParams;
     const filters = parseFilters(params);
-    const { category, search, sort, authors } = filters;
+    const { category, search, sort, authors, onlyPolls } = filters;
 
     const referenceSlug = params.replyTo ?? params.quote ?? null;
     const [viewer, feed, counts, referenceTarget] = await Promise.all([
         services.auth.getViewer(),
-        services.posts.listFeed({ category, search, sort, authors }),
+        services.posts.listFeed({ category, search, sort, authors, onlyPolls }),
         services.posts.countByCategory(),
         referenceSlug ? services.posts.getBySlug(referenceSlug) : Promise.resolve(null),
     ]);
@@ -81,8 +87,16 @@ export default async function HomePage({ searchParams }: HomeProps) {
     const replyTo = params.replyTo ? reference : null;
     const quoteOf = !params.replyTo && params.quote ? reference : null;
 
-    const posts = [...feed.pinned, ...feed.posts];
-    const isFiltered = Boolean(category || search) || sort !== "recent" || authors.length > 0;
+    const allPosts = [...feed.pinned, ...feed.posts];
+    const pageCount = Math.max(1, Math.min(10, Number.parseInt(params.page ?? "1", 10) || 1));
+    const posts = allPosts.slice(0, pageCount * FEED_PAGE_SIZE);
+    const hasMore = allPosts.length > posts.length;
+    const moreHref = (() => {
+        const query = new URLSearchParams(Object.entries(params).filter((entry): entry is [string, string] => typeof entry[1] === "string"));
+        query.set("page", String(pageCount + 1));
+        return `/?${query.toString()}#post-${posts.length}`;
+    })();
+    const isFiltered = Boolean(category || search) || sort !== "recent" || authors.length > 0 || onlyPolls;
     const sortLabel = FEED_SORTS.find((item) => item.id === sort)?.label;
     const authorLabel = FEED_AUTHORS.filter((item) => authors.includes(item.id))
         .map((item) => item.label)
@@ -138,6 +152,21 @@ export default async function HomePage({ searchParams }: HomeProps) {
                                 Conta pronta! Boas-vindas ao Leaks.
                             </p>
                         )}
+                        {params.conta === "excluida" && (
+                            <p className="feed__welcome" role="status">
+                                Sua conta foi excluída. Seus comentários e publicações com perfil agora aparecem como “Conta excluída”.
+                            </p>
+                        )}
+                        {params.email === "confirmado" && (
+                            <p className="feed__welcome" role="status">
+                                E-mail confirmado. Use o endereço novo para entrar a partir de agora.
+                            </p>
+                        )}
+                        {params.senha === "redefinida" && (
+                            <p className="feed__welcome" role="status">
+                                Senha nova salva. Você já está conectado.
+                            </p>
+                        )}
 
                         <div className="feed__composer" id="composer">
                             <h2 className="visually-hidden">Publicar</h2>
@@ -149,10 +178,10 @@ export default async function HomePage({ searchParams }: HomeProps) {
                         <h2 className="visually-hidden">{isFiltered ? "Resultados" : "Publicações"}</h2>
                         {isFiltered && (
                             <p className="feed__count" role="status">
-                                {`${posts.length} ${posts.length === 1 ? "publicação encontrada" : "publicações encontradas"}${
+                                {`${allPosts.length} ${allPosts.length === 1 ? "publicação encontrada" : "publicações encontradas"}${
                                     search ? ` para “${search}”` : ""
-                                }${authors.length > 0 ? ` · ${authorLabel}` : ""}.`}{" "}
-                                <Link className="feed__clear" href={buildFeedHref({ sort: "recent", authors: [] })}>
+                                }${authors.length > 0 ? ` · ${authorLabel}` : ""}${onlyPolls ? " · Só enquetes" : ""}.`}{" "}
+                                <Link className="feed__clear" href={buildFeedHref({ sort: "recent", authors: [], onlyPolls: false })}>
                                     Limpar filtros
                                 </Link>
                             </p>
@@ -166,11 +195,18 @@ export default async function HomePage({ searchParams }: HomeProps) {
                         ) : (
                             <ul className="feed__list">
                                 {posts.map((post, index) => (
-                                    <li key={post.id}>
+                                    <li key={post.id} id={`post-${index}`} className="feed__item">
                                         <PostCard post={post} viewer={viewer} headingLevel="h3" isAboveFold={index === 0} />
                                     </li>
                                 ))}
                             </ul>
+                        )}
+                        {hasMore && (
+                            <div className="feed__more">
+                                <Button href={moreHref} variant="secondary" fullWidth>
+                                    Carregar mais publicações
+                                </Button>
+                            </div>
                         )}
                     </div>
                 </div>

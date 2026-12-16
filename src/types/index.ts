@@ -8,7 +8,7 @@ export type PublishMode = "profile" | "anonymous";
 
 export type RejectionReason = "personal_data" | "offense" | "spam" | "off_topic" | "illegible_image";
 
-export type BadgeTier = "bronze" | "silver" | "gold";
+export type BadgeTier = "bronze" | "silver" | "gold" | "rare";
 
 export type CalendarDateType = "rare" | "launch" | "event" | "meeting";
 
@@ -136,6 +136,8 @@ export interface Viewer {
     superLikesLeft: number;
     role: Role;
     isOwner: boolean;
+    /** Até quando a conta está suspensa (só leitura); null se não está. */
+    suspendedUntil: string | null;
 }
 
 export interface TeamMember {
@@ -214,9 +216,11 @@ export interface ModerationLogEntry {
         | "reopened"
         | "deleted"
         | "restored"
+        | "noticed"
         | "warned"
         | "suspended"
         | "banned"
+        | "sanction_revoked"
         | "scheduled"
         | "access_granted"
         | "access_revoked"
@@ -243,14 +247,55 @@ export interface SubmitResult {
 
 export interface AppNotification {
     id: string;
-    kind: "post_approved" | "post_rejected" | "queue_new" | "other";
+    kind: "post_approved" | "post_rejected" | "queue_new" | "sanction" | "sanction_revoked" | "other";
     postSlug: string | null;
     /** Avisos da fila: quantas publicações novas chegaram desde a última vez que a pessoa leu. */
     count: number | null;
     postTitle: string | null;
     reason: RejectionReason | null;
+    /** Avisos de punição: tipo, motivo, detalhe e até quando vale. */
+    sanction: { type: SanctionType; reason: SanctionReason | null; details: string; until: string | null } | null;
     createdAt: string;
     isRead: boolean;
+}
+
+export type SanctionType = "notice" | "warning" | "suspension" | "ban";
+export type SanctionReason = "personal_data" | "offense" | "scam" | "spam" | "inappropriate" | "exploit" | "farm" | "other";
+
+export interface Sanction {
+    id: string;
+    userId: string;
+    /** Apelido de quem recebeu (usado na lista de punições recentes). */
+    nickname: string;
+    type: SanctionType;
+    reason: SanctionReason;
+    details: string;
+    issuedBy: string;
+    createdAt: string;
+    /** Advertência: quando deixa de contar; suspensão: quando acaba. */
+    expiresAt: string | null;
+    revokedAt: string | null;
+}
+
+export interface SanctionMember {
+    id: string;
+    nickname: string;
+    nickColor: NickColor;
+    nickPaint: NickPaint | null;
+    avatarUrl: string | null;
+    role: Role;
+    isOwner: boolean;
+    suspendedUntil: string | null;
+    bannedAt: string | null;
+}
+
+export interface SanctionInput {
+    userId: string;
+    type: SanctionType;
+    reason: SanctionReason;
+    details: string;
+    /** Só para suspensão: 3 ou 7. */
+    days: number | null;
 }
 
 export interface NotificationDetail {

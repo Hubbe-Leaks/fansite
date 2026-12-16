@@ -29,7 +29,8 @@ export function QuotedPost({ quote, isStatic = false, kind = "reply" }: QuotedPo
     }
 
     return (
-        <Link className="quoted-post quoted-post--link" href={`/post/${quote.slug}`} aria-label={`Ver publicação original de ${quote.authorLabel}: ${quote.excerpt}`}>
+        <Link className="quoted-post quoted-post--link" href={`/post/${quote.slug}`}>
+            <span className="visually-hidden">Ver publicação original: </span>
             {content}
         </Link>
     );

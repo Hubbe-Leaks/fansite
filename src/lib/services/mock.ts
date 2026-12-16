@@ -19,14 +19,14 @@ import { saveMockMedia } from "@/lib/mock/media";
 import { isMockLoginAllowed } from "@/lib/supabase/env";
 import { CATEGORIES, SUPER_LIKES_PER_DAY } from "@/lib/constants";
 import { arrangeFeed, matchesFeedAuthors } from "@/lib/feed";
-import type { AppNotification, PublicAuthor, Role, TeamMember, Viewer } from "@/types";
+import type { AppNotification, PublicAuthor, Role, Sanction, SanctionMember, TeamMember, Viewer } from "@/types";
 import type { Services } from "./types";
 
 export const MOCK_SESSION_COOKIE = "leaks_mock_session";
 
 const mockNotifications: AppNotification[] = [
-    { id: "n-1", kind: "post_approved", postSlug: "quarto-jardim-suspenso", postTitle: "Quarto destaque: Jardim Suspenso", reason: null, count: null, createdAt: new Date(Date.now() - 3600_000).toISOString(), isRead: false },
-    { id: "n-2", kind: "post_rejected", postSlug: null, postTitle: "Fila gigante na recepção", reason: "off_topic", count: null, createdAt: new Date(Date.now() - 86400_000).toISOString(), isRead: true },
+    { id: "n-1", kind: "post_approved", postSlug: "quarto-jardim-suspenso", postTitle: "Quarto destaque: Jardim Suspenso", reason: null, sanction: null, count: null, createdAt: new Date(Date.now() - 3600_000).toISOString(), isRead: false },
+    { id: "n-2", kind: "post_rejected", postSlug: null, postTitle: "Fila gigante na recepção", reason: "off_topic", sanction: null, count: null, createdAt: new Date(Date.now() - 86400_000).toISOString(), isRead: true },
 ];
 let mockReadAll = false;
 const mockReadIds = new Set<string>();
@@ -57,12 +57,13 @@ function isTeaserActive(teaserUntil: string | null): boolean {
 
 export const mockServices: Services = {
     posts: {
-        async listFeed({ category, search, sort = "recent", authors = [] }) {
+        async listFeed({ category, search, sort = "recent", authors = [], onlyPolls = false }) {
             const term = search ? normalize(search) : "";
             const filtered = mockPosts
                 .filter((post) => !category || post.category === category)
                 .filter((post) => !term || normalize(`${post.title ?? ""} ${post.body}`).includes(term))
                 .filter((post) => matchesFeedAuthors(post, authors))
+                .filter((post) => !onlyPolls || post.poll !== null)
                 .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
 
             return arrangeFeed(filtered, sort);
@@ -72,7 +73,7 @@ export const mockServices: Services = {
             for (const post of mockPosts) {
                 counts[post.category] += 1;
             }
-            return { ...counts, all: mockPosts.length };
+            return { ...counts, all: mockPosts.length, polls: mockPosts.filter((post) => post.poll !== null).length };
         },
         async getBySlug(slug) {
             return mockPosts.find((post) => post.slug === slug) ?? null;
@@ -211,7 +212,7 @@ export const mockServices: Services = {
             const store = await cookies();
             const key = store.get(MOCK_SESSION_COOKIE)?.value;
             const author = key ? Object.values(mockAuthors).find((item) => item.id === key) : undefined;
-            if (!author) {
+            if (!author || mockBans.has(author.id)) {
                 return null;
             }
             const profile = mockProfiles.find((item) => item.id === author.id);
@@ -227,6 +228,7 @@ export const mockServices: Services = {
                 superLikesLeft: Math.max(0, SUPER_LIKES_PER_DAY - superLikesUsedToday(author.id).length),
                 role: roleOf(author),
                 isOwner: author.id === OWNER_ID,
+                suspendedUntil: activeSuspensionOf(author.id),
             };
         },
     },
@@ -310,6 +312,114 @@ export const mockServices: Services = {
             mockRoleOverrides.set(profileId, role);
         },
     },
+    account: {
+        async nicknameChangesLeft() {
+            return 1;
+        },
+        async changeEmail() {},
+        async changeNickname(_userId, nickname) {
+            if (Object.values(mockAuthors).some((author) => author.nickname.toLowerCase() === nickname.toLowerCase())) {
+                throw new Error("Esse apelido já está em uso. Escolha outro.");
+            }
+        },
+        async changePassword() {},
+        async exportData(userId) {
+            return {
+                geradoEm: new Date().toISOString(),
+                aviso: "Modo de exemplo: dados fictícios.",
+                perfil: Object.values(mockAuthors).find((author) => author.id === userId) ?? null,
+                publicacoes: mockPosts.filter((post) => post.author?.id === userId),
+            };
+        },
+        async deleteAccount() {
+            const store = await cookies();
+            store.delete(MOCK_SESSION_COOKIE);
+        },
+        async requestPasswordReset() {},
+        async resetPassword() {},
+    },
+    sanctions: {
+        async searchMembers(query) {
+            const term = normalize(query.trim().replace(/^@/, ""));
+            if (term.length < 2) {
+                return [];
+            }
+            return Object.values(mockAuthors)
+                .filter((author) => normalize(author.nickname).includes(term))
+                .slice(0, 10)
+                .map(toSanctionMember);
+        },
+        async getMember(profileId) {
+            const author = Object.values(mockAuthors).find((item) => item.id === profileId);
+            return author ? toSanctionMember(author) : null;
+        },
+        async listForMember(profileId) {
+            return mockSanctions.filter((item) => item.userId === profileId);
+        },
+        async listRecent() {
+            return mockSanctions.slice(0, 30);
+        },
+        async apply(input) {
+            const viewer = await mockServices.auth.getViewer();
+            if (!viewer || (viewer.role !== "editor" && viewer.role !== "admin")) {
+                throw new Error("Só a equipe pode aplicar punições.");
+            }
+            const target = Object.values(mockAuthors).find((item) => item.id === input.userId);
+            if (!target) {
+                throw new Error("Conta não encontrada.");
+            }
+            if (roleOf(target) !== "member" || target.id === OWNER_ID) {
+                throw new Error("Não dá para punir alguém da equipe. Retire o acesso ao painel antes.");
+            }
+            if (mockBans.has(target.id)) {
+                throw new Error("Esta conta já está banida.");
+            }
+            const isAdmin = viewer.role === "admin";
+            if (input.type === "ban" && !isAdmin) {
+                throw new Error("Só admin pode banir.");
+            }
+            if (input.type === "suspension" && input.days === 7 && !isAdmin) {
+                throw new Error("Só admin aplica suspensão de 7 dias.");
+            }
+            const now = Date.now();
+            const current = activeSuspensionOf(target.id);
+            const until =
+                input.type === "suspension"
+                    ? new Date(Math.max(current ? new Date(current).getTime() : now, now) + (input.days ?? 3) * DAY_MS).toISOString()
+                    : input.type === "warning"
+                      ? new Date(now + 90 * DAY_MS).toISOString()
+                      : null;
+            mockSanctions.unshift({
+                id: `s-${now}`,
+                userId: target.id,
+                nickname: target.nickname,
+                type: input.type,
+                reason: input.reason,
+                details: input.details,
+                issuedBy: viewer.nickname,
+                createdAt: new Date(now).toISOString(),
+                expiresAt: until,
+                revokedAt: null,
+            });
+            if (input.type === "ban") {
+                mockBans.add(target.id);
+            }
+        },
+        async revoke(sanctionId) {
+            const viewer = await mockServices.auth.getViewer();
+            if (viewer?.role !== "admin") {
+                throw new Error("Só admin pode desfazer punições.");
+            }
+            const item = mockSanctions.find((entry) => entry.id === sanctionId);
+            if (!item || item.revokedAt) {
+                throw new Error("Esta punição já foi desfeita.");
+            }
+            item.revokedAt = new Date().toISOString();
+            if (item.type === "ban") {
+                mockBans.delete(item.userId);
+            }
+        },
+    },
 };
 
 const OWNER_ID = "u-leaks";
@@ -328,5 +438,27 @@ function toTeamMember(author: PublicAuthor): TeamMember {
         avatarUrl: author.avatarUrl ?? null,
         role: roleOf(author),
         isOwner: author.id === OWNER_ID,
+    };
+}
+
+const sanctionStore = globalThis as typeof globalThis & { __leaksSanctions?: Sanction[]; __leaksBans?: Set<string> };
+const mockSanctions = (sanctionStore.__leaksSanctions ??= []);
+const mockBans = (sanctionStore.__leaksBans ??= new Set());
+
+/** Fim da suspensão em andamento da conta no modo de exemplo (null se não está suspensa). */
+function activeSuspensionOf(userId: string): string | null {
+    const now = Date.now();
+    const ends = mockSanctions
+        .filter((item) => item.userId === userId && item.type === "suspension" && !item.revokedAt && item.expiresAt && new Date(item.expiresAt).getTime() > now)
+        .map((item) => item.expiresAt as string)
+        .sort();
+    return ends.at(-1) ?? null;
+}
+
+function toSanctionMember(author: PublicAuthor): SanctionMember {
+    return {
+        ...toTeamMember(author),
+        suspendedUntil: activeSuspensionOf(author.id),
+        bannedAt: mockBans.has(author.id) ? new Date().toISOString() : null,
     };
 }

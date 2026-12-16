@@ -1,0 +1,23 @@
+.filter-link__pending {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: var(--radius-circle);
+    animation: filter-link-spin 700ms linear infinite;
+}
+
+@keyframes filter-link-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .filter-link__pending {
+        animation: none;
+        border-right-color: currentColor;
+        opacity: 0.6;
+    }
+}

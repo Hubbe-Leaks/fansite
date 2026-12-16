@@ -75,7 +75,13 @@ export function BadgeShowcase({ badges, label, align = "start" }: BadgeShowcaseP
                             <button
                                 type="button"
                                 data-badge={badge.id}
-                                className={isSelected ? "badge-showcase__slot badge-showcase__slot--selected" : "badge-showcase__slot"}
+                                className={[
+                                    "badge-showcase__slot",
+                                    badge.tier === "rare" && "badge-showcase__slot--rare",
+                                    isSelected && "badge-showcase__slot--selected",
+                                ]
+                                    .filter(Boolean)
+                                    .join(" ")}
                                 aria-expanded={isSelected}
                                 aria-controls={balloonId}
                                 title={badge.name}

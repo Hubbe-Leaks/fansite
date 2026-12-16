@@ -3,10 +3,12 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { mockAuthors } from "@/lib/mock/data";
+import { CONTACT_EMAIL } from "@/lib/constants";
 import { siteUrl } from "@/lib/seo";
 import { MOCK_SESSION_COOKIE } from "@/lib/services/mock";
 import { isMockLoginAllowed, isSupabaseEnabled } from "@/lib/supabase/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { EMAIL_PATTERN, MAX_PASSWORD_LENGTH, NICKNAME_PATTERN } from "@/lib/validation";
 
 export interface AuthFormState {
     error?: string;
@@ -21,9 +23,6 @@ function safeRedirect(value: FormDataEntryValue | null): string {
     return path.startsWith("/") && !path.startsWith("//") && !path.startsWith("/\\") ? path : "/";
 }
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const NICKNAME_PATTERN = /^[A-Za-z0-9._-]{3,20}$/;
-const MAX_PASSWORD_LENGTH = 72;
 
 async function startMockSession(authorId: string) {
     const store = await cookies();
@@ -53,7 +52,7 @@ export async function login(_state: AuthFormState, formData: FormData): Promise<
 
     if (isSupabaseEnabled()) {
         const supabase = await createSupabaseServerClient();
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        const { data: session, error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) {
             if (error.code === "email_not_confirmed") {
                 return { error: "Confirme seu e-mail antes de entrar. O link está na sua caixa de entrada.", values: { email } };
@@ -62,6 +61,11 @@ export async function login(_state: AuthFormState, formData: FormData): Promise<
                 return { error: "Muitas tentativas seguidas. Espere alguns minutos e tente de novo.", values: { email } };
             }
             return { error: "E-mail ou senha incorretos.", values: { email } };
+        }
+        const { data: profile } = await supabase.from("profiles").select("banned_at").eq("id", session.user.id).maybeSingle();
+        if (profile?.banned_at) {
+            await supabase.auth.signOut({ scope: "local" });
+            return { error: `Esta conta foi banida por descumprir as regras da comunidade. Se achar que foi engano, escreva para ${CONTACT_EMAIL}.`, values: { email } };
         }
         redirect(safeRedirect(formData.get("redirectTo")));
     }

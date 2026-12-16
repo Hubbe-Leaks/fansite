@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { clearReadNotifications, fetchNotifications, markNotificationRead, markNotificationsRead } from "@/app/actions/notifications";
 import { Icon, type IconName } from "@/components/Icon/Icon";
-import { REJECTION_REASON_LABELS } from "@/lib/constants";
-import { formatRelative } from "@/lib/format";
+import { REJECTION_REASON_LABELS, SANCTION_TYPE_LABELS } from "@/lib/constants";
+import { formatDateTime, formatRelative } from "@/lib/format";
 import type { AppNotification } from "@/types";
 import "./notification-bell.css";
 
@@ -27,6 +27,17 @@ function describe(item: AppNotification): { title: string; meta: string; icon: I
             icon: "flag",
             href: "/panel",
         };
+    }
+    if (item.kind === "sanction" && item.sanction) {
+        const label = SANCTION_TYPE_LABELS[item.sanction.type];
+        const title =
+            item.sanction.type === "suspension" && item.sanction.until
+                ? `Sua conta está suspensa até ${formatDateTime(item.sanction.until)}`
+                : `Você recebeu ${item.sanction.type === "notice" ? "um aviso" : "uma advertência"} da equipe`;
+        return { title, meta: `${label} · toque para ver o motivo`, icon: "flag", href: `/notifications/${item.id}` };
+    }
+    if (item.kind === "sanction_revoked") {
+        return { title: "A equipe desfez uma punição sua", meta: "Punição desfeita", icon: "check", href: `/notifications/${item.id}` };
     }
     return { title: "Você tem uma novidade na sua conta", meta: "Conta", icon: "info", href: `/notifications/${item.id}` };
 }

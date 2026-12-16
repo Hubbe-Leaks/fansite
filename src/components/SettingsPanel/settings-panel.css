@@ -68,6 +68,12 @@
     font-weight: var(--font-weight-bold);
 }
 
+.settings-panel__error {
+    color: var(--color-danger-text);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+}
+
 .settings-panel__warning {
     color: var(--color-danger-text);
     font-weight: var(--font-weight-bold);

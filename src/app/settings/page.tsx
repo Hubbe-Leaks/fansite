@@ -5,7 +5,7 @@ import { services } from "@/lib/services";
 
 export const metadata: Metadata = {
     title: "Configurações da conta",
-    description: "E-mail, apelido, senha, conta do hotel e seus dados.",
+    description: "E-mail, apelido, senha e seus dados.",
     robots: { index: false, follow: false },
 };
 
@@ -15,5 +15,7 @@ export default async function SettingsPage() {
         redirect("/login?redirectTo=/settings");
     }
 
-    return <SettingsPanel viewer={viewer} />;
+    const nicknameChangesLeft = await services.account.nicknameChangesLeft(viewer.id);
+
+    return <SettingsPanel viewer={viewer} nicknameChangesLeft={nicknameChangesLeft} />;
 }

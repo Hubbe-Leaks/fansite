@@ -14,6 +14,7 @@ import { Switch } from "@/components/Switch/Switch";
 import { useToast } from "@/components/Toast/ToastProvider";
 import { CATEGORIES, CATEGORY_LABELS, MAX_IMAGE_SIZE_MB, MAX_IMAGES_PER_POST } from "@/lib/constants";
 import { POLL_MAX_OPTIONS, POLL_MIN_OPTIONS, POLL_OPTION_MAX_LENGTH } from "@/lib/poll";
+import { enforceTitleLine, TITLE_MAX_LENGTH } from "@/lib/postTitle";
 import type { PostCategory, PublishMode, QuotedPostSummary, SubmitResult, Viewer } from "@/types";
 import "./post-composer.css";
 
@@ -156,14 +157,13 @@ function ComposerForm({ viewer, replyTo, quoteOf, onSubmitted }: ComposerFormPro
         pollError: `${uid}-poll-error`,
         modeHint: `${uid}-mode-hint`,
         counter: `${uid}-counter`,
+        titleHint: `${uid}-title-hint`,
     };
 
     const [body, setBody] = useState("");
     const [category, setCategory] = useState<PostCategory | "">("");
     const [images, setImages] = useState<SelectedImage[]>([]);
     const [mode, setMode] = useState<PublishMode>(viewer ? "profile" : "anonymous");
-    const noticeRef = useRef<HTMLDivElement>(null);
-    const focusNoticeAction = useRef(false);
     const [pollOptions, setPollOptions] = useState<string[] | null>(null);
     const [errors, setErrors] = useState<{ body?: string; category?: string; images?: string; poll?: string; form?: string }>({});
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -182,18 +182,6 @@ function ComposerForm({ viewer, replyTo, quoteOf, onSubmitted }: ComposerFormPro
 
     const isAnonymous = mode === "anonymous";
 
-    useEffect(() => {
-        if (focusNoticeAction.current) {
-            focusNoticeAction.current = false;
-            noticeRef.current?.querySelector<HTMLElement>(".post-composer__notice-action")?.focus();
-        }
-    }, [mode]);
-
-    /** Troca o modo pelo botão do aviso e devolve o foco ao novo botão (o aviso é trocado inteiro). */
-    function switchModeFromNotice(next: PublishMode) {
-        focusNoticeAction.current = true;
-        setMode(next);
-    }
     const submitLabel = isAnonymous ? "Publicar como Anônimo" : `Publicar como @${viewer?.nickname ?? ""}`;
 
     // Cresce conforme o texto (até um limite).
@@ -209,13 +197,14 @@ function ComposerForm({ viewer, replyTo, quoteOf, onSubmitted }: ComposerFormPro
         const el = textareaRef.current;
         const start = el?.selectionStart ?? body.length;
         const end = el?.selectionEnd ?? body.length;
-        const next = `${body.slice(0, start)}${emoji}${body.slice(end)}`.slice(0, POST_MAX_LENGTH);
+        const fixed = enforceTitleLine(`${body.slice(0, start)}${emoji}${body.slice(end)}`.slice(0, POST_MAX_LENGTH), start + emoji.length);
+        const next = fixed.value;
         setBody(next);
         requestAnimationFrame(() => {
             if (!el) {
                 return;
             }
-            const caret = Math.min(start + emoji.length, next.length);
+            const caret = Math.min(fixed.caret, next.length);
             el.focus();
             el.setSelectionRange(caret, caret);
             autoResize();
@@ -403,12 +392,20 @@ function ComposerForm({ viewer, replyTo, quoteOf, onSubmitted }: ComposerFormPro
                         placeholder={placeholder}
                         value={body}
                         onChange={(event) => {
-                            setBody(event.target.value);
+                            const el = event.target;
+                            const fixed = enforceTitleLine(el.value, el.selectionStart ?? el.value.length);
+                            setBody(fixed.value);
+                            if (fixed.value !== el.value) {
+                                requestAnimationFrame(() => el.setSelectionRange(fixed.caret, fixed.caret));
+                            }
                             autoResize();
                         }}
                         aria-invalid={errors.body ? true : undefined}
-                        aria-describedby={errors.body ? `${ids.bodyError} ${ids.counter}` : ids.counter}
+                        aria-describedby={errors.body ? `${ids.bodyError} ${ids.titleHint} ${ids.counter}` : `${ids.titleHint} ${ids.counter}`}
                     />
+                    <p id={ids.titleHint} className="post-composer__title-hint">
+                        A primeira linha vira o título, em azul (até {TITLE_MAX_LENGTH} caracteres).
+                    </p>
                     <CharacterCounter id={ids.counter} length={body.length} max={POST_MAX_LENGTH} />
                     {errors.body && (
                         <p id={ids.bodyError} className="post-composer__error">
@@ -556,7 +553,7 @@ function ComposerForm({ viewer, replyTo, quoteOf, onSubmitted }: ComposerFormPro
                 </p>
             )}
 
-            <div id={ids.modeHint} ref={noticeRef} aria-live="polite">
+            <div id={ids.modeHint} aria-live="polite">
                 {isAnonymous ? (
                     <div key="anonymous" className="post-composer__notice post-composer__notice--anonymous">
                         <span className="post-composer__notice-badge" aria-hidden="true">
@@ -572,17 +569,10 @@ function ComposerForm({ viewer, replyTo, quoteOf, onSubmitted }: ComposerFormPro
                                 </Link>
                             </p>
                         </div>
-                        {viewer ? (
-                            <Button variant="secondary" size="small" className="post-composer__notice-action" onClick={() => switchModeFromNotice("profile")}>
-                                <span className="post-composer__notice-action-label">
-                                    Publicar com meu perfil
-                                    <Icon name="chevron" size={16} />
-                                </span>
-                            </Button>
-                        ) : (
+                        {!viewer && (
                             <Button variant="secondary" size="small" className="post-composer__notice-action" href="/login">
                                 <span className="post-composer__notice-action-label">
-                                    Entrar e usar meu perfil
+                                    Publicar com meu perfil
                                     <Icon name="chevron" size={16} />
                                 </span>
                             </Button>
@@ -599,12 +589,6 @@ function ComposerForm({ viewer, replyTo, quoteOf, onSubmitted }: ComposerFormPro
                                 Aparece no seu perfil e conta para insígnias. Toda publicação passa pela equipe antes de ir para o feed.
                             </p>
                         </div>
-                        <Button variant="secondary" size="small" className="post-composer__notice-action" onClick={() => switchModeFromNotice("anonymous")}>
-                            <span className="post-composer__notice-action-label">
-                                    Publicar como Anônimo
-                                    <Icon name="chevron" size={16} />
-                                </span>
-                        </Button>
                     </div>
                 )}
             </div>

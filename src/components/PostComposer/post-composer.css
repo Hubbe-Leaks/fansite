@@ -347,6 +347,11 @@
     gap: var(--space-1);
 }
 
+.post-composer__title-hint {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+}
+
 .post-composer__hint {
     color: var(--color-text-muted);
     font-size: var(--font-size-sm);

@@ -543,14 +543,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "avatar_path": string | null,"banned_at": string | null,"banner_path": string | null,"created_at": string,"hubbe_motto": string | null,"hubbe_nickname": string | null,"hubbe_verified_at": string | null,"id": string,"is_owner": boolean,"last_seen_on": string | null,"like_style": Database["public"]['Enums']["like_style"],"login_streak": number,"nick_color": Database["public"]['Enums']["nick_color"],"nick_color_from": string | null,"nick_color_to": string | null,"nickname": string,"nickname_changes_left": number,"profile_bg": string | null,"profile_panel_bg": string | null,"role": Database["public"]['Enums']["user_role"],"suspended_until": string | null
+                    "avatar_path": string | null,"banned_at": string | null,"banner_path": string | null,"created_at": string,"hubbe_motto": string | null,"hubbe_nickname": string | null,"hubbe_verified_at": string | null,"id": string,"is_owner": boolean,"last_active_on": string | null,"last_seen_on": string | null,"like_style": Database["public"]['Enums']["like_style"],"login_streak": number,"nick_color": Database["public"]['Enums']["nick_color"],"nick_color_from": string | null,"nick_color_to": string | null,"nickname": string,"nickname_changes_left": number,"profile_bg": string | null,"profile_panel_bg": string | null,"role": Database["public"]['Enums']["user_role"],"suspended_until": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "avatar_path"?: string | null,"banned_at"?: string | null,"banner_path"?: string | null,"created_at"?: string,"hubbe_motto"?: string | null,"hubbe_nickname"?: string | null,"hubbe_verified_at"?: string | null,"id": string,"is_owner"?: boolean,"last_seen_on"?: string | null,"like_style"?: Database["public"]['Enums']["like_style"],"login_streak"?: number,"nick_color"?: Database["public"]['Enums']["nick_color"],"nick_color_from"?: string | null,"nick_color_to"?: string | null,"nickname": string,"nickname_changes_left"?: number,"profile_bg"?: string | null,"profile_panel_bg"?: string | null,"role"?: Database["public"]['Enums']["user_role"],"suspended_until"?: string | null
+                    "avatar_path"?: string | null,"banned_at"?: string | null,"banner_path"?: string | null,"created_at"?: string,"hubbe_motto"?: string | null,"hubbe_nickname"?: string | null,"hubbe_verified_at"?: string | null,"id": string,"is_owner"?: boolean,"last_active_on"?: string | null,"last_seen_on"?: string | null,"like_style"?: Database["public"]['Enums']["like_style"],"login_streak"?: number,"nick_color"?: Database["public"]['Enums']["nick_color"],"nick_color_from"?: string | null,"nick_color_to"?: string | null,"nickname": string,"nickname_changes_left"?: number,"profile_bg"?: string | null,"profile_panel_bg"?: string | null,"role"?: Database["public"]['Enums']["user_role"],"suspended_until"?: string | null
                   }
                   Update: {
-                    "avatar_path"?: string | null,"banned_at"?: string | null,"banner_path"?: string | null,"created_at"?: string,"hubbe_motto"?: string | null,"hubbe_nickname"?: string | null,"hubbe_verified_at"?: string | null,"id"?: string,"is_owner"?: boolean,"last_seen_on"?: string | null,"like_style"?: Database["public"]['Enums']["like_style"],"login_streak"?: number,"nick_color"?: Database["public"]['Enums']["nick_color"],"nick_color_from"?: string | null,"nick_color_to"?: string | null,"nickname"?: string,"nickname_changes_left"?: number,"profile_bg"?: string | null,"profile_panel_bg"?: string | null,"role"?: Database["public"]['Enums']["user_role"],"suspended_until"?: string | null
+                    "avatar_path"?: string | null,"banned_at"?: string | null,"banner_path"?: string | null,"created_at"?: string,"hubbe_motto"?: string | null,"hubbe_nickname"?: string | null,"hubbe_verified_at"?: string | null,"id"?: string,"is_owner"?: boolean,"last_active_on"?: string | null,"last_seen_on"?: string | null,"like_style"?: Database["public"]['Enums']["like_style"],"login_streak"?: number,"nick_color"?: Database["public"]['Enums']["nick_color"],"nick_color_from"?: string | null,"nick_color_to"?: string | null,"nickname"?: string,"nickname_changes_left"?: number,"profile_bg"?: string | null,"profile_panel_bg"?: string | null,"role"?: Database["public"]['Enums']["user_role"],"suspended_until"?: string | null
                   }
                   Relationships: [
                     
@@ -609,14 +609,14 @@ isOneToOne: false
                   ]
                 },"sanctions": {
                   Row: {
-                    "created_at": string,"expires_at": string | null,"id": string,"issued_by": string | null,"reason": string,"type": Database["public"]['Enums']["sanction_type"],"user_id": string
+                    "created_at": string,"expires_at": string | null,"id": string,"issued_by": string | null,"reason": string,"reason_code": Database["public"]['Enums']["sanction_reason"],"revoked_at": string | null,"revoked_by": string | null,"type": Database["public"]['Enums']["sanction_type"],"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"expires_at"?: string | null,"id"?: string,"issued_by"?: string | null,"reason": string,"type": Database["public"]['Enums']["sanction_type"],"user_id": string
+                    "created_at"?: string,"expires_at"?: string | null,"id"?: string,"issued_by"?: string | null,"reason"?: string,"reason_code"?: Database["public"]['Enums']["sanction_reason"],"revoked_at"?: string | null,"revoked_by"?: string | null,"type": Database["public"]['Enums']["sanction_type"],"user_id": string
                   }
                   Update: {
-                    "created_at"?: string,"expires_at"?: string | null,"id"?: string,"issued_by"?: string | null,"reason"?: string,"type"?: Database["public"]['Enums']["sanction_type"],"user_id"?: string
+                    "created_at"?: string,"expires_at"?: string | null,"id"?: string,"issued_by"?: string | null,"reason"?: string,"reason_code"?: Database["public"]['Enums']["sanction_reason"],"revoked_at"?: string | null,"revoked_by"?: string | null,"type"?: Database["public"]['Enums']["sanction_type"],"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -628,6 +628,18 @@ isOneToOne: false
     },{
       foreignKeyName: "sanctions_issued_by_fkey"
       columns: ["issued_by"]
+isOneToOne: false
+      referencedRelation: "public_profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "sanctions_revoked_by_fkey"
+      columns: ["revoked_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "sanctions_revoked_by_fkey"
+      columns: ["revoked_by"]
 isOneToOne: false
       referencedRelation: "public_profiles"
       referencedColumns: ["id"]
@@ -861,8 +873,14 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "bump_anonymous_limit":
+            "apply_sanction":
+{ Args: { "p_days": number,"p_details": string,"p_reason": Database["public"]['Enums']["sanction_reason"],"p_type": Database["public"]['Enums']["sanction_type"],"p_user": string }; Returns: string
+                           },
+"bump_anonymous_limit":
 { Args: { "p_device_hash": string,"p_limit": number }; Returns: boolean
+                           },
+"check_rate_limit":
+{ Args: { "p_max": number,"p_message": string,"p_table": string,"p_time_column": string,"p_user_column": string,"p_window": string }; Returns: undefined
                            },
 "claim_storage_cleanup":
 { Args: { "p_limit"?: number }; Returns: {
@@ -905,8 +923,14 @@ isOneToOne: false
 "moderation_label":
 { Args: { "p_post": Omit<Database["public"]['Tables']["posts"]['Row'], Database["public"]['Tables']["posts"]['ComputedFields']> }; Returns: string
                            },
+"register_activity":
+{ Args: { "p_user": string }; Returns: undefined
+                           },
 "resolve_comment_reports":
 { Args: { "p_comment": string,"p_remove": boolean }; Returns: undefined
+                           },
+"revoke_sanction":
+{ Args: { "p_sanction": string }; Returns: undefined
                            },
 "search_posts":
 { Args: { "term": string }; Returns: {
@@ -965,7 +989,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "badge_tier": "bronze"|"silver"|"gold","calendar_type": "rare"|"launch"|"event"|"meeting","like_style": "default"|"blue_heart"|"leak_magnifier"|"animated"|"founder","nick_color": "default"|"blue"|"mint"|"special"|"staff"|"custom"|"glow"|"gradient","post_category": "event"|"controversy"|"bug"|"rare"|"featured_room"|"other","post_status": "new"|"in_review"|"approved"|"rejected","rejection_reason": "personal_data"|"offense"|"spam"|"off_topic"|"illegible_image","sanction_type": "notice"|"warning"|"suspension"|"ban","user_role": "member"|"editor"|"admin"
+            "badge_tier": "bronze"|"silver"|"gold"|"rare","calendar_type": "rare"|"launch"|"event"|"meeting","like_style": "default"|"blue_heart"|"leak_magnifier"|"animated"|"founder","nick_color": "default"|"blue"|"mint"|"special"|"staff"|"custom"|"glow"|"gradient","post_category": "event"|"controversy"|"bug"|"rare"|"featured_room"|"other","post_status": "new"|"in_review"|"approved"|"rejected","rejection_reason": "personal_data"|"offense"|"spam"|"off_topic"|"illegible_image","sanction_reason": "personal_data"|"offense"|"scam"|"spam"|"inappropriate"|"exploit"|"farm"|"other","sanction_type": "notice"|"warning"|"suspension"|"ban","user_role": "member"|"editor"|"admin"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -1085,7 +1109,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "badge_tier": ["bronze", "silver", "gold"],"calendar_type": ["rare", "launch", "event", "meeting"],"like_style": ["default", "blue_heart", "leak_magnifier", "animated", "founder"],"nick_color": ["default", "blue", "mint", "special", "staff", "custom", "glow", "gradient"],"post_category": ["event", "controversy", "bug", "rare", "featured_room", "other"],"post_status": ["new", "in_review", "approved", "rejected"],"rejection_reason": ["personal_data", "offense", "spam", "off_topic", "illegible_image"],"sanction_type": ["notice", "warning", "suspension", "ban"],"user_role": ["member", "editor", "admin"]
+            "badge_tier": ["bronze", "silver", "gold", "rare"],"calendar_type": ["rare", "launch", "event", "meeting"],"like_style": ["default", "blue_heart", "leak_magnifier", "animated", "founder"],"nick_color": ["default", "blue", "mint", "special", "staff", "custom", "glow", "gradient"],"post_category": ["event", "controversy", "bug", "rare", "featured_room", "other"],"post_status": ["new", "in_review", "approved", "rejected"],"rejection_reason": ["personal_data", "offense", "spam", "off_topic", "illegible_image"],"sanction_reason": ["personal_data", "offense", "scam", "spam", "inappropriate", "exploit", "farm", "other"],"sanction_type": ["notice", "warning", "suspension", "ban"],"user_role": ["member", "editor", "admin"]
           }
         }
 } as const

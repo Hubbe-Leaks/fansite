@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { MIN_COMMENT_LENGTH, REJECTION_REASON_LABELS, SUPER_LIKES_ENABLED } from "@/lib/constants";
 
 const MAX_COMMENT_LENGTH = 1000;
+import { suspensionMessage } from "@/lib/sanctions";
 import { services } from "@/lib/services";
 import type { RejectionReason } from "@/types";
 
@@ -16,6 +17,16 @@ async function requireViewer() {
     const viewer = await services.auth.getViewer();
     if (!viewer) {
         throw new Error("Entre na sua conta para continuar.");
+    }
+    return viewer;
+}
+
+/** Como requireViewer, mas recusa quem está suspenso (curtir, comentar, repostar e votar). */
+async function requireActiveViewer() {
+    const viewer = await requireViewer();
+    const suspended = suspensionMessage(viewer.suspendedUntil);
+    if (suspended) {
+        throw new Error(suspended);
     }
     return viewer;
 }
@@ -39,7 +50,7 @@ async function run(task: () => Promise<void>): Promise<ActionResult> {
 
 export async function togglePostLike(postId: string, liked: boolean): Promise<ActionResult> {
     return run(async () => {
-        await requireViewer();
+        await requireActiveViewer();
         await services.interactions.togglePostLike(String(postId), Boolean(liked));
     });
 }
@@ -67,7 +78,7 @@ export async function superLikePost(postId: string): Promise<SuperLikeResult> {
 
 export async function toggleRepost(postId: string, reposted: boolean): Promise<ActionResult> {
     return run(async () => {
-        await requireViewer();
+        await requireActiveViewer();
         await services.interactions.toggleRepost(String(postId), Boolean(reposted));
         revalidatePath("/", "layout");
     });
@@ -75,21 +86,21 @@ export async function toggleRepost(postId: string, reposted: boolean): Promise<A
 
 export async function votePoll(postId: string, optionId: string | null): Promise<ActionResult> {
     return run(async () => {
-        await requireViewer();
+        await requireActiveViewer();
         await services.interactions.votePoll(String(postId), optionId === null ? null : String(optionId));
     });
 }
 
 export async function toggleCommentLike(commentId: string, liked: boolean): Promise<ActionResult> {
     return run(async () => {
-        await requireViewer();
+        await requireActiveViewer();
         await services.interactions.toggleCommentLike(String(commentId), Boolean(liked));
     });
 }
 
 export async function addComment(postId: string, body: string, parentId: string | null): Promise<ActionResult> {
     return run(async () => {
-        await requireViewer();
+        await requireActiveViewer();
         const text = String(body ?? "").trim();
         if (text.length === 0) {
             throw new Error("Escreva algo antes de enviar.");

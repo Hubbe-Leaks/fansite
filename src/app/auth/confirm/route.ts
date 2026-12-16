@@ -30,5 +30,11 @@ export async function GET(request: NextRequest) {
     if (!ok) {
         return failure;
     }
+    if (type === "email_change") {
+        return NextResponse.redirect(new URL("/?email=confirmado", origin));
+    }
+    if (type === "recovery") {
+        return NextResponse.redirect(new URL("/reset-password", origin));
+    }
     return NextResponse.redirect(new URL("/?welcome=1", origin));
 }

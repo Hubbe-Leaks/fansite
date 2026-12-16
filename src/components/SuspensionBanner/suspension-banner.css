@@ -1,0 +1,49 @@
+.suspension-banner {
+    border-bottom: var(--border-width) solid color-mix(in srgb, var(--color-danger-text) 45%, transparent);
+    background-color: color-mix(in srgb, var(--color-danger-text) 10%, var(--color-surface));
+}
+
+.suspension-banner__container {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    padding-top: var(--space-3);
+    padding-bottom: var(--space-3);
+    padding-left: 4%;
+    padding-right: 4%;
+}
+
+.suspension-banner__icon {
+    flex-shrink: 0;
+    color: var(--color-danger-text);
+}
+
+.suspension-banner__text {
+    font-size: var(--font-size-sm);
+}
+
+.suspension-banner__title {
+    color: var(--color-danger-text);
+}
+
+.suspension-banner__link {
+    color: var(--color-link);
+    font-weight: var(--font-weight-bold);
+}
+
+@media (min-width: 768px) {
+    .suspension-banner__container {
+        padding-left: 6%;
+        padding-right: 6%;
+    }
+}
+
+@media (min-width: 1200px) {
+    .suspension-banner__container {
+        width: var(--container-width);
+        padding-left: 0;
+        padding-right: 0;
+        margin-left: auto;
+        margin-right: auto;
+    }
+}

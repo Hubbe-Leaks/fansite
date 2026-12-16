@@ -24,7 +24,12 @@ import { services } from "@/lib/services";
 import type { BadgeTier, Profile } from "@/types";
 import "./profile.css";
 
-const TIER_ORDER: Record<BadgeTier, number> = { gold: 0, silver: 1, bronze: 2 };
+const TIER_ORDER: Record<BadgeTier, number> = { rare: 0, gold: 1, silver: 2, bronze: 3 };
+
+/** Verificado (depende do Hubbe, fora da v1) e as insígnias raras não contam para a coleção completa. */
+function countsForCollection(badge: { id: string; tier: BadgeTier }): boolean {
+    return badge.tier !== "rare" && badge.id.replace(/^b-/, "").replace(/-/g, "_") !== "verified";
+}
 
 /** Recompensas desbloqueadas, em texto e com ícone (só aparecem as que a conta já tem). */
 function unlockedRewards(profile: Profile): { label: string; iconUrl: string | null; info?: string }[] {
@@ -44,7 +49,7 @@ function unlockedRewards(profile: Profile): { label: string; iconUrl: string | n
         list.push({ label: "Cor do nick livre", iconUrl: nickRewardIconUrl("custom") });
     }
     const likeStyle = LIKE_STYLE_OPTIONS.find((option) => option.value === profile.likeStyle);
-    if (likeStyle && likeStyle.value !== "default") {
+    if (SUPER_LIKES_ENABLED && likeStyle && likeStyle.value !== "default") {
         list.push({ label: `Curtida: ${likeStyle.label}`, iconUrl: likeStyleIconUrl(likeStyle.value) });
     }
     return list;
@@ -93,7 +98,7 @@ export default async function ProfilePage({ params }: ProfilePageProps) {
     const [viewer, posts] = await Promise.all([services.auth.getViewer(), services.posts.listByAuthor(profile.id)]);
     const isOwner = viewer?.id === profile.id;
     const [submissions, totalBadges] = isOwner
-        ? await Promise.all([services.posts.listMySubmissions(), services.profiles.listAllBadges().then((all) => all.length)])
+        ? await Promise.all([services.posts.listMySubmissions(), services.profiles.listAllBadges().then((all) => all.filter(countsForCollection).length)])
         : [[], 0];
     const sortedBadges = [...profile.badges].sort((a, b) => TIER_ORDER[a.tier] - TIER_ORDER[b.tier]);
     const rewards = unlockedRewards(profile);
@@ -182,7 +187,7 @@ export default async function ProfilePage({ params }: ProfilePageProps) {
                                             isUnlocked={viewer.rewards.profileBackground}
                                             background={profile.profileBg}
                                             panel={profile.profilePanelBg}
-                                            badgeCount={profile.badges.length}
+                                            badgeCount={profile.badges.filter(countsForCollection).length}
                                             totalBadges={totalBadges}
                                         />
                                     </InlineEditor>

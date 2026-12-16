@@ -43,6 +43,37 @@
     background-color: var(--color-glass-tint);
 }
 
+.badge-showcase__slot--rare {
+    position: relative;
+    border: var(--border-width-strong) solid var(--color-nick-special);
+    background-color: color-mix(in srgb, var(--color-nick-special) 16%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-nick-special) 22%, transparent);
+}
+
+.badge-showcase__slot--rare::after {
+    content: "";
+    position: absolute;
+    inset: -6px;
+    border-radius: inherit;
+    box-shadow: 0 0 16px 2px color-mix(in srgb, var(--color-nick-special) 70%, transparent);
+    opacity: 0.35;
+    pointer-events: none;
+    animation: badge-showcase-rare-glow 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes badge-showcase-rare-glow {
+    to {
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .badge-showcase__slot--rare::after {
+        animation: none;
+        opacity: 0.7;
+    }
+}
+
 .badge-showcase__slot:focus-visible {
     outline: var(--focus-ring-width) solid var(--color-focus);
     outline-offset: 2px;
@@ -128,6 +159,10 @@
 
 .badge-showcase__tier--gold {
     color: var(--color-secondary-text);
+}
+
+.badge-showcase__tier--rare {
+    color: var(--color-nick-special);
 }
 
 .badge-showcase__description {

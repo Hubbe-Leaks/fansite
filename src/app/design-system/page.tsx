@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { Button, type ButtonVariant } from "@/components/Button/Button";
 import "./design-system.css";
 
@@ -26,7 +27,11 @@ const BUTTON_VARIANTS: { variant: ButtonVariant; title: string; hint: string; la
     { variant: "danger", title: "Perigo: ações destrutivas", hint: "Fundo vermelho claro. Hover: tom mais claro. Sempre com confirmação antes.", label: "Apagar" },
 ];
 
+/** Guia interno da marca: só existe no ambiente de desenvolvimento; em produção responde 404 e fica fora do Google. */
 export default function DesignSystemPage() {
+    if (process.env.NODE_ENV === "production") {
+        notFound();
+    }
     return (
         <>
             <section className="ds-intro">

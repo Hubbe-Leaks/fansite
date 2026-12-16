@@ -1,14 +1,22 @@
 import "server-only";
+import { createClient } from "@supabase/supabase-js";
+import { unstable_cache } from "next/cache";
+import { cache } from "react";
 import { randomUUID } from "node:crypto";
 import { hashTrackingCode, normalizeTrackingCode } from "@/lib/anonymous";
 import { CATEGORIES } from "@/lib/constants";
 import { arrangeFeed, matchesFeedAuthors } from "@/lib/feed";
 import { slugify } from "@/lib/format";
+import { siteUrl } from "@/lib/seo";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { supabaseEnv } from "@/lib/supabase/env";
 import { createSupabaseServerClient, getVerifiedUserId } from "@/lib/supabase/server";
 import type {
     RejectionReason,
+    Sanction,
+    SanctionMember,
+    SanctionReason,
+    SanctionType,
     MySubmission,
     QuotedPostSummary,
     AppNotification,
@@ -71,6 +79,39 @@ function friendlyError(error: { code?: string; message: string }, fallback: stri
     }
     console.error("[supabase]", error.code, error.message);
     return new Error(fallback);
+}
+
+const NOTIFICATION_KINDS: AppNotification["kind"][] = ["post_approved", "post_rejected", "queue_new", "sanction", "sanction_revoked"];
+const SANCTION_TYPES: SanctionType[] = ["notice", "warning", "suspension", "ban"];
+
+/** Converte uma linha de notifications no aviso do site; o payload muda conforme o tipo (publicação, fila ou punição). */
+function notificationOf(
+    row: { id: string; kind: string; payload: unknown; read_at: string | null; created_at: string },
+    postTitle: string | null,
+): AppNotification {
+    const payload = (row.payload ?? {}) as { slug?: unknown; reason?: unknown; count?: unknown; type?: unknown; details?: unknown; until?: unknown };
+    const kind = NOTIFICATION_KINDS.includes(row.kind as AppNotification["kind"]) ? (row.kind as AppNotification["kind"]) : "other";
+    const isSanction = kind === "sanction" || kind === "sanction_revoked";
+    const sanctionType = SANCTION_TYPES.includes(payload.type as SanctionType) ? (payload.type as SanctionType) : null;
+    return {
+        id: row.id,
+        kind: isSanction && !sanctionType ? "other" : kind,
+        postSlug: kind === "post_approved" && typeof payload.slug === "string" ? payload.slug : null,
+        count: typeof payload.count === "number" ? payload.count : null,
+        postTitle,
+        reason: kind === "post_rejected" ? ((payload.reason ?? null) as AppNotification["reason"]) : null,
+        sanction:
+            isSanction && sanctionType
+                ? {
+                      type: sanctionType,
+                      reason: typeof payload.reason === "string" ? (payload.reason as SanctionReason) : null,
+                      details: typeof payload.details === "string" ? payload.details : "",
+                      until: typeof payload.until === "string" ? payload.until : null,
+                  }
+                : null,
+        createdAt: row.created_at,
+        isRead: row.read_at !== null,
+    };
 }
 
 function paintOf(color: string | null, from: string | null, to: string | null): NickPaint | null {
@@ -214,7 +255,7 @@ async function hydratePosts(supabase: Client, rows: PostRow[]): Promise<Post[]> 
 
 export const supabaseServices: Services = {
     posts: {
-        async listFeed({ category, search, sort = "recent", authors = [] }) {
+        async listFeed({ category, search, sort = "recent", authors = [], onlyPolls = false }) {
             const supabase = await createSupabaseServerClient();
             let rows: PostRow[];
             if (search) {
@@ -238,27 +279,21 @@ export const supabaseServices: Services = {
                 if (sort === "pinned") {
                     query = query.eq("is_pinned", true);
                 }
+                if (onlyPolls) {
+                    const { data: polls } = await supabase.from("poll_options").select("post_id");
+                    query = query.in("id", [...new Set((polls ?? []).map((option) => option.post_id))]);
+                }
                 const { data, error } = await query;
                 if (error) {
                     throw friendlyError(error, "Não foi possível carregar o feed.");
                 }
                 rows = (data ?? []) as PostRow[];
             }
-            const posts = (await hydratePosts(supabase, rows)).filter((post) => matchesFeedAuthors(post, authors));
+            const posts = (await hydratePosts(supabase, rows)).filter((post) => matchesFeedAuthors(post, authors) && (!onlyPolls || post.poll !== null));
             return arrangeFeed(posts, sort);
         },
         async countByCategory() {
-            const supabase = await createSupabaseServerClient();
-            const count = async (category?: (typeof CATEGORIES)[number]) => {
-                let query = supabase.from("public_posts").select("id", { count: "exact", head: true });
-                if (category) {
-                    query = query.eq("category", category);
-                }
-                const { count: total } = await query;
-                return total ?? 0;
-            };
-            const [all, ...perCategory] = await Promise.all([count(), ...CATEGORIES.map((category) => count(category))]);
-            return { ...(Object.fromEntries(CATEGORIES.map((category, index) => [category, perCategory[index]])) as Record<(typeof CATEGORIES)[number], number>), all };
+            return cachedCategoryCounts();
         },
         async getBySlug(slug) {
             const supabase = await createSupabaseServerClient();
@@ -682,7 +717,8 @@ export const supabaseServices: Services = {
         },
     },
     auth: {
-        async getViewer(): Promise<Viewer | null> {
+        // Em cache durante a requisição: layout, página e ações leem a mesma pessoa sem repetir as consultas.
+        getViewer: cache(async (): Promise<Viewer | null> => {
             const user = await getVerifiedUserId();
             if (!user) {
                 return null;
@@ -691,7 +727,7 @@ export const supabaseServices: Services = {
             const [profile, rewards, superLeft] = await Promise.all([
                 supabase
                     .from("profiles")
-                    .select("id, nickname, nick_color, nick_color_from, nick_color_to, avatar_path, like_style, role, is_owner, banned_at")
+                    .select("id, nickname, nick_color, nick_color_from, nick_color_to, avatar_path, like_style, role, is_owner, banned_at, suspended_until")
                     .eq("id", user.id)
                     .maybeSingle(),
                 supabase.from("user_rewards").select("reward_id").eq("user_id", user.id),
@@ -719,8 +755,9 @@ export const supabaseServices: Services = {
                 superLikesLeft: Number(superLeft.data ?? 0),
                 role: row.role as Role,
                 isOwner: row.is_owner,
+                suspendedUntil: row.suspended_until && new Date(row.suspended_until).getTime() > Date.now() ? row.suspended_until : null,
             };
-        },
+        }),
     },
     moderation: {
         // Leituras com a sessão da equipe: a RLS só libera fila, denúncias e registro para editores e admins.
@@ -981,18 +1018,8 @@ export const supabaseServices: Services = {
             const { data: posts } = slugs.length > 0 ? await supabase.from("posts").select("slug, title, body").in("slug", slugs) : { data: [] };
             const titleBySlug = new Map((posts ?? []).map((post) => [post.slug, post.title ?? post.body.slice(0, 80)]));
             return rows.map((row) => {
-                const payload = (row.payload ?? {}) as { slug?: string; reason?: string | null; count?: number };
-                const kind = row.kind === "post_approved" || row.kind === "post_rejected" || row.kind === "queue_new" ? row.kind : "other";
-                return {
-                    id: row.id,
-                    kind,
-                    postSlug: kind === "post_approved" && typeof payload.slug === "string" ? payload.slug : null,
-                    count: typeof payload.count === "number" ? payload.count : null,
-                    postTitle: typeof payload.slug === "string" ? (titleBySlug.get(payload.slug) ?? null) : null,
-                    reason: (payload.reason ?? null) as AppNotification["reason"],
-                    createdAt: row.created_at,
-                    isRead: row.read_at !== null,
-                };
+                const slug = (row.payload as { slug?: unknown } | null)?.slug;
+                return notificationOf(row, typeof slug === "string" ? (titleBySlug.get(slug) ?? null) : null);
             });
         },
         async get(id) {
@@ -1009,18 +1036,8 @@ export const supabaseServices: Services = {
                 typeof payload.post_id === "string" && UUID.test(payload.post_id)
                     ? await supabase.from("posts").select("title, body, category, submitted_at, slug").eq("id", payload.post_id).maybeSingle()
                     : { data: null };
-            const kind = row.kind === "post_approved" || row.kind === "post_rejected" || row.kind === "queue_new" ? row.kind : "other";
             return {
-                notification: {
-                    id: row.id,
-                    kind,
-                    postSlug: kind === "post_approved" && typeof payload.slug === "string" ? payload.slug : null,
-                    count: typeof payload.count === "number" ? payload.count : null,
-                    postTitle: post ? (post.title ?? post.body.slice(0, 80)) : null,
-                    reason: (payload.reason ?? null) as AppNotification["reason"],
-                    createdAt: row.created_at,
-                    isRead: row.read_at !== null,
-                },
+                notification: notificationOf(row, post ? (post.title ?? post.body.slice(0, 80)) : null),
                 post: post ? { title: post.title, body: post.body, category: post.category as PostCategory, submittedAt: post.submitted_at } : null,
             };
         },
@@ -1132,6 +1149,187 @@ export const supabaseServices: Services = {
             }
         },
     },
+    account: {
+        // Trocas sensíveis (e-mail, senha, exclusão) conferem a senha atual antes. A exclusão usa a service role só para
+        // apagar o próprio usuário; o banco põe "Conta excluída" no conteúdo e a fila do Storage apaga foto e banner.
+        async nicknameChangesLeft(userId) {
+            const supabase = await createSupabaseServerClient();
+            const { data } = await supabase.from("profiles").select("nickname_changes_left").eq("id", userId).maybeSingle();
+            return data?.nickname_changes_left ?? 0;
+        },
+        async changeEmail(currentEmail, password, newEmail) {
+            const supabase = await createSupabaseServerClient();
+            await confirmPassword(supabase, currentEmail, password);
+            const { error } = await supabase.auth.updateUser({ email: newEmail }, { emailRedirectTo: `${siteUrl()}/auth/confirm` });
+            if (error) {
+                if (error.code === "email_exists") {
+                    throw new Error("Esse e-mail já tem conta no Leaks.");
+                }
+                if (error.status === 429) {
+                    throw new Error("Muitas tentativas seguidas. Espere alguns minutos e tente de novo.");
+                }
+                throw friendlyError(error, "Não foi possível trocar o e-mail agora.");
+            }
+        },
+        async changeNickname(userId, nickname) {
+            const supabase = await createSupabaseServerClient();
+            const { error } = await supabase.from("profiles").update({ nickname }).eq("id", userId);
+            if (error) {
+                if (error.code === "23505") {
+                    throw new Error("Esse apelido já está em uso. Escolha outro.");
+                }
+                throw friendlyError(error, "Não foi possível trocar o apelido agora.");
+            }
+        },
+        async changePassword(currentEmail, currentPassword, newPassword) {
+            const supabase = await createSupabaseServerClient();
+            await confirmPassword(supabase, currentEmail, currentPassword);
+            const { error } = await supabase.auth.updateUser({ password: newPassword });
+            if (error) {
+                throw passwordError(error);
+            }
+        },
+        async exportData(userId) {
+            const supabase = await createSupabaseServerClient();
+            const admin = createSupabaseAdminClient();
+            const own = async (table: string, column: string, client: typeof supabase = supabase) => {
+                const { data } = await client.from(table as "posts").select("*").eq(column as "id", userId);
+                return data ?? [];
+            };
+            const [profile, posts, comments, postLikes, commentLikes, reposts, pollVotes, badges, rewards, notifications, sanctions, commentReports, postReports] =
+                await Promise.all([
+                    own("profiles", "id"),
+                    own("posts", "author_id"),
+                    own("comments", "author_id"),
+                    own("post_likes", "user_id"),
+                    own("comment_likes", "user_id"),
+                    own("reposts", "user_id"),
+                    own("poll_votes", "user_id"),
+                    own("user_badges", "user_id", admin),
+                    own("user_rewards", "user_id"),
+                    own("notifications", "user_id"),
+                    own("sanctions", "user_id"),
+                    own("comment_reports", "reporter_id", admin),
+                    own("post_reports", "reporter_id", admin),
+                ]);
+            return {
+                geradoEm: new Date().toISOString(),
+                aviso: "Cópia dos dados da sua conta no Leaks (LGPD). Publicações anônimas não aparecem porque nunca foram ligadas à conta.",
+                perfil: profile[0] ?? null,
+                publicacoes: posts,
+                comentarios: comments,
+                curtidasEmPublicacoes: postLikes,
+                curtidasEmComentarios: commentLikes,
+                reposts,
+                votosEmEnquetes: pollVotes,
+                insignias: badges,
+                recompensas: rewards,
+                avisos: notifications,
+                punicoes: sanctions,
+                denunciasEnviadas: { comentarios: commentReports, publicacoes: postReports },
+            };
+        },
+        async deleteAccount(userId, email, password) {
+            const supabase = await createSupabaseServerClient();
+            await confirmPassword(supabase, email, password);
+            const { data: profile } = await supabase.from("profiles").select("role, is_owner").eq("id", userId).maybeSingle();
+            if (profile?.is_owner) {
+                throw new Error("A conta oficial Leaks não pode ser excluída.");
+            }
+            const { error } = await createSupabaseAdminClient().auth.admin.deleteUser(userId);
+            if (error) {
+                throw friendlyError(error, "Não foi possível excluir a conta agora.");
+            }
+            await supabase.auth.signOut({ scope: "local" });
+        },
+        async requestPasswordReset(email) {
+            const supabase = await createSupabaseServerClient();
+            const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${siteUrl()}/auth/recovery` });
+            if (error && error.status === 429) {
+                throw new Error("Muitas tentativas seguidas. Espere alguns minutos e tente de novo.");
+            }
+            if (error) {
+                console.error("[supabase] reset", error.code);
+            }
+        },
+        async resetPassword(newPassword) {
+            const supabase = await createSupabaseServerClient();
+            const { error } = await supabase.auth.updateUser({ password: newPassword });
+            if (error) {
+                throw passwordError(error);
+            }
+        },
+    },
+    sanctions: {
+        // Leituras com a sessão: a RLS mostra punições só para a equipe (e para a própria pessoa). Escritas só pelas
+        // funções apply_sanction e revoke_sanction, que conferem papel e permissões no banco.
+        async searchMembers(query) {
+            const term = query.trim().replace(/^@/, "");
+            if (term.length < 2) {
+                return [];
+            }
+            const supabase = await createSupabaseServerClient();
+            const { data, error } = await supabase
+                .from("profiles")
+                .select(SANCTION_MEMBER_COLUMNS)
+                .ilike("nickname", `%${escapeLike(term)}%`)
+                .order("nickname")
+                .limit(10);
+            if (error) {
+                throw friendlyError(error, "Não foi possível buscar agora.");
+            }
+            return (data ?? []).map(toSanctionMember);
+        },
+        async getMember(profileId) {
+            if (!UUID.test(profileId)) {
+                return null;
+            }
+            const supabase = await createSupabaseServerClient();
+            const { data } = await supabase.from("profiles").select(SANCTION_MEMBER_COLUMNS).eq("id", profileId).maybeSingle();
+            return data ? toSanctionMember(data) : null;
+        },
+        async listForMember(profileId) {
+            if (!UUID.test(profileId)) {
+                return [];
+            }
+            const supabase = await createSupabaseServerClient();
+            const { data, error } = await supabase.from("sanctions").select(SANCTION_COLUMNS).eq("user_id", profileId).order("created_at", { ascending: false });
+            if (error) {
+                throw friendlyError(error, "Não foi possível carregar o histórico.");
+            }
+            return withSanctionNames(supabase, data ?? []);
+        },
+        async listRecent() {
+            const supabase = await createSupabaseServerClient();
+            const { data, error } = await supabase.from("sanctions").select(SANCTION_COLUMNS).order("created_at", { ascending: false }).limit(30);
+            if (error) {
+                throw friendlyError(error, "Não foi possível carregar as punições.");
+            }
+            return withSanctionNames(supabase, data ?? []);
+        },
+        async apply(input) {
+            assertUuid(input.userId, "Conta");
+            const supabase = await createSupabaseServerClient();
+            const { error } = await supabase.rpc("apply_sanction", {
+                p_user: input.userId,
+                p_type: input.type,
+                p_reason: input.reason,
+                p_details: input.details,
+                p_days: input.type === "suspension" ? (input.days ?? 0) : 0,
+            });
+            if (error) {
+                throw friendlyError(error, "Não foi possível aplicar a punição agora.");
+            }
+        },
+        async revoke(sanctionId) {
+            assertUuid(sanctionId, "Punição");
+            const supabase = await createSupabaseServerClient();
+            const { error } = await supabase.rpc("revoke_sanction", { p_sanction: sanctionId });
+            if (error) {
+                throw friendlyError(error, "Não foi possível desfazer a punição agora.");
+            }
+        },
+    },
 };
 
 const TEAM_COLUMNS = "id, nickname, nick_color, nick_color_from, nick_color_to, avatar_path, role, is_owner";
@@ -1179,7 +1377,7 @@ async function requireUser() {
 }
 
 function toBadge(row: { id: string; name: string; description: string; tier: string }): Badge {
-    const tier: BadgeTier = row.tier === "gold" ? "gold" : row.tier === "silver" ? "silver" : "bronze";
+    const tier: BadgeTier = row.tier === "rare" ? "rare" : row.tier === "gold" ? "gold" : row.tier === "silver" ? "silver" : "bronze";
     return { id: row.id, name: row.name, description: row.description, tier };
 }
 
@@ -1194,3 +1392,103 @@ function toCalendar(rows: { id: string | null; date: string | null; type: string
             postSlug: row.post_slug ?? "",
         }));
 }
+
+const SANCTION_MEMBER_COLUMNS = `${TEAM_COLUMNS}, suspended_until, banned_at`;
+const SANCTION_COLUMNS = "id, user_id, type, reason_code, reason, issued_by, created_at, expires_at, revoked_at";
+
+function toSanctionMember(row: Parameters<typeof toTeamMember>[0] & { suspended_until: string | null; banned_at: string | null }): SanctionMember {
+    return {
+        ...toTeamMember(row),
+        suspendedUntil: row.suspended_until && new Date(row.suspended_until).getTime() > Date.now() ? row.suspended_until : null,
+        bannedAt: row.banned_at,
+    };
+}
+
+/** Completa as punições com o apelido de quem recebeu e de quem aplicou (uma consulta só para os dois). */
+async function withSanctionNames(
+    supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>,
+    rows: {
+        id: string;
+        user_id: string;
+        type: string;
+        reason_code: string;
+        reason: string;
+        issued_by: string | null;
+        created_at: string;
+        expires_at: string | null;
+        revoked_at: string | null;
+    }[],
+): Promise<Sanction[]> {
+    const ids = [...new Set(rows.flatMap((row) => [row.user_id, row.issued_by]).filter((id): id is string => Boolean(id)))];
+    const { data: people } = ids.length > 0 ? await supabase.from("profiles").select("id, nickname").in("id", ids) : { data: [] };
+    const nickById = new Map((people ?? []).map((person) => [person.id, person.nickname]));
+    return rows.map((row) => ({
+        id: row.id,
+        userId: row.user_id,
+        nickname: nickById.get(row.user_id) ?? "Conta excluída",
+        type: row.type as SanctionType,
+        reason: row.reason_code as SanctionReason,
+        details: row.reason,
+        issuedBy: row.issued_by ? (nickById.get(row.issued_by) ?? "Conta excluída") : "Sistema",
+        createdAt: row.created_at,
+        expiresAt: row.expires_at,
+        revokedAt: row.revoked_at,
+    }));
+}
+
+/** Confere a senha atual entrando de novo com ela; recusa com mensagem clara se estiver errada. */
+async function confirmPassword(supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>, email: string, password: string) {
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) {
+        if (error.status === 429) {
+            throw new Error("Muitas tentativas seguidas. Espere alguns minutos e tente de novo.");
+        }
+        throw new Error("Senha atual incorreta.");
+    }
+}
+
+/** Traduz os erros do Supabase ao gravar uma senha nova. */
+function passwordError(error: { code?: string; status?: number; message: string }): Error {
+    if (error.code === "same_password") {
+        return new Error("A nova senha precisa ser diferente da atual.");
+    }
+    if (error.code === "weak_password") {
+        return new Error("Senha fraca. Use uma senha mais longa e difícil de adivinhar.");
+    }
+    if (error.code === "reauthentication_needed") {
+        return new Error("Por segurança, entre de novo na sua conta e tente outra vez.");
+    }
+    return friendlyError(error, "Não foi possível trocar a senha agora.");
+}
+
+/**
+ * Contagem de publicações por categoria, igual para todo mundo: usa um cliente sem sessão (só dados públicos)
+ * e fica em cache por 60 segundos, em vez de 7 consultas a cada visita ao feed.
+ */
+const cachedCategoryCounts = unstable_cache(
+    async (): Promise<Record<PostCategory | "all" | "polls", number>> => {
+        const { url, anonKey } = supabaseEnv();
+        const publicClient = createClient<Database>(url, anonKey, { auth: { persistSession: false, autoRefreshToken: false } });
+        const count = async (category?: (typeof CATEGORIES)[number]) => {
+            let query = publicClient.from("public_posts").select("id", { count: "exact", head: true });
+            if (category) {
+                query = query.eq("category", category);
+            }
+            const { count: total } = await query;
+            return total ?? 0;
+        };
+        const [all, pollRows, ...perCategory] = await Promise.all([
+            count(),
+            publicClient.from("poll_options").select("post_id").then(({ data }) => data ?? []),
+            ...CATEGORIES.map((category) => count(category)),
+        ]);
+        const polls = new Set(pollRows.map((row) => row.post_id)).size;
+        return {
+            ...(Object.fromEntries(CATEGORIES.map((category, index) => [category, perCategory[index]])) as Record<(typeof CATEGORIES)[number], number>),
+            all,
+            polls,
+        };
+    },
+    ["feed-category-counts"],
+    { revalidate: 60 },
+);

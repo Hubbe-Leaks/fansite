@@ -1,11 +1,11 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useId, useState, useTransition } from "react";
 import { fetchComments } from "@/app/actions/comments";
 import { superLikePost, togglePostLike } from "@/app/actions/interactions";
 import { Button } from "@/components/Button/Button";
-import { CommentSection } from "@/components/CommentSection/CommentSection";
 import { Icon } from "@/components/Icon/Icon";
 import { LikeButton } from "@/components/LikeButton/LikeButton";
 import { RepostMenu } from "./RepostMenu";
@@ -13,6 +13,9 @@ import { ShareMenu } from "./ShareMenu";
 import { SUPER_LIKES_ENABLED } from "@/lib/constants";
 import { formatNumber } from "@/lib/format";
 import type { Comment, LikeStyle, Viewer } from "@/types";
+
+/** Comentários só são baixados quando alguém abre a área (menos JavaScript no carregamento do feed). */
+const CommentSection = dynamic(() => import("@/components/CommentSection/CommentSection").then((module) => module.CommentSection));
 
 interface PostActionsProps {
     postId: string;

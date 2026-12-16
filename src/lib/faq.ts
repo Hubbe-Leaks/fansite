@@ -1,5 +1,5 @@
 import type { IconName } from "@/components/Icon/Icon";
-import { CATEGORIES, CATEGORY_LABELS, MAX_IMAGES_PER_POST, MAX_IMAGE_SIZE_MB, NICK_REWARDS } from "@/lib/constants";
+import { CATEGORIES, CATEGORY_LABELS, MAX_IMAGES_PER_POST, MAX_IMAGE_SIZE_MB, NICK_REWARDS, CONTACT_EMAIL } from "@/lib/constants";
 
 export type FaqTopic = "start" | "posting" | "anonymity" | "rules" | "reports" | "badges" | "account";
 
@@ -184,17 +184,19 @@ export const FAQ_ITEMS: FaqItem[] = [
         topic: "rules",
         question: "Como funcionam as punições?",
         answer: [
-            "As punições são transparentes: você sempre sabe o motivo e em que degrau está.",
+            "As punições são transparentes: você sempre recebe um aviso com o motivo e, se for suspensão, até quando ela vale. A escada é:",
             {
                 ordered: true,
                 list: [
-                    "Aviso.",
-                    "Advertência 1.",
-                    "Advertência 2.",
-                    "Suspensão: sem comentar nem curtir por alguns dias, com um ícone diferente no perfil.",
-                    "Se, depois de voltar, acumular 2 advertências de novo: banimento.",
+                    "**Aviso:** só uma orientação. Não muda nada na conta e não conta para a escada.",
+                    "**Advertência:** não muda nada na hora, mas conta por 90 dias.",
+                    "**Suspensão de 3 dias:** com 2 advertências valendo. Você pode ler, mas não comenta, curte, reposta, vota nem publica com seu perfil.",
+                    "**Suspensão de 7 dias:** se já foi suspenso no último ano.",
+                    "**Banimento:** depois de 2 suspensões no mesmo ano. A conta sai do site.",
                 ],
             },
+            "Casos graves podem pular etapas: expor dados pessoais, golpe, discurso de ódio ou assédio e conteúdo adulto podem levar direto a suspensão ou banimento. Banimento por farm também retira as insígnias.",
+            `Achou que foi um engano? Escreva para [${CONTACT_EMAIL}](mailto:${CONTACT_EMAIL}). Um admin pode revisar e desfazer a punição.`,
         ],
     },
 

@@ -6,6 +6,7 @@ import { FocusModality } from "@/components/FocusModality/FocusModality";
 import { SiteFooter } from "@/components/SiteFooter/SiteFooter";
 import { ToastProvider } from "@/components/Toast/ToastProvider";
 import { SiteHeader } from "@/components/SiteHeader/SiteHeader";
+import { SuspensionBanner } from "@/components/SuspensionBanner/SuspensionBanner";
 import { SITE_DESCRIPTION, SITE_NAME } from "@/lib/constants";
 import { siteUrl } from "@/lib/seo";
 import { services } from "@/lib/services";
@@ -89,6 +90,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
                         Pular para o conteúdo
                     </a>
                     <SiteHeader viewer={viewer} theme={theme} language={language} unreadNotifications={unreadNotifications} />
+                    {viewer?.suspendedUntil && <SuspensionBanner until={viewer.suspendedUntil} />}
                     <main id="main-content" className="site-main" tabIndex={-1}>
                         {children}
                     </main>

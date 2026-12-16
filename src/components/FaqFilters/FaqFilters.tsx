@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { FilterSection, SearchBox } from "@/components/FeedFilters/FeedFilters";
+import { FilterLink } from "@/components/FilterLink/FilterLink";
 import { PixelIcon } from "@/components/PixelIcon/PixelIcon";
 import { FAQ_ITEMS, FAQ_TOPICS, type FaqTopic } from "@/lib/faq";
 import "@/components/FeedFilters/feed-filters.css";
@@ -41,7 +41,7 @@ export function FaqTopicNav({ activeTopic, search }: FaqFiltersProps) {
                     const isActive = item.topic === activeTopic;
                     return (
                         <li key={item.key} className="category-nav__item">
-                            <Link
+                            <FilterLink
                                 className={`category-nav__link${isActive ? " category-nav__link--active" : ""}`}
                                 href={buildHref(item.topic, search)}
                                 aria-current={isActive ? "page" : undefined}
@@ -51,7 +51,7 @@ export function FaqTopicNav({ activeTopic, search }: FaqFiltersProps) {
                                 <span className={`category-nav__count${isActive ? " category-nav__count--active" : ""}`}>
                                     ({item.count})<span className="visually-hidden"> dúvidas</span>
                                 </span>
-                            </Link>
+                            </FilterLink>
                         </li>
                     );
                 })}

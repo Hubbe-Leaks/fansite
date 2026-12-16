@@ -194,7 +194,9 @@
     "additional_redirect_urls": [
       "http://127.0.0.1:3000/auth/confirm",
       "http://localhost:3000/auth/confirm",
-      "http://localhost:3123/auth/confirm"
+      "http://localhost:3123/auth/confirm",
+      "http://127.0.0.1:3000/auth/recovery",
+      "http://localhost:3000/auth/recovery"
     ],
     // How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
     "jwt_expiry": 3600,
@@ -295,6 +297,14 @@
         "confirmation": {
           "subject": "Confirme seu e-mail no Leaks",
           "content_path": "./supabase/templates/confirmation.html"
+        },
+        "recovery": {
+          "subject": "Crie uma senha nova no Leaks",
+          "content_path": "./supabase/templates/recovery.html"
+        },
+        "email_change": {
+          "subject": "Confirme a troca de e-mail no Leaks",
+          "content_path": "./supabase/templates/email_change.html"
         }
       },
 
@@ -509,9 +519,9 @@
     "production": {
       "project_id": "idimgygpmpkxaivsbpxz",
       "auth": {
-        "site_url": "https://hubbeleaks.vercel.app",
+        "site_url": "https://leaksbr.vercel.app",
         // Caminho exato, sem curinga (evita redirecionamento aberto).
-        "additional_redirect_urls": ["https://hubbeleaks.vercel.app/auth/confirm"],
+        "additional_redirect_urls": ["https://leaksbr.vercel.app/auth/confirm", "https://leaksbr.vercel.app/auth/recovery"],
         // Mantém os padrões da nuvem: código de 8 dígitos e MFA disponível.
         "email": { "otp_length": 8 },
         "mfa": { "totp": { "enroll_enabled": true, "verify_enabled": true } }

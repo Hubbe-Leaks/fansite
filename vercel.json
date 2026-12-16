@@ -5,5 +5,8 @@
             "path": "/api/cron/storage-cleanup",
             "schedule": "30 6 * * *"
         }
+    ],
+    "regions": [
+        "gru1"
     ]
 }

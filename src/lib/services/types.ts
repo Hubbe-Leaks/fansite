@@ -1,4 +1,7 @@
 import type {
+    Sanction,
+    SanctionInput,
+    SanctionMember,
     AppNotification,
     NotificationDetail,
     Badge,
@@ -33,6 +36,8 @@ export interface FeedQuery {
     sort?: FeedSort;
     /** Vazio = todos os autores. */
     authors?: FeedAuthor[];
+    /** Só publicações com enquete. */
+    onlyPolls?: boolean;
 }
 
 export interface FeedResult {
@@ -42,8 +47,8 @@ export interface FeedResult {
 
 export interface PostService {
     listFeed(query: FeedQuery): Promise<FeedResult>;
-    /** Quantas publicações há no feed em cada categoria (e no total, em "all"). */
-    countByCategory(): Promise<Record<PostCategory | "all", number>>;
+    /** Quantas publicações há no feed em cada categoria, no total ("all") e com enquete ("polls"). */
+    countByCategory(): Promise<Record<PostCategory | "all" | "polls", number>>;
     getBySlug(slug: string): Promise<Post | null>;
     /** Publicações que marcam esta ("Ver atualização"). */
     listUpdates(postId: string): Promise<Post[]>;
@@ -150,6 +155,39 @@ export interface NotificationService {
     clearRead(): Promise<void>;
 }
 
+export interface AccountService {
+    /** Trocas de apelido que a pessoa ainda tem. */
+    nicknameChangesLeft(userId: string): Promise<number>;
+    /** Confere a senha atual e pede a troca; o Supabase manda o link de confirmação para o e-mail novo (e o atual). */
+    changeEmail(currentEmail: string, password: string, newEmail: string): Promise<void>;
+    /** Troca o apelido (o banco desconta uma troca e recusa apelido em uso). */
+    changeNickname(userId: string, nickname: string): Promise<void>;
+    /** Confere a senha atual e grava a nova. */
+    changePassword(currentEmail: string, currentPassword: string, newPassword: string): Promise<void>;
+    /** Cópia dos dados da conta (LGPD), pronta para virar um arquivo JSON. */
+    exportData(userId: string): Promise<Record<string, unknown>>;
+    /** Confere a senha e apaga a conta de vez; publicações e comentários ficam como "Conta excluída". */
+    deleteAccount(userId: string, email: string, password: string): Promise<void>;
+    /** Envia o e-mail de redefinição de senha (não revela se o e-mail existe). */
+    requestPasswordReset(email: string): Promise<void>;
+    /** Grava a nova senha na sessão aberta pelo link de redefinição. */
+    resetPassword(newPassword: string): Promise<void>;
+}
+
+export interface SanctionService {
+    /** Busca contas de membros pelo apelido (inclui suspensas e banidas), até 10. */
+    searchMembers(query: string): Promise<SanctionMember[]>;
+    getMember(profileId: string): Promise<SanctionMember | null>;
+    /** Histórico de punições da conta, da mais nova para a mais antiga. */
+    listForMember(profileId: string): Promise<Sanction[]>;
+    /** Últimas punições aplicadas no site. */
+    listRecent(): Promise<Sanction[]>;
+    /** Aplica a punição (o banco confere permissões, avisa a pessoa e registra no log). */
+    apply(input: SanctionInput): Promise<void>;
+    /** Desfaz uma punição (só admin). */
+    revoke(sanctionId: string): Promise<void>;
+}
+
 export interface TeamService {
     /** Conta oficial, admins e editores. */
     listStaff(): Promise<TeamMember[]>;
@@ -169,4 +207,6 @@ export interface Services {
     tracking: TrackingService;
     notifications: NotificationService;
     team: TeamService;
+    sanctions: SanctionService;
+    account: AccountService;
 }

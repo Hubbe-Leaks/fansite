@@ -1,9 +1,12 @@
-import type { BadgeTier, CalendarDateType, LikeStyle, PostCategory, RejectionReason } from "@/types";
+import type { BadgeTier, CalendarDateType, LikeStyle, PostCategory, RejectionReason, SanctionReason, SanctionType } from "@/types";
 
 export const SITE_NAME = "Leaks";
 export const SITE_DESCRIPTION =
     "Notícias do hotel feitas pela comunidade: raros, eventos, polêmicas e leaks antes de todo mundo. Publique com perfil ou anônimo.";
 export const OFFICIAL_ACCOUNT = "Leaks";
+/** E-mail oficial da equipe: contato, pedidos de privacidade (LGPD) e revisão de punições. */
+export const CONTACT_EMAIL = "leaksfs@gmail.com";
+
 export const FANSITE_DISCLAIMER = "Leaks é um fansite feito por fãs, sem ligação oficial com o hotel.";
 export const SITE_TAGLINE = "O que rola no hotel, antes de todo mundo.";
 
@@ -14,14 +17,14 @@ export const SOCIAL_LINKS: { network: "discord" | "instagram" | "tiktok"; label:
 ];
 
 export const NICK_REWARDS = {
-    solid: { label: "Cor do nick livre", requirement: "conquiste 3 insígnias Bronze" },
+    solid: { label: "Cor do nick livre", requirement: "conquiste 2 insígnias Bronze" },
     glow: { label: "Nick brilhante", requirement: "conquiste 2 insígnias Prata ou Ouro" },
-    gradient: { label: "Nick gradiente", requirement: "conquiste 2 insígnias Ouro" },
+    gradient: { label: "Nick gradiente", requirement: "conquiste 1 insígnia Ouro e mais 2 Prata ou Ouro" },
 } as const;
 
 export const PROFILE_BACKGROUND_REWARD = {
     label: "Fundo do perfil",
-    requirement: "complete a coleção: conquiste todas as insígnias",
+    requirement: "complete a coleção: conquiste todas as insígnias Bronze, Prata e Ouro (as raras e Verificado não contam)",
 } as const;
 
 export const LIKE_STYLE_OPTIONS: { value: LikeStyle; label: string; unlock: string; minBadges: number | null }[] = [
@@ -122,6 +125,7 @@ export const BADGE_TIER_LABELS: Record<BadgeTier, string> = {
     bronze: "Bronze",
     silver: "Prata",
     gold: "Ouro",
+    rare: "Rara",
 };
 
 export const CALENDAR_TYPE_LABELS: Record<CalendarDateType, string> = {
@@ -129,4 +133,22 @@ export const CALENDAR_TYPE_LABELS: Record<CalendarDateType, string> = {
     launch: "Lançamento",
     event: "Evento",
     meeting: "Reunião",
+};
+
+export const SANCTION_TYPE_LABELS: Record<SanctionType, string> = {
+    notice: "Aviso",
+    warning: "Advertência",
+    suspension: "Suspensão",
+    ban: "Banimento",
+};
+
+export const SANCTION_REASON_LABELS: Record<SanctionReason, string> = {
+    personal_data: "Expor dados pessoais",
+    offense: "Ofensa, ódio ou assédio",
+    scam: "Golpe ou venda por dinheiro real",
+    spam: "Spam ou flood",
+    inappropriate: "Conteúdo adulto ou impróprio",
+    exploit: "Ensinar a explorar bug",
+    farm: "Farm de insígnias",
+    other: "Outro",
 };

@@ -10,6 +10,7 @@ import { Tag } from "@/components/Tag/Tag";
 import { CATEGORY_IMAGES, PINNED_IMAGE } from "@/lib/categoryImages";
 import { CATEGORY_LABELS } from "@/lib/constants";
 import { formatDateTime, formatRelative, toExcerpt } from "@/lib/format";
+import { splitTitle } from "@/lib/postTitle";
 import type { Post, Viewer } from "@/types";
 import { PostActions } from "./PostActions";
 import { PostGallery } from "./PostGallery";
@@ -29,7 +30,9 @@ export function PostCard({ post, viewer, headingLevel = "h2", isDetail = false, 
     const Heading = headingLevel;
     const isTeaser = post.teaserUntil !== null && new Date(post.teaserUntil).getTime() > Date.now();
     const authorLabel = post.author ? `@${post.author.nickname}` : "Anônimo";
-    const heading = post.title;
+    const split = post.title ? { title: post.title, body: post.body } : splitTitle(post.body ?? "");
+    const heading = split.title || null;
+    const bodyText = split.body;
     const hiddenHeading = !heading && isDetail ? (isTeaser ? `Leak em contagem regressiva de ${authorLabel}` : toExcerpt(post.body, 70)) : null;
     const time = formatRelative(post.publishedAt);
 
@@ -111,7 +114,7 @@ export function PostCard({ post, viewer, headingLevel = "h2", isDetail = false, 
                             </span>
                         </p>
                     ) : (
-                        <p className="post-card__body">{post.body}</p>
+                        bodyText && <p className="post-card__body">{bodyText}</p>
                     )}
                 </div>
 

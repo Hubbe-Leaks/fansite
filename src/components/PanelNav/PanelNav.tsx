@@ -11,6 +11,7 @@ const LINKS: { href: string; label: string; ownerOnly: boolean; count?: keyof Pa
     { href: "/panel", label: "Fila de publicações", ownerOnly: false, count: "queue", countLabel: "esperando decisão" },
     { href: "/panel/leaks", label: "Posts LEAK", ownerOnly: true },
     { href: "/panel/reports", label: "Denúncias", ownerOnly: false, count: "reports", countLabel: "denúncias pendentes" },
+    { href: "/panel/sanctions", label: "Punições", ownerOnly: false },
     { href: "/panel/team", label: "Equipe", ownerOnly: true },
     { href: "/panel/log", label: "Registro", ownerOnly: false, count: "log", countLabel: "ações novas da equipe" },
 ];

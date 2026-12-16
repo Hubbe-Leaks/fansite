@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<body style="margin:0;padding:24px;background:#eef3f9;font-family:Ubuntu,Arial,sans-serif;color:#103b5d;">
+    <div style="max-width:480px;margin:0 auto;padding:24px;border-radius:10px;background:#ffffff;">
+        <h1 style="margin:0 0 12px;font-size:20px;">Criar uma senha nova no Leaks</h1>
+        <p style="margin:0 0 16px;font-size:16px;line-height:1.5;">
+            Recebemos um pedido para redefinir a senha da sua conta. Toque no botão abaixo para criar uma senha nova.
+            O link vale por 1 hora e só pode ser usado uma vez.
+        </p>
+        <p style="margin:0 0 16px;">
+            <a href="{{ .SiteURL }}/auth/recovery?token_hash={{ .TokenHash }}&amp;type=recovery"
+               style="display:inline-block;padding:12px 20px;border-radius:10px;background:#f7a21b;color:#1e1e1e;font-weight:bold;text-decoration:none;">
+                Criar senha nova
+            </a>
+        </p>
+        <p style="margin:0;font-size:14px;line-height:1.5;color:#4a6280;">
+            Não pediu? Ignore este e-mail: sua senha continua a mesma.<br>
+            Leaks é um fansite feito por fãs, sem ligação oficial com o hotel.
+        </p>
+    </div>
+</body>
+</html>
