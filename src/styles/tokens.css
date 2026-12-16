@@ -18,6 +18,8 @@
     --color-leak: var(--color-secondary);
     --color-success: var(--color-tertiary);
     --color-toast-success: #00d26a;
+    --gradient-banner: linear-gradient(100deg, var(--color-navy) 0%, var(--color-primary) 55%, #1a73c0 100%);
+    --gradient-banner-line: linear-gradient(90deg, var(--color-primary) 0%, #7cc2f7 100%);
     --color-danger: #ff9696;
     --color-danger-hover: #ffb3b3;
 

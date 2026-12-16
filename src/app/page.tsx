@@ -5,6 +5,7 @@ import { CategoryNav, FeedAuthorNav, FeedSearch, FeedSortNav, buildFeedHref } fr
 import { JsonLd } from "@/components/JsonLd/JsonLd";
 import { PostCard } from "@/components/PostCard/PostCard";
 import { PostComposer } from "@/components/PostComposer/PostComposer";
+import { dayKey } from "@/lib/calendar";
 import { CATEGORIES, SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE } from "@/lib/constants";
 import { FEED_AUTHORS, FEED_SORTS, parseFeedAuthors, parseFeedSort } from "@/lib/feed";
 import { toExcerpt } from "@/lib/format";
@@ -91,6 +92,8 @@ export default async function HomePage({ searchParams }: HomeProps) {
     const pageCount = Math.max(1, Math.min(10, Number.parseInt(params.page ?? "1", 10) || 1));
     const posts = allPosts.slice(0, pageCount * FEED_PAGE_SIZE);
     const hasMore = allPosts.length > posts.length;
+    const today = dayKey(new Date());
+    const newToday = allPosts.filter((post) => dayKey(post.publishedAt) === today).length;
     const moreHref = (() => {
         const query = new URLSearchParams(Object.entries(params).filter((entry): entry is [string, string] => typeof entry[1] === "string"));
         query.set("page", String(pageCount + 1));
@@ -144,7 +147,12 @@ export default async function HomePage({ searchParams }: HomeProps) {
                     <div className="feed__panel">
                         <div className="feed__heading">
                             <h1 className="feed__title">{title}</h1>
-                            <p className="feed__subtitle">{SITE_TAGLINE}</p>
+                            <div className="feed__tagline">
+                                <p className="feed__subtitle">{SITE_TAGLINE}</p>
+                                {!isFiltered && newToday > 0 && (
+                                    <span className="feed__today">{newToday === 1 ? "1 nova hoje" : `${newToday} novas hoje`}</span>
+                                )}
+                            </div>
                         </div>
 
                         {params.welcome && (
