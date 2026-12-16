@@ -55,7 +55,7 @@ function ColorRow({ legend, hint, value, fallback, defaultLabel, onChange }: Col
 }
 
 /**
- * Recompensa suprema: tema do perfil, como o da Steam. Fundo da página (a grade do hotel continua por cima)
+ * Recompensa suprema: tema do perfil, como o da Steam. Fundo da página em cor sólida
  * e cor dos blocos (o texto, os links e as bordas se ajustam para manter o contraste).
  */
 export function ProfileBackgroundPicker({ isUnlocked, background: savedBackground, panel: savedPanel, badgeCount, totalBadges }: ProfileBackgroundPickerProps) {
@@ -97,7 +97,7 @@ export function ProfileBackgroundPicker({ isUnlocked, background: savedBackgroun
         <div className="bg-picker">
             <ColorRow
                 legend="Fundo da página"
-                hint="A grade do hotel continua por cima da cor."
+                hint="Cor sólida no fundo de toda a página do perfil."
                 value={background}
                 fallback="#103b5d"
                 defaultLabel="Padrão (parede do hotel)"

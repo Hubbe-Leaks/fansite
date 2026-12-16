@@ -9,9 +9,6 @@
     inset: 0;
     z-index: -1;
     background-color: var(--profile-bg, var(--color-feed-wall));
-    background-image: url("/brand/feed-wall.svg");
-    background-size: 44px 22px;
-    background-repeat: repeat;
     pointer-events: none;
 }
 
