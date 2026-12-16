@@ -5,7 +5,7 @@ import { cache } from "react";
 import { randomUUID } from "node:crypto";
 import { hashTrackingCode, normalizeTrackingCode } from "@/lib/anonymous";
 import { CATEGORIES } from "@/lib/constants";
-import { arrangeFeed, matchesFeedAuthors } from "@/lib/feed";
+import { arrangeFeed, matchesFeedAuthors, TRENDING_MIN_POSTS, TRENDING_WINDOW_DAYS } from "@/lib/feed";
 import { slugify } from "@/lib/format";
 import { siteUrl } from "@/lib/seo";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
@@ -50,6 +50,7 @@ const POST_COLUMNS =
 const PROFILE_COLUMNS =
     "id, nickname, nick_color, nick_color_from, nick_color_to, avatar_path, banner_path, like_style, role, created_at, hubbe_nickname, hubbe_motto, hubbe_verified, is_suspended, profile_bg, profile_panel_bg";
 const FEED_LIMIT = 50;
+const TRENDING_FETCH_LIMIT = 100;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Id vindo do navegador: só segue para o banco se for um UUID válido. */
@@ -265,29 +266,43 @@ export const supabaseServices: Services = {
                 }
                 rows = (data ?? []).filter((row) => !category || row.category === category);
             } else {
-                let query = supabase.from("public_posts").select(POST_COLUMNS).order("activity_at", { ascending: false }).limit(FEED_LIMIT);
-                if (category) {
-                    query = query.eq("category", category);
-                }
-                if (authors.length === 1 && authors[0] === "team") {
-                    query = query.in("author_role", ["editor", "admin"]);
-                } else if (authors.length === 1 && authors[0] === "anonymous") {
-                    query = query.eq("is_anonymous", true);
-                } else if (authors.length > 1) {
-                    query = query.or("is_anonymous.eq.true,author_role.in.(editor,admin)");
-                }
-                if (sort === "pinned") {
-                    query = query.eq("is_pinned", true);
-                }
-                if (onlyPolls) {
-                    const { data: polls } = await supabase.from("poll_options").select("post_id");
-                    query = query.in("id", [...new Set((polls ?? []).map((option) => option.post_id))]);
-                }
-                const { data, error } = await query;
+                const pollIds = onlyPolls
+                    ? [...new Set(((await supabase.from("poll_options").select("post_id")).data ?? []).map((option) => option.post_id))]
+                    : null;
+                const feedQuery = (window: { since: string; limit: number } | null) => {
+                    let query = supabase.from("public_posts").select(POST_COLUMNS);
+                    query = window
+                        ? query.gte("published_at", window.since).order("published_at", { ascending: false }).limit(window.limit)
+                        : query.order("activity_at", { ascending: false }).limit(FEED_LIMIT);
+                    if (category) {
+                        query = query.eq("category", category);
+                    }
+                    if (authors.length === 1 && authors[0] === "team") {
+                        query = query.in("author_role", ["editor", "admin"]);
+                    } else if (authors.length === 1 && authors[0] === "anonymous") {
+                        query = query.eq("is_anonymous", true);
+                    } else if (authors.length > 1) {
+                        query = query.or("is_anonymous.eq.true,author_role.in.(editor,admin)");
+                    }
+                    if (sort === "pinned") {
+                        query = query.eq("is_pinned", true);
+                    }
+                    if (pollIds) {
+                        query = query.in("id", pollIds);
+                    }
+                    return query;
+                };
+                const since = new Date(Date.now() - TRENDING_WINDOW_DAYS * 24 * 60 * 60 * 1000).toISOString();
+                const { data, error } = await feedQuery(sort === "trending" ? { since, limit: TRENDING_FETCH_LIMIT } : null);
                 if (error) {
                     throw friendlyError(error, "Não foi possível carregar o feed.");
                 }
                 rows = (data ?? []) as PostRow[];
+                if (sort === "trending" && rows.length < TRENDING_MIN_POSTS) {
+                    const { data: older } = await feedQuery(null);
+                    const seen = new Set(rows.map((row) => row.id));
+                    rows = [...rows, ...((older ?? []) as PostRow[]).filter((row) => !seen.has(row.id))];
+                }
             }
             const posts = (await hydratePosts(supabase, rows)).filter((post) => matchesFeedAuthors(post, authors) && (!onlyPolls || post.poll !== null));
             return arrangeFeed(posts, sort);
