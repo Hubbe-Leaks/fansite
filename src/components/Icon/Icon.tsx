@@ -22,6 +22,7 @@ const PATHS = {
     pin: "M9 4h6l-1 6 3 3H7l3-3zM12 13v8",
     chevron: "M9 6l6 6-6 6",
     "chevron-down": "M6 9l6 6 6-6",
+    filter: "M4 5h16l-6 7.5V18l-4 2v-7.5z",
     globe: "M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18zM3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18",
     lock: "M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3",
     clock: "M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18zm0-13v4l3 2",
