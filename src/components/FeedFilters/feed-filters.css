@@ -20,7 +20,7 @@
     padding: var(--space-1);
     border: var(--border-width) solid var(--color-divider);
     border-radius: var(--radius);
-    background-color: var(--color-surface-raised);
+    background-color: transparent;
 }
 
 .feed-filters__segment-item {
