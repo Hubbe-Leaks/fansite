@@ -17,6 +17,7 @@
     --color-on-tertiary: var(--color-black);
     --color-leak: var(--color-secondary);
     --color-success: var(--color-tertiary);
+    --color-toast-success: #00d26a;
     --color-danger: #ff9696;
     --color-danger-hover: #ffb3b3;
 

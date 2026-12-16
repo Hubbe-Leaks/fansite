@@ -31,8 +31,8 @@
 }
 
 .toast--success {
-    background-color: var(--color-tertiary);
-    color: var(--color-on-tertiary);
+    background-color: var(--color-toast-success);
+    color: var(--color-black);
 }
 
 .toast--error {
@@ -77,16 +77,22 @@
     width: var(--touch-target);
     height: var(--touch-target);
     padding: 0;
-    border: 0;
-    border-radius: var(--radius-small);
+    border: var(--border-width-strong) solid transparent;
+    border-radius: var(--radius-circle);
     background-color: transparent;
     color: inherit;
     cursor: pointer;
-    transition: opacity var(--transition-hover);
+    transition:
+        border-color var(--transition-hover),
+        transform var(--transition-fast);
 }
 
 .toast__close:hover {
-    opacity: 0.7;
+    border-color: currentColor;
+}
+
+.toast__close:active {
+    transform: scale(0.92);
 }
 
 @media (min-width: 768px) {
