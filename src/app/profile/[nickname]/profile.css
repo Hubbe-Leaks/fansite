@@ -9,6 +9,10 @@
     inset: 0;
     z-index: -1;
     background-color: var(--profile-bg, var(--color-feed-wall));
+    background-image: var(--profile-bg-image, none);
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
     pointer-events: none;
 }
 
@@ -64,8 +68,7 @@
     padding: var(--space-4);
     border: var(--border-width) solid var(--color-glass-border);
     border-radius: var(--radius);
-    background-color: var(--color-surface);
-    background-image: linear-gradient(180deg, var(--color-glass-shine), transparent 50%);
+    background-color: var(--color-profile-panel);
     box-shadow: 0 12px 32px rgb(0 0 0 / 35%);
 }
 
@@ -88,6 +91,31 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 0;
+}
+
+.profile__name-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.profile__rare-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    border: var(--border-width-strong) solid var(--color-nick-special);
+    border-radius: var(--radius-circle);
+    background-color: color-mix(in srgb, var(--color-nick-special) 16%, transparent);
+    box-shadow: 0 0 10px color-mix(in srgb, var(--color-nick-special) 55%, transparent);
+}
+
+.profile__rare-badge-icon {
+    width: 22px;
+    height: 22px;
 }
 
 .profile__name {
@@ -145,8 +173,7 @@
     padding: var(--space-4);
     border: var(--border-width) solid var(--color-glass-border);
     border-radius: var(--radius);
-    background-color: var(--color-surface);
-    background-image: linear-gradient(180deg, var(--color-glass-shine), transparent 40%);
+    background-color: var(--color-profile-panel);
 }
 
 .profile__panel-title {
@@ -233,7 +260,7 @@
     padding: var(--space-4);
     border: var(--border-width) solid var(--color-glass-border);
     border-radius: var(--radius);
-    background-color: var(--color-surface);
+    background-color: var(--color-profile-panel);
 }
 
 .profile__section-title {
@@ -255,14 +282,14 @@
     display: flex;
     flex-direction: column;
     border: var(--border-width) solid var(--color-divider);
-    background-color: var(--color-surface);
+    background-color: var(--color-profile-panel);
 }
 
 .profile__empty {
     padding: var(--space-5);
     border: var(--border-width) dashed var(--color-divider);
     border-radius: var(--radius);
-    background-color: var(--color-surface);
+    background-color: var(--color-profile-panel);
     color: var(--color-text-muted);
     text-align: center;
 }

@@ -16,6 +16,7 @@ interface EditableImageProps {
 const COPY: Record<ProfileImageKind, { change: string; remove: string; saved: string; removed: string }> = {
     avatar: { change: "Trocar foto", remove: "Remover foto", saved: "Foto salva!", removed: "Foto removida." },
     banner: { change: "Trocar banner", remove: "Remover banner", saved: "Banner salvo!", removed: "Banner removido." },
+    background: { change: "Trocar imagem de fundo", remove: "Remover imagem de fundo", saved: "Imagem de fundo salva!", removed: "Imagem de fundo removida." },
 };
 
 type Status = { kind: "ok" | "error"; message: string } | null;

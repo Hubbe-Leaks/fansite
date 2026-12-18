@@ -45,6 +45,7 @@ function panelTokens(chosen: string): Record<string, string> {
     return {
         "--color-bg": inset,
         "--color-surface": panel,
+        "--color-profile-panel": panel,
         "--color-surface-raised": raised,
         "--color-tile-bg": raised,
         "--color-text": text,
@@ -71,13 +72,14 @@ function panelScheme(chosen: string): "dark" | "light" {
     return readablePanel(chosen).text === LIGHT_TEXT ? "dark" : "light";
 }
 
-/** Estilo da página de perfil: fundo tingido (--profile-bg) e, se escolhida, a cor dos blocos. */
-export function profileThemeStyle(background: string | null, panel: string | null): CSSProperties | undefined {
-    if (!background && !panel) {
+/** Estilo da página de perfil: cor de fundo (--profile-bg), imagem de fundo e, se escolhida, a cor dos blocos. */
+export function profileThemeStyle(background: string | null, panel: string | null, backgroundImage: string | null = null): CSSProperties | undefined {
+    if (!background && !panel && !backgroundImage) {
         return undefined;
     }
     return {
         ...(background ? { "--profile-bg": background } : {}),
+        ...(backgroundImage ? { "--profile-bg-image": `url("${backgroundImage}")` } : {}),
         ...(panel ? { ...panelTokens(panel), colorScheme: panelScheme(panel) } : {}),
     } as CSSProperties;
 }

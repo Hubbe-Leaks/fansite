@@ -1,0 +1,186 @@
+.accessibility-dock {
+    position: fixed;
+    top: calc(var(--dock-top) * 100%);
+    z-index: 90;
+    display: flex;
+    transform: translateY(-50%);
+}
+
+.accessibility-dock--right {
+    right: var(--space-3);
+}
+
+.accessibility-dock--left {
+    left: var(--space-3);
+}
+
+.accessibility-dock--dragging {
+    cursor: grabbing;
+}
+
+.accessibility-dock__toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--touch-target);
+    height: var(--touch-target);
+    padding: 0;
+    border: var(--border-width-strong) solid var(--color-white);
+    border-radius: var(--radius-circle);
+    background-color: var(--color-primary);
+    color: var(--color-on-primary);
+    box-shadow: var(--shadow-raised);
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    transition: background-color var(--transition-hover);
+}
+
+.accessibility-dock__toggle:hover {
+    background-color: var(--color-primary-hover);
+}
+
+.accessibility-dock__toggle:active {
+    cursor: grabbing;
+}
+
+.accessibility-dock__toggle--open {
+    background-color: var(--color-navy);
+}
+
+.accessibility-dock__panel {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    width: 272px;
+    max-width: calc(100vw - var(--touch-target) - var(--space-6));
+    padding: var(--space-3);
+    border: var(--border-width) solid var(--color-divider);
+    border-radius: var(--radius);
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: var(--shadow-raised);
+    cursor: auto;
+}
+
+.accessibility-dock__panel[hidden] {
+    display: none;
+}
+
+.accessibility-dock__panel--from-right {
+    right: calc(100% + var(--space-2));
+}
+
+.accessibility-dock__panel--from-left {
+    left: calc(100% + var(--space-2));
+}
+
+.accessibility-dock__panel--down {
+    top: 0;
+}
+
+.accessibility-dock__panel--up {
+    bottom: 0;
+}
+
+.accessibility-dock__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+}
+
+.accessibility-dock__title {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-bold);
+}
+
+.accessibility-dock__close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--touch-target);
+    height: var(--touch-target);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-circle);
+    background-color: transparent;
+    color: var(--color-text);
+    cursor: pointer;
+    transition: color var(--transition-hover);
+}
+
+.accessibility-dock__close:hover {
+    color: var(--color-text-hover);
+}
+
+.accessibility-dock__options {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding-top: var(--space-2);
+    border-top: var(--border-width) solid var(--color-divider);
+}
+
+.accessibility-dock__action {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    width: 100%;
+    min-height: var(--touch-target);
+    padding: var(--space-1);
+    border: 0;
+    border-radius: var(--radius-small);
+    background-color: transparent;
+    color: var(--color-text);
+    font-family: inherit;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+    text-align: left;
+    cursor: pointer;
+    transition: color var(--transition-hover);
+}
+
+.accessibility-dock__action:hover {
+    color: var(--color-text-hover);
+}
+
+.accessibility-dock__action:disabled {
+    cursor: progress;
+}
+
+.accessibility-dock__action-icon {
+    flex-shrink: 0;
+}
+
+.accessibility-dock__action-text {
+    display: flex;
+    flex-direction: column;
+}
+
+.accessibility-dock__action-note {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-regular);
+}
+
+.accessibility-dock__action-note--error {
+    color: var(--color-danger-text);
+}
+
+.accessibility-dock__hint {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+    line-height: var(--line-height-base);
+}
+
+@media (min-width: 768px) {
+    .accessibility-dock__toggle {
+        width: 44px;
+        height: 44px;
+    }
+}

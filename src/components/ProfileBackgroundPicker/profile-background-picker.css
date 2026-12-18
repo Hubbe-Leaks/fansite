@@ -30,6 +30,16 @@
     gap: var(--space-3);
 }
 
+.bg-picker__preview {
+    width: 240px;
+    max-width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border: var(--border-width) solid var(--color-divider);
+    border-radius: var(--radius);
+}
+
 .bg-picker__actions {
     display: flex;
     flex-wrap: wrap;

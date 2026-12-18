@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Button } from "@/components/Button/Button";
 import { CategoryNav, FeedAuthorNav, FeedSearch, FeedSortNav, buildFeedHref } from "@/components/FeedFilters/FeedFilters";
-import { FilterPanel } from "@/components/FilterPanel/FilterPanel";
+import { Icon } from "@/components/Icon/Icon";
 import { JsonLd } from "@/components/JsonLd/JsonLd";
 import { PostCard } from "@/components/PostCard/PostCard";
 import { PostComposer } from "@/components/PostComposer/PostComposer";
@@ -136,14 +136,24 @@ export default async function HomePage({ searchParams }: HomeProps) {
             )}
             <div className="feed__container">
                 <div className="feed__sidebar">
-                    <FilterPanel title="Filtros & Categorias">
-                        <FeedSearch state={filters} />
-                        <FeedSortNav state={filters} />
-                        <div className="feed__categories">
-                            <CategoryNav state={filters} counts={counts} />
-                        </div>
-                        <FeedAuthorNav state={filters} />
-                    </FilterPanel>
+                    <div className="feed__filters-header">
+                        <p className="feed__filters-title">
+                            <Icon name="filter" size={18} />
+                            Filtros
+                        </p>
+                        {isFiltered && (
+                            <Link className="feed__clear" href="/">
+                                Limpar
+                                <span className="visually-hidden"> todos os filtros</span>
+                            </Link>
+                        )}
+                    </div>
+                    <FeedSearch state={filters} />
+                    <FeedSortNav state={filters} />
+                    <div className="feed__categories">
+                        <CategoryNav state={filters} counts={counts} />
+                    </div>
+                    <FeedAuthorNav state={filters} />
                 </div>
 
                 <div className="feed__timeline">

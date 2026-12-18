@@ -153,9 +153,13 @@ export const mockServices: Services = {
         async updateProfileImage(userId, kind, image) {
             const url = image ? saveMockMedia(image) : null;
             const profile = mockProfiles.find((item) => item.id === userId);
-            if (kind === "banner") {
+            if (kind === "banner" || kind === "background") {
                 if (profile) {
-                    profile.bannerUrl = url;
+                    if (kind === "banner") {
+                        profile.bannerUrl = url;
+                    } else {
+                        profile.profileBgImageUrl = url;
+                    }
                 }
                 return url;
             }

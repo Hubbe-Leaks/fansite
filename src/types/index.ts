@@ -122,6 +122,8 @@ export interface Profile {
     isSuspended: boolean;
     profileBg: string | null;
     profilePanelBg: string | null;
+    /** Recompensa suprema: imagem de fundo da página do perfil (null = só a cor). */
+    profileBgImageUrl: string | null;
 }
 
 export interface Viewer {
@@ -150,7 +152,7 @@ export interface TeamMember {
     isOwner: boolean;
 }
 
-export type ProfileImageKind = "avatar" | "banner";
+export type ProfileImageKind = "avatar" | "banner" | "background";
 
 export interface CalendarDate {
     id: string;

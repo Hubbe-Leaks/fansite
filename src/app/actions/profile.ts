@@ -91,17 +91,20 @@ export async function saveProfileTheme(background: string | null, panel: string 
     return { ok: true };
 }
 
-const IMAGE_SIZES: Record<ProfileImageKind, { width: number; height: number }> = {
-    avatar: { width: 320, height: 320 },
-    banner: { width: 1500, height: 500 },
+const IMAGE_SIZES: Record<ProfileImageKind, { width: number; height: number; fit: "cover" | "inside" }> = {
+    avatar: { width: 320, height: 320, fit: "cover" },
+    banner: { width: 1500, height: 500, fit: "cover" },
+    background: { width: 1920, height: 1920, fit: "inside" },
 };
+
+const IMAGE_KINDS = Object.keys(IMAGE_SIZES) as ProfileImageKind[];
 
 export interface SaveImageResult extends SaveNickResult {
     url?: string | null;
 }
 
 /**
- * Recebe a foto ou o banner, recorta no tamanho certo e converte para WebP.
+ * Recebe a foto, o banner ou a imagem de fundo (só com a recompensa suprema), ajusta o tamanho e converte para WebP.
  * O sharp descarta os metadados (EXIF, localização) por padrão.
  */
 export async function saveProfileImage(formData: FormData): Promise<SaveImageResult> {
@@ -111,8 +114,11 @@ export async function saveProfileImage(formData: FormData): Promise<SaveImageRes
     }
     const kind = formData.get("kind");
     const file = formData.get("image");
-    if (kind !== "avatar" && kind !== "banner") {
+    if (!IMAGE_KINDS.includes(kind as ProfileImageKind)) {
         return { ok: false, error: "Tipo de imagem inválido." };
+    }
+    if (kind === "background" && !viewer.rewards.profileBackground) {
+        return { ok: false, error: "A imagem de fundo é da recompensa suprema: complete a coleção de insígnias para desbloquear." };
     }
     if (!(file instanceof File) || file.size === 0) {
         return { ok: false, error: "Escolha uma imagem." };
@@ -126,14 +132,14 @@ export async function saveProfileImage(formData: FormData): Promise<SaveImageRes
 
     let image: Buffer;
     try {
-        const size = IMAGE_SIZES[kind];
-        image = (await toSafeWebp(Buffer.from(await file.arrayBuffer()), { width: size.width, height: size.height, fit: "cover" })).data;
+        const size = IMAGE_SIZES[kind as ProfileImageKind];
+        image = (await toSafeWebp(Buffer.from(await file.arrayBuffer()), { width: size.width, height: size.height, fit: size.fit })).data;
     } catch {
         return { ok: false, error: "Não conseguimos ler essa imagem. Use um JPG, PNG ou WebP válido." };
     }
 
     try {
-        const url = await services.profiles.updateProfileImage(viewer.id, kind, image);
+        const url = await services.profiles.updateProfileImage(viewer.id, kind as ProfileImageKind, image);
         revalidatePath("/", "layout");
         return { ok: true, url };
     } catch (error) {
@@ -146,7 +152,7 @@ export async function removeProfileImage(kind: ProfileImageKind): Promise<SaveIm
     if (!viewer) {
         return { ok: false, error: "Entre na sua conta para remover a imagem." };
     }
-    if (kind !== "avatar" && kind !== "banner") {
+    if (!IMAGE_KINDS.includes(kind)) {
         return { ok: false, error: "Tipo de imagem inválido." };
     }
     try {

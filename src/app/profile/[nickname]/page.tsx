@@ -16,8 +16,8 @@ import { JsonLd } from "@/components/JsonLd/JsonLd";
 import { NickName } from "@/components/NickName/NickName";
 import { PostCard } from "@/components/PostCard/PostCard";
 import { Tag } from "@/components/Tag/Tag";
-import { likeStyleIconUrl, nickRewardIconUrl, profileThemeIconUrl } from "@/lib/badgeIcons";
-import { LIKE_STYLE_OPTIONS } from "@/lib/constants";
+import { badgeIconUrl, likeStyleIconUrl, nickRewardIconUrl, profileThemeIconUrl } from "@/lib/badgeIcons";
+import { BADGE_TIER_LABELS, LIKE_STYLE_OPTIONS } from "@/lib/constants";
 import { formatDate, formatNumber } from "@/lib/format";
 import { absoluteUrl, DEFAULT_OG_IMAGE } from "@/lib/seo";
 import { services } from "@/lib/services";
@@ -100,13 +100,14 @@ export default async function ProfilePage({ params }: ProfilePageProps) {
     const [submissions, totalBadges] = isOwner
         ? await Promise.all([services.posts.listMySubmissions(), services.profiles.listAllBadges().then((all) => all.filter(countsForCollection).length)])
         : [[], 0];
-    const sortedBadges = [...profile.badges].sort((a, b) => TIER_ORDER[a.tier] - TIER_ORDER[b.tier]);
+    const sortedBadges = [...profile.badges].filter((badge) => badge.tier !== "rare").sort((a, b) => TIER_ORDER[a.tier] - TIER_ORDER[b.tier]);
+    const rareBadges = profile.badges.filter((badge) => badge.tier === "rare");
     const rewards = unlockedRewards(profile);
 
     return (
         <section
             className="profile"
-            style={profileThemeStyle(profile.profileBg, profile.profilePanelBg)}
+            style={profileThemeStyle(profile.profileBg, profile.profilePanelBg, profile.profileBgImageUrl)}
         >
             <JsonLd
                 data={{
@@ -173,9 +174,27 @@ export default async function ProfilePage({ params }: ProfilePageProps) {
                         </div>
                         <div className="profile__identity">
                             <div className="profile__name-row">
-                                <h1 className="profile__name">
-                                    <NickName nickname={profile.nickname} color={profile.nickColor} paint={profile.nickPaint} role={profile.role} />
-                                </h1>
+                                <div className="profile__name-group">
+                                    <h1 className="profile__name">
+                                        <NickName nickname={profile.nickname} color={profile.nickColor} paint={profile.nickPaint} role={profile.role} />
+                                    </h1>
+                                    {rareBadges.map((badge) => {
+                                        const icon = badgeIconUrl(badge.id);
+                                        return (
+                                            <span key={badge.id} className="profile__rare-badge" data-tooltip={`${badge.name} · ${BADGE_TIER_LABELS[badge.tier]}`}>
+                                                {icon ? (
+                                                    // eslint-disable-next-line @next/next/no-img-element -- ícone WebP pequeno já otimizado
+                                                    <img className="profile__rare-badge-icon" src={icon} width={22} height={22} alt="" decoding="async" />
+                                                ) : (
+                                                    <Icon name="star" size={16} />
+                                                )}
+                                                <span className="visually-hidden">
+                                                    Insígnia {BADGE_TIER_LABELS[badge.tier].toLowerCase()}: {badge.name}. {badge.description}
+                                                </span>
+                                            </span>
+                                        );
+                                    })}
+                                </div>
                                 {isOwner && viewer && (
                                     <InlineEditor label="Editar cor do nick">
                                         <NickColorPicker viewer={viewer} />
@@ -187,6 +206,7 @@ export default async function ProfilePage({ params }: ProfilePageProps) {
                                             isUnlocked={viewer.rewards.profileBackground}
                                             background={profile.profileBg}
                                             panel={profile.profilePanelBg}
+                                            backgroundImage={profile.profileBgImageUrl}
                                             badgeCount={profile.badges.filter(countsForCollection).length}
                                             totalBadges={totalBadges}
                                         />

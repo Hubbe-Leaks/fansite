@@ -36,6 +36,22 @@
     background-image: var(--feed-sidebar-shine);
 }
 
+.feed__filters-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    min-height: 32px;
+}
+
+.feed__filters-title {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-bold);
+}
+
 .feed__categories {
     display: none;
 }

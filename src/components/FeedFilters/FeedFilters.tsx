@@ -1,10 +1,9 @@
 import type { ReactNode } from "react";
 import { FilterLink } from "@/components/FilterLink/FilterLink";
-import { Icon } from "@/components/Icon/Icon";
-import { PixelIcon } from "@/components/PixelIcon/PixelIcon";
-import { CATEGORY_IMAGES } from "@/lib/categoryImages";
+import { Icon, type IconName } from "@/components/Icon/Icon";
+import { SearchInput } from "./SearchInput";
 import { CATEGORIES, CATEGORY_LABELS } from "@/lib/constants";
-import { FEED_AUTHORS, FEED_SORTS, type FeedAuthor, type FeedSort } from "@/lib/feed";
+import { CATEGORY_LINE_ICONS, FEED_AUTHORS, FEED_SORTS, type FeedAuthor, type FeedSort } from "@/lib/feed";
 import type { PostCategory } from "@/types";
 import "./feed-filters.css";
 
@@ -81,7 +80,7 @@ export function FeedSortNav({ state }: FeedFilterProps) {
                                 href={buildFeedHref(state, { sort: sort.id })}
                                 aria-current={isActive ? "true" : undefined}
                             >
-                                <PixelIcon src={sort.image} size={20} />
+                                <Icon name={sort.icon} size={20} />
                                 {sort.label}
                             </FilterLink>
                         </li>
@@ -99,21 +98,14 @@ interface CategoryNavProps extends FeedFilterProps {
 /** Categorias do feed com a quantidade de publicações de cada uma. */
 export function CategoryNav({ state, counts }: CategoryNavProps) {
     const pollsActive = state.onlyPolls;
-    const items: { key: string; category?: PostCategory; label: string; image: string; count?: number; isPolls?: boolean }[] = [
-        { key: "all", label: "Tudo", image: CATEGORY_IMAGES.all, count: counts?.all },
-        ...CATEGORIES.map((category) => ({
-            key: category,
-            category,
-            label: CATEGORY_LABELS[category],
-            image: CATEGORY_IMAGES[category],
-            count: counts?.[category],
-        })),
+    const items: { key: string; category?: PostCategory; label: string; count?: number; isPolls?: boolean }[] = [
+        { key: "all", label: "Tudo", count: counts?.all },
+        ...CATEGORIES.map((category) => ({ key: category, category, label: CATEGORY_LABELS[category], count: counts?.[category] })),
     ];
     const otherIndex = items.findIndex((item) => item.category === "other");
     items.splice(otherIndex === -1 ? items.length : otherIndex, 0, {
         key: "polls",
         label: "Enquetes",
-        image: "/icons/feed/poll",
         count: counts?.polls,
         isPolls: true,
     });
@@ -131,11 +123,12 @@ export function CategoryNav({ state, counts }: CategoryNavProps) {
                                 href={href}
                                 aria-current={isActive ? "page" : undefined}
                             >
-                                <PixelIcon src={item.image} />
+                                <Icon name={CATEGORY_LINE_ICONS[item.key] ?? "tag"} size={20} className="category-nav__icon" />
                                 <span className="category-nav__label">{item.label}</span>
                                 {item.count !== undefined && (
                                     <span className={`category-nav__count${isActive ? " category-nav__count--active" : ""}`}>
-                                        ({item.count})<span className="visually-hidden"> publicações</span>
+                                        {item.count}
+                                        <span className="visually-hidden"> publicações</span>
                                     </span>
                                 )}
                             </FilterLink>
@@ -158,11 +151,11 @@ function toggleAuthor(authors: FeedAuthor[], author: FeedAuthor): FeedAuthor[] {
  */
 export function FeedAuthorNav({ state }: FeedFilterProps) {
     const options = [
-        { key: "all", label: "Todos", image: "/icons/feed/author-all", isChecked: state.authors.length === 0, authors: [] as FeedAuthor[] },
+        { key: "all", label: "Todos", icon: "people" as IconName, isChecked: state.authors.length === 0, authors: [] as FeedAuthor[] },
         ...FEED_AUTHORS.map((author) => ({
             key: author.id,
             label: author.label,
-            image: author.image,
+            icon: author.icon,
             isChecked: state.authors.includes(author.id),
             authors: toggleAuthor(state.authors, author.id),
         })),
@@ -180,7 +173,7 @@ export function FeedAuthorNav({ state }: FeedFilterProps) {
                             <span className={`feed-filters__checkbox${option.isChecked ? " feed-filters__checkbox--checked" : ""}`} aria-hidden="true">
                                 {option.isChecked && <Icon name="check" size={14} />}
                             </span>
-                            <PixelIcon src={option.image} size={24} />
+                            <Icon name={option.icon} size={18} className="feed-filters__option-icon" />
                             {option.label}
                             <span className="visually-hidden">{option.isChecked ? " (marcado)" : " (desmarcado)"}</span>
                         </FilterLink>
@@ -201,7 +194,7 @@ interface SearchBoxProps {
     hidden?: Record<string, string | undefined>;
 }
 
-/** Campo de busca (formulário GET, funciona sem JavaScript) com botão para limpar quando há termo buscado. */
+/** Campo de busca (formulário GET, funciona sem JavaScript) com "×" para apagar o texto. */
 export function SearchBox({ action, inputId, label, placeholder, search, clearHref, hidden = {} }: SearchBoxProps) {
     return (
         <form className="feed-search" role="search" action={action} method="get">
@@ -209,22 +202,8 @@ export function SearchBox({ action, inputId, label, placeholder, search, clearHr
                 <Icon name="search" size={20} className="feed-search__icon" />
                 <span className="visually-hidden">{label}</span>
             </label>
-            <input
-                id={inputId}
-                className="feed-search__input"
-                type="search"
-                name="q"
-                defaultValue={search}
-                placeholder={placeholder}
-                enterKeyHint="search"
-                autoComplete="off"
-            />
+            <SearchInput id={inputId} placeholder={placeholder} defaultValue={search} clearHref={clearHref} />
             {Object.entries(hidden).map(([name, value]) => value && <input key={name} type="hidden" name={name} value={value} />)}
-            {search && (
-                <FilterLink className="feed-search__clear" href={clearHref} aria-label="Limpar busca">
-                    <Icon name="close" size={16} />
-                </FilterLink>
-            )}
         </form>
     );
 }

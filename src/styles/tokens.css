@@ -57,6 +57,7 @@
     --color-feed-card: var(--color-header-bg);
     --color-feed-sidebar: var(--color-header-bg);
     --feed-sidebar-shine: none;
+    --color-profile-panel: var(--color-feed-card);
     --color-glass-bg: rgb(18 18 18 / 88%);
     --color-glass-border: rgb(255 255 255 / 12%);
     --color-glass-shine: rgb(255 255 255 / 6%);
@@ -153,6 +154,58 @@
     --color-glass-tint: rgb(18 104 175 / 7%);
 
     color-scheme: light;
+}
+
+[data-contrast="high"] {
+    --color-bg: #000000;
+    --color-page-black: #000000;
+    --color-surface: #000000;
+    --color-surface-raised: #000000;
+    --color-header-bg: #000000;
+    --color-feed-wall: #000000;
+    --color-feed-card: #000000;
+    --color-feed-sidebar: #000000;
+    --feed-sidebar-shine: none;
+    --color-profile-panel: #000000;
+    --color-glass-bg: #000000;
+    --color-glass-border: var(--color-white);
+    --color-glass-shine: transparent;
+    --color-glass-tint: transparent;
+    --color-tile-bg: #000000;
+    --color-banner-bg: #000000;
+    --color-feed-banner-bg: #000000;
+    --gradient-banner: linear-gradient(#000000, #000000);
+    --gradient-banner-line: linear-gradient(var(--color-white), var(--color-white));
+    --gradient-divider: linear-gradient(var(--color-white), var(--color-white));
+    --color-text: var(--color-white);
+    --color-text-muted: var(--color-white);
+    --color-text-hover: #ffd23f;
+    --color-divider: var(--color-white);
+    --color-border-input: var(--color-white);
+    --color-gray: var(--color-white);
+    --color-accent: #ffd23f;
+    --color-accent-hover: #ffe58a;
+    --color-selected: #ffd23f;
+    --color-link: #ffd23f;
+    --color-focus: #ffd23f;
+    --color-secondary-text: #ffd23f;
+    --color-success-text: #7dffb8;
+    --color-danger-text: #ffb3b3;
+    --color-like: #ff8a8a;
+    --color-nick-special: #e2d1ff;
+    --color-inverse-bg: var(--color-white);
+    --color-inverse-text: #000000;
+    --color-overlay: rgb(0 0 0 / 92%);
+    --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23FFFFFF' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+    --shadow-raised: none;
+    --shadow-tile: none;
+    --pixel-icon-filter: none;
+
+    color-scheme: dark;
+}
+
+[data-grayscale="on"] {
+    filter: grayscale(1);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -2,11 +2,13 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { cookies } from "next/headers";
 import type { ReactNode } from "react";
+import { AccessibilityDock } from "@/components/AccessibilityDock/AccessibilityDock";
 import { FocusModality } from "@/components/FocusModality/FocusModality";
 import { SiteFooter } from "@/components/SiteFooter/SiteFooter";
 import { ToastProvider } from "@/components/Toast/ToastProvider";
 import { SiteHeader } from "@/components/SiteHeader/SiteHeader";
 import { SuspensionBanner } from "@/components/SuspensionBanner/SuspensionBanner";
+import { parseAccessibilityPrefs } from "@/lib/accessibility";
 import { SITE_DESCRIPTION, SITE_NAME } from "@/lib/constants";
 import { siteUrl } from "@/lib/seo";
 import { services } from "@/lib/services";
@@ -80,9 +82,16 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     const unreadNotifications = viewer ? await services.notifications.unreadCount() : 0;
     const theme = parseTheme(cookieStore.get(THEME_COOKIE)?.value);
     const language = parseLanguage(cookieStore.get(TRANSLATE_COOKIE)?.value);
+    const accessibility = parseAccessibilityPrefs((name) => cookieStore.get(name)?.value);
 
     return (
-        <html lang="pt-BR" className={`${ubuntu.variable} ${ubuntuItalic.variable}`} data-theme={theme}>
+        <html
+            lang="pt-BR"
+            className={`${ubuntu.variable} ${ubuntuItalic.variable}`}
+            data-theme={theme}
+            data-contrast={accessibility.highContrast ? "high" : undefined}
+            data-grayscale={accessibility.grayscale ? "on" : undefined}
+        >
             <body>
                 <ToastProvider>
                     <FocusModality />
@@ -95,6 +104,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
                         {children}
                     </main>
                     <SiteFooter />
+                    <AccessibilityDock initialPrefs={accessibility} />
                 </ToastProvider>
             </body>
         </html>

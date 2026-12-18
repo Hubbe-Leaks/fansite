@@ -48,8 +48,9 @@ type Client = Awaited<ReturnType<typeof createSupabaseServerClient>>;
 const POST_COLUMNS =
     "id, slug, title, body, category, is_anonymous, is_leak, is_pinned, teaser_until, reply_to_id, published_at, author_id, author_nickname, author_nick_color, author_nick_color_from, author_nick_color_to, author_avatar_path, author_role, author_deleted, like_count, comment_count, update_count, quote_of_id, repost_count, reposted_at, reposted_by, activity_at";
 const PROFILE_COLUMNS =
-    "id, nickname, nick_color, nick_color_from, nick_color_to, avatar_path, banner_path, like_style, role, created_at, hubbe_nickname, hubbe_motto, hubbe_verified, is_suspended, profile_bg, profile_panel_bg";
+    "id, nickname, nick_color, nick_color_from, nick_color_to, avatar_path, banner_path, like_style, role, created_at, hubbe_nickname, hubbe_motto, hubbe_verified, is_suspended, profile_bg, profile_panel_bg, profile_bg_path";
 const FEED_LIMIT = 50;
+const PROFILE_IMAGE_COLUMNS = { avatar: "avatar_path", banner: "banner_path", background: "profile_bg_path" } as const;
 const TRENDING_FETCH_LIMIT = 100;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -653,6 +654,7 @@ export const supabaseServices: Services = {
                 isSuspended: Boolean(row.is_suspended),
                 profileBg: row.profile_bg ?? null,
                 profilePanelBg: row.profile_panel_bg ?? null,
+                profileBgImageUrl: storageUrl("profile-media", row.profile_bg_path),
             } satisfies Profile;
         },
         async listAllBadges() {
@@ -702,8 +704,8 @@ export const supabaseServices: Services = {
                 throw new Error("Você só pode alterar o próprio perfil.");
             }
             const supabase = await createSupabaseServerClient();
-            const column = kind === "avatar" ? "avatar_path" : "banner_path";
-            const { data: current } = await supabase.from("profiles").select("avatar_path, banner_path").eq("id", user.id).single();
+            const column = PROFILE_IMAGE_COLUMNS[kind];
+            const { data: current } = await supabase.from("profiles").select("avatar_path, banner_path, profile_bg_path").eq("id", user.id).single();
             const oldPath = current?.[column] ?? null;
             const admin = createSupabaseAdminClient();
 
@@ -717,7 +719,7 @@ export const supabaseServices: Services = {
                     throw new Error("Não foi possível salvar a imagem agora.");
                 }
             }
-            const changes = kind === "avatar" ? { avatar_path: newPath } : { banner_path: newPath };
+            const changes = { [column]: newPath } as { avatar_path?: string | null; banner_path?: string | null; profile_bg_path?: string | null };
             const { error } = await supabase.from("profiles").update(changes).eq("id", user.id);
             if (error) {
                 if (newPath) {

@@ -1,18 +1,31 @@
+import type { IconName } from "@/components/Icon/Icon";
 import type { Post } from "@/types";
 
 export type FeedSort = "recent" | "trending" | "pinned";
 export type FeedAuthor = "team" | "anonymous";
 
-export const FEED_SORTS: { id: FeedSort; label: string; image: string }[] = [
-    { id: "recent", label: "Recentes", image: "/icons/feed/recent" },
-    { id: "trending", label: "Em alta", image: "/icons/feed/trending" },
-    { id: "pinned", label: "Destaques", image: "/icons/feed/pinned" },
+export const FEED_SORTS: { id: FeedSort; label: string; icon: IconName }[] = [
+    { id: "recent", label: "Recentes", icon: "clock" },
+    { id: "trending", label: "Em alta", icon: "flame" },
+    { id: "pinned", label: "Destaques", icon: "pin" },
 ];
 
-export const FEED_AUTHORS: { id: FeedAuthor; label: string; image: string }[] = [
-    { id: "team", label: "Apenas Equipe", image: "/icons/feed/author-team" },
-    { id: "anonymous", label: "Anônimos", image: "/icons/feed/author-anonymous" },
+export const FEED_AUTHORS: { id: FeedAuthor; label: string; icon: IconName }[] = [
+    { id: "team", label: "Apenas Equipe", icon: "shield" },
+    { id: "anonymous", label: "Anônimos", icon: "mask" },
 ];
+
+/** Ícones de linha das categorias no filtro do feed (estilo minimalista). */
+export const CATEGORY_LINE_ICONS: Record<string, IconName> = {
+    all: "grid",
+    event: "trophy",
+    controversy: "comment",
+    bug: "bug",
+    rare: "sofa",
+    featured_room: "door",
+    polls: "poll",
+    other: "tag",
+};
 
 /** Lê ?sort= da URL; valor desconhecido vira "recent". */
 export function parseFeedSort(value: string | undefined): FeedSort {

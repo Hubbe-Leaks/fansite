@@ -4,19 +4,23 @@ const supabaseOrigin = process.env.SUPABASE_URL ? new URL(process.env.SUPABASE_U
 const isDev = process.env.NODE_ENV === "development";
 
 const googleTranslate = "https://translate.google.com https://translate.googleapis.com https://translate-pa.googleapis.com https://www.gstatic.com";
+const vlibras = "https://vlibras.gov.br https://*.vlibras.gov.br https://cdn.jsdelivr.net/gh/spbgovbr-vlibras/";
 
 /**
- * Política de segurança do conteúdo: só carrega script, estilo, imagem e conexão do próprio site, imagens do Storage
- * e o Google Tradutor (que só é baixado quando a pessoa escolhe PT-PT ou EN no cabeçalho).
+ * Política de segurança do conteúdo: só carrega script, estilo, imagem e conexão do próprio site, imagens do Storage,
+ * o Google Tradutor (que só é baixado quando a pessoa escolhe PT-PT ou EN no cabeçalho) e o VLibras (baixado só quando
+ * a pessoa abre Libras no botão de acessibilidade; o gov.br redireciona os arquivos para o repositório oficial no jsDelivr,
+ * liberado só nesse caminho, e o avatar 3D roda num iframe do próprio VLibras).
  */
 function contentSecurityPolicy(): string {
     return [
         "default-src 'self'",
-        `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} ${googleTranslate}`,
-        `style-src 'self' 'unsafe-inline' ${googleTranslate}`,
-        `img-src 'self' data: blob: ${supabaseOrigin} ${googleTranslate} https://www.google.com`.trim(),
-        "font-src 'self' data:",
-        `connect-src 'self' ${googleTranslate}`,
+        `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} ${googleTranslate} ${vlibras}`,
+        `style-src 'self' 'unsafe-inline' ${googleTranslate} ${vlibras}`,
+        `img-src 'self' data: blob: ${supabaseOrigin} ${googleTranslate} https://www.google.com ${vlibras}`,
+        `font-src 'self' data: ${vlibras}`,
+        `connect-src 'self' ${googleTranslate} ${vlibras}`,
+        `frame-src ${vlibras}`,
         "object-src 'none'",
         "base-uri 'self'",
         "form-action 'self'",

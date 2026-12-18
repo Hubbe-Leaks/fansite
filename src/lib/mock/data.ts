@@ -377,6 +377,7 @@ export const mockProfiles: Profile[] = [
         isSuspended: false,
         profileBg: null,
         profilePanelBg: null,
+        profileBgImageUrl: null,
     }),
     profileOf(mockAuthors.duda, {
         rewards: NO_REWARDS,
@@ -388,6 +389,7 @@ export const mockProfiles: Profile[] = [
         isSuspended: false,
         profileBg: null,
         profilePanelBg: null,
+        profileBgImageUrl: null,
     }),
     profileOf(mockAuthors.rafa, {
         rewards: { solidColor: true, glowColor: false, gradientColor: false, profileBackground: false },
@@ -399,6 +401,7 @@ export const mockProfiles: Profile[] = [
         isSuspended: false,
         profileBg: null,
         profilePanelBg: null,
+        profileBgImageUrl: null,
     }),
     profileOf(mockAuthors.bia, {
         rewards: NO_REWARDS,
@@ -410,6 +413,7 @@ export const mockProfiles: Profile[] = [
         isSuspended: false,
         profileBg: null,
         profilePanelBg: null,
+        profileBgImageUrl: null,
     }),
     profileOf(mockAuthors.lucas, {
         rewards: NO_REWARDS,
@@ -421,6 +425,7 @@ export const mockProfiles: Profile[] = [
         isSuspended: false,
         profileBg: null,
         profilePanelBg: null,
+        profileBgImageUrl: null,
     }),
     profileOf(mockAuthors.mari, {
         rewards: { solidColor: true, glowColor: false, gradientColor: false, profileBackground: false },
@@ -432,6 +437,7 @@ export const mockProfiles: Profile[] = [
         isSuspended: false,
         profileBg: null,
         profilePanelBg: null,
+        profileBgImageUrl: null,
     }),
     profileOf(mockAuthors.nina, {
         rewards: { solidColor: true, glowColor: true, gradientColor: false, profileBackground: false },
@@ -443,6 +449,7 @@ export const mockProfiles: Profile[] = [
         isSuspended: false,
         profileBg: null,
         profilePanelBg: null,
+        profileBgImageUrl: null,
     }),
     profileOf(mockAuthors.lenda, {
         rewards: { solidColor: true, glowColor: true, gradientColor: true, profileBackground: false },
@@ -465,6 +472,7 @@ export const mockProfiles: Profile[] = [
         isSuspended: false,
         profileBg: null,
         profilePanelBg: null,
+        profileBgImageUrl: null,
     }),
 ];
 
