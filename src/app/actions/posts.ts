@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { parsePollOptions } from "@/lib/poll";
 import { CATEGORIES, MAX_IMAGE_SIZE_MB, MAX_IMAGES_PER_POST } from "@/lib/constants";
 import { toSafeWebp, type ProcessedImage } from "@/lib/images";
@@ -7,6 +8,7 @@ import { suspensionMessage } from "@/lib/sanctions";
 import { services } from "@/lib/services";
 import type { PostCategory, SubmitResult } from "@/types";
 
+/** Envia a publicação com perfil: de membro vai para a fila; da equipe (editor ou admin) vai direto ao ar. */
 export async function submitProfilePost(formData: FormData): Promise<SubmitResult> {
     const viewer = await services.auth.getViewer();
     if (!viewer) {
@@ -55,10 +57,22 @@ export async function submitProfilePost(formData: FormData): Promise<SubmitResul
         return { ok: false, error: poll.error };
     }
 
+    const isStaff = viewer.role === "editor" || viewer.role === "admin";
     try {
-        await services.interactions.submitProfilePost({ body, category, replyToId, quoteOfId, pollOptions: poll.options, images: processed });
+        const result = await services.interactions.submitProfilePost({
+            body,
+            category,
+            replyToId,
+            quoteOfId,
+            pollOptions: poll.options,
+            images: processed,
+            publishDirectly: isStaff,
+        });
+        if (result.isPublished) {
+            revalidatePath("/", "layout");
+        }
+        return { ok: true, slug: result.slug, isPublished: result.isPublished };
     } catch (error) {
         return { ok: false, error: error instanceof Error ? error.message : "Não foi possível enviar agora." };
     }
-    return { ok: true };
 }

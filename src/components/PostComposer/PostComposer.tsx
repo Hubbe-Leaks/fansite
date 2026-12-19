@@ -30,7 +30,7 @@ interface SelectedImage {
     previewUrl: string;
 }
 
-type Outcome = { kind: "profile"; nickname: string } | { kind: "anonymous"; trackingCode: string };
+type Outcome = { kind: "profile"; nickname: string } | { kind: "anonymous"; trackingCode: string } | { kind: "published"; slug: string };
 
 const POST_MAX_LENGTH = 2000;
 
@@ -61,7 +61,9 @@ export function PostComposer({ viewer, replyTo = null, quoteOf = null }: PostCom
     const toast = useToast();
 
     function announce(outcome: Outcome) {
-        if (outcome.kind === "anonymous") {
+        if (outcome.kind === "published") {
+            toast({ title: "Publicado!", message: <SuccessMessage outcome={outcome} />, duration: 8000 });
+        } else if (outcome.kind === "anonymous") {
             toast({ title: "Recebemos sua publicação!", message: <SuccessMessage outcome={outcome} />, duration: null, autoFocus: true });
         } else {
             toast({ title: "Recebemos sua publicação!", message: <SuccessMessage outcome={outcome} />, duration: 8000 });
@@ -103,8 +105,21 @@ function CharacterCounter({ id, length, max }: { id: string; length: number; max
     );
 }
 
-/** Texto do aviso de publicação enviada: com perfil, onde acompanhar; anônima, o código que não dá para recuperar. */
+/**
+ * Texto do aviso de publicação enviada: da equipe, o link do post que já está no ar; com perfil, onde acompanhar;
+ * anônima, o código que não dá para recuperar.
+ */
 function SuccessMessage({ outcome }: { outcome: Outcome }) {
+    if (outcome.kind === "published") {
+        return (
+            <p className="post-composer__success-text">
+                Como você é da equipe, ela já está no feed.{" "}
+                <Link className="post-composer__success-link" href={`/post/${encodeURIComponent(outcome.slug)}`}>
+                    Ver publicação
+                </Link>
+            </p>
+        );
+    }
     if (outcome.kind === "anonymous") {
         return (
             <>
@@ -337,7 +352,9 @@ function ComposerForm({ viewer, replyTo, quoteOf, onSubmitted }: ComposerFormPro
                     setErrors({ form: result.error ?? "Não foi possível enviar. Tente de novo." });
                     return;
                 }
-                onSubmitted({ kind: "profile", nickname: viewer?.nickname ?? "" });
+                onSubmitted(
+                    result.isPublished && result.slug ? { kind: "published", slug: result.slug } : { kind: "profile", nickname: viewer?.nickname ?? "" },
+                );
             }
         } catch {
             setErrors({ form: "Sem conexão com o servidor. Confira sua internet e tente de novo." });

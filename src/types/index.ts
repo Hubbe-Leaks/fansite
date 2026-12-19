@@ -244,6 +244,8 @@ export interface NewPostInput {
 export interface SubmitResult {
     ok: boolean;
     trackingCode?: string;
+    slug?: string;
+    isPublished?: boolean;
     error?: string;
 }
 

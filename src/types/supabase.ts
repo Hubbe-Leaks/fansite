@@ -923,6 +923,9 @@ isOneToOne: false
 "moderation_label":
 { Args: { "p_post": Omit<Database["public"]['Tables']["posts"]['Row'], Database["public"]['Tables']["posts"]['ComputedFields']> }; Returns: string
                            },
+"publish_staff_post":
+{ Args: { "p_post": string }; Returns: string
+                           },
 "register_activity":
 { Args: { "p_user": string }; Returns: undefined
                            },

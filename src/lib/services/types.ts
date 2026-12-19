@@ -137,7 +137,8 @@ export interface InteractionService {
         quoteOfId: string | null;
         pollOptions: string[];
         images: ProcessedImage[];
-    }): Promise<void>;
+        publishDirectly: boolean;
+    }): Promise<{ slug: string; isPublished: boolean }>;
     /** Vota numa opção (troca o voto se já votou) ou tira o voto (optionId null). */
     votePoll(postId: string, optionId: string | null): Promise<void>;
     /** Repostar (true) ou desfazer o repost (false). Não cria publicação nova. */

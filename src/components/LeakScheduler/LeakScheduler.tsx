@@ -14,9 +14,10 @@ export function LeakScheduler() {
     const uid = useId();
     const [hasTeaser, setHasTeaser] = useState(false);
     const [hasCalendarDate, setHasCalendarDate] = useState(true);
+    const [isScheduled, setIsScheduled] = useState(false);
     const [errors, setErrors] = useState<Record<string, string>>({});
     const [message, setMessage] = useState<{ text: string; slug?: string; isError?: boolean } | null>(null);
-    const [isSaving, startSaving] = useTransition();
+    const [isPublishing, startPublishing] = useTransition();
 
     function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -63,10 +64,10 @@ export function LeakScheduler() {
             data.delete("calendarDate");
             data.delete("calendarType");
         }
-        startSaving(async () => {
+        startPublishing(async () => {
             const result = await createLeakPost(data);
             if (!result.ok) {
-                setMessage({ text: result.error ?? "Não foi possível salvar.", isError: true });
+                setMessage({ text: result.error ?? "Não foi possível publicar.", isError: true });
                 return;
             }
             setMessage({
@@ -75,11 +76,22 @@ export function LeakScheduler() {
             });
             form.reset();
             setHasTeaser(false);
+            setIsScheduled(false);
         });
     }
 
     return (
-        <form className="leak-scheduler" onSubmit={handleSubmit} noValidate>
+        <form
+            className="leak-scheduler"
+            onSubmit={handleSubmit}
+            onChange={(event) => {
+                const target = event.target;
+                if (target instanceof HTMLInputElement && target.name === "publishAt") {
+                    setIsScheduled(Boolean(target.value));
+                }
+            }}
+            noValidate
+        >
             <TextField label="Manchete" name="title" required maxLength={120} error={errors.title} />
 
             <div className="leak-scheduler__field">
@@ -178,8 +190,8 @@ export function LeakScheduler() {
             )}
 
             <div className="leak-scheduler__actions" aria-live="polite">
-                <Button type="submit" variant="primary" isLoading={isSaving}>
-                    Salvar leak
+                <Button type="submit" variant="primary" isLoading={isPublishing}>
+                    {isScheduled ? "Agendar leak" : "Publicar leak"}
                 </Button>
                 {message && (
                     <p className={message.isError ? "leak-scheduler__error" : "leak-scheduler__success"} role={message.isError ? "alert" : "status"}>

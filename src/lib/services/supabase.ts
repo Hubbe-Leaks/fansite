@@ -519,7 +519,7 @@ export const supabaseServices: Services = {
                 throw friendlyError(error, "Não foi possível enviar a denúncia agora.");
             }
         },
-        async submitProfilePost({ body, category, replyToId, quoteOfId, pollOptions, images }) {
+        async submitProfilePost({ body, category, replyToId, quoteOfId, pollOptions, images, publishDirectly }) {
             const user = await requireUser();
             const supabase = await createSupabaseServerClient();
 
@@ -540,7 +540,7 @@ export const supabaseServices: Services = {
             const { data: post, error } = await supabase
                 .from("posts")
                 .insert({ slug, body: body.slice(0, 2000), category, is_anonymous: false, author_id: user.id, status: "new", reply_to_id: replyTo, quote_of_id: quoteOf })
-                .select("id")
+                .select("id, slug")
                 .single();
             if (error || !post) {
                 throw friendlyError(error ?? { message: "sem retorno" }, "Não foi possível enviar a publicação agora.");
@@ -554,8 +554,19 @@ export const supabaseServices: Services = {
                     throw friendlyError(pollError, "Não foi possível salvar a enquete. Tente de novo.");
                 }
             }
+            const publish = async () => {
+                if (!publishDirectly) {
+                    return { slug: post.slug, isPublished: false };
+                }
+                const { error: publishError } = await supabase.rpc("publish_staff_post", { p_post: post.id });
+                if (publishError) {
+                    console.error("[posts] staff direct publish", publishError);
+                    return { slug: post.slug, isPublished: false };
+                }
+                return { slug: post.slug, isPublished: true };
+            };
             if (images.length === 0) {
-                return;
+                return publish();
             }
 
             const admin = createSupabaseAdminClient();
@@ -592,6 +603,7 @@ export const supabaseServices: Services = {
                 console.error("[storage] post images", failure);
                 throw new Error("Não foi possível enviar as imagens agora. Tente de novo.");
             }
+            return publish();
         },
     },
     calendar: {

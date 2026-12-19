@@ -180,7 +180,9 @@ export const mockServices: Services = {
         async addComment() {},
         async reportComment() {},
         async reportPost() {},
-        async submitProfilePost() {},
+        async submitProfilePost({ publishDirectly }) {
+            return { slug: "publicacao-mock", isPublished: publishDirectly };
+        },
     },
     moderation: {
         async listQueue() {
