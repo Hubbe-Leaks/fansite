@@ -91,6 +91,25 @@ export async function saveProfileTheme(background: string | null, panel: string 
     return { ok: true };
 }
 
+/** Salva a ordem dos emblemas do próprio perfil; aceita só ids de emblema válidos, sem repetir. */
+export async function saveBadgeOrder(badgeIds: string[]): Promise<SaveNickResult> {
+    const viewer = await services.auth.getViewer();
+    if (!viewer) {
+        return { ok: false, error: "Entre na sua conta para organizar os emblemas." };
+    }
+    const ids = Array.isArray(badgeIds) ? badgeIds.map(String) : [];
+    if (ids.length > 100 || new Set(ids).size !== ids.length || ids.some((id) => !/^[a-z0-9_-]{1,40}$/.test(id))) {
+        return { ok: false, error: "Lista de emblemas inválida." };
+    }
+    try {
+        await services.profiles.updateBadgeOrder(viewer.id, ids);
+    } catch (error) {
+        return { ok: false, error: error instanceof Error ? error.message : "Não foi possível salvar a ordem agora." };
+    }
+    revalidatePath("/profile/[nickname]", "page");
+    return { ok: true };
+}
+
 const IMAGE_SIZES: Record<ProfileImageKind, { width: number; height: number; fit: "cover" | "inside" }> = {
     avatar: { width: 320, height: 320, fit: "cover" },
     banner: { width: 1500, height: 500, fit: "cover" },

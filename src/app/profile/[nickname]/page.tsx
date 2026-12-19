@@ -21,7 +21,7 @@ import { BADGE_TIER_LABELS, LIKE_STYLE_OPTIONS } from "@/lib/constants";
 import { formatDate, formatNumber } from "@/lib/format";
 import { absoluteUrl, DEFAULT_OG_IMAGE } from "@/lib/seo";
 import { services } from "@/lib/services";
-import type { BadgeTier, Profile } from "@/types";
+import type { Badge, BadgeTier, Profile } from "@/types";
 import "./profile.css";
 
 const TIER_ORDER: Record<BadgeTier, number> = { rare: 0, gold: 1, silver: 2, bronze: 3 };
@@ -88,6 +88,16 @@ export async function generateMetadata({ params }: ProfilePageProps): Promise<Me
     };
 }
 
+/** Ordena os emblemas: primeiro os que a dona posicionou (1, 2, 3…), depois os demais por nível. */
+function compareBadges(a: Badge, b: Badge): number {
+    const orderA = a.displayOrder ?? Number.POSITIVE_INFINITY;
+    const orderB = b.displayOrder ?? Number.POSITIVE_INFINITY;
+    if (orderA !== orderB) {
+        return orderA - orderB;
+    }
+    return TIER_ORDER[a.tier] - TIER_ORDER[b.tier];
+}
+
 export default async function ProfilePage({ params }: ProfilePageProps) {
     const { nickname } = await params;
     const profile = await services.profiles.getByNickname(decodeURIComponent(nickname));
@@ -100,7 +110,7 @@ export default async function ProfilePage({ params }: ProfilePageProps) {
     const [submissions, totalBadges] = isOwner
         ? await Promise.all([services.posts.listMySubmissions(), services.profiles.listAllBadges().then((all) => all.filter(countsForCollection).length)])
         : [[], 0];
-    const sortedBadges = [...profile.badges].filter((badge) => badge.tier !== "rare").sort((a, b) => TIER_ORDER[a.tier] - TIER_ORDER[b.tier]);
+    const sortedBadges = [...profile.badges].filter((badge) => badge.tier !== "rare").sort(compareBadges);
     const rareBadges = profile.badges.filter((badge) => badge.tier === "rare");
     const rewards = unlockedRewards(profile);
 
@@ -237,7 +247,7 @@ export default async function ProfilePage({ params }: ProfilePageProps) {
                             <h2 className="visually-hidden">
                                 Insígnias ({formatNumber(profile.badges.length)})
                             </h2>
-                            <BadgeShowcase badges={sortedBadges} label={`Insígnias de @${profile.nickname}`} align="end" />
+                            <BadgeShowcase badges={sortedBadges} label={`Insígnias de @${profile.nickname}`} align="end" canReorder={isOwner} />
                         </div>
                     </div>
                 </header>

@@ -144,6 +144,15 @@ export const mockServices: Services = {
                 profile.profilePanelBg = theme.panel;
             }
         },
+        async updateBadgeOrder(userId, badgeIds) {
+            const profile = mockProfiles.find((item) => item.id === userId);
+            if (profile) {
+                profile.badges = profile.badges.map((badge) => {
+                    const index = badgeIds.indexOf(badge.id);
+                    return { ...badge, displayOrder: index === -1 ? null : index + 1 };
+                });
+            }
+        },
         async updateLikeStyle(userId, style) {
             const profile = mockProfiles.find((item) => item.id === userId);
             if (profile) {

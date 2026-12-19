@@ -102,6 +102,8 @@ export interface Badge {
     name: string;
     description: string;
     tier: BadgeTier;
+    /** Posição escolhida pela dona do perfil (1 = primeiro); null = ordem padrão por nível. */
+    displayOrder?: number | null;
 }
 
 export interface Profile {

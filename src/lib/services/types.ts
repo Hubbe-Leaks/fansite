@@ -78,6 +78,8 @@ export interface ProfileService {
     updateLikeStyle(userId: string, style: LikeStyle): Promise<void>;
     /** Tema do perfil (recompensa suprema): fundo da página e cor dos blocos (#rrggbb ou null = padrão). Conferido no banco. */
     updateProfileTheme(userId: string, theme: { background: string | null; panel: string | null }): Promise<void>;
+    /** Salva a ordem dos emblemas no perfil (ids na ordem desejada). */
+    updateBadgeOrder(userId: string, badgeIds: string[]): Promise<void>;
     /**
      * Grava a foto ou o banner já processados (WebP, sem EXIF) e devolve a URL pública.
      * `null` remove a imagem. No Supabase: bucket `profile-media` (veja docs/backend.md).

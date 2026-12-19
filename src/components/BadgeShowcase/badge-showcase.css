@@ -14,12 +14,118 @@
     .badge-showcase__grid--end {
         justify-content: flex-end;
     }
+
+    .badge-showcase__toolbar--end {
+        justify-content: flex-end;
+    }
+}
+
+.badge-showcase__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+}
+
+.badge-showcase__hint {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+}
+
+.badge-showcase__actions {
+    display: flex;
+    gap: var(--space-2);
+}
+
+.badge-showcase__error {
+    color: var(--color-danger-text);
+    font-size: var(--font-size-sm);
+}
+
+.badge-showcase__grid--editing {
+    gap: var(--space-2);
 }
 
 .badge-showcase__item {
     position: relative;
     display: flex;
     justify-content: center;
+}
+
+.badge-showcase__item--editing {
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-1);
+    border: var(--border-width) dashed var(--color-divider);
+    border-radius: var(--radius);
+}
+
+.badge-showcase__item--dragging {
+    border-color: var(--color-selected);
+    opacity: 0.6;
+}
+
+.badge-showcase__slot--editing {
+    position: relative;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+}
+
+.badge-showcase__slot--editing:active {
+    cursor: grabbing;
+}
+
+.badge-showcase__position {
+    position: absolute;
+    top: -4px;
+    left: -4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: var(--radius);
+    background-color: var(--color-primary);
+    color: var(--color-on-primary);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-bold);
+    line-height: 1;
+}
+
+.badge-showcase__move {
+    display: flex;
+    gap: var(--space-1);
+}
+
+.badge-showcase__move-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-small);
+    background-color: transparent;
+    color: var(--color-text);
+    cursor: pointer;
+    transition: color var(--transition-hover);
+}
+
+.badge-showcase__move-button:hover {
+    color: var(--color-text-hover);
+}
+
+.badge-showcase__move-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.35;
+}
+
+.badge-showcase__move-icon--back {
+    transform: rotate(180deg);
 }
 
 .badge-showcase__slot {

@@ -1,5 +1,6 @@
 "use client";
 
+import { LIKE_HEART_URL } from "@/lib/badgeIcons";
 import Link from "next/link";
 import { useEffect, useRef, useState, useTransition, type ReactNode, type Ref } from "react";
 import type { SuperLikeResult } from "@/app/actions/interactions";
@@ -33,6 +34,14 @@ interface LikeState {
 
 // Com as super curtidas desligadas, uma super antiga aparece como curtida comum (sem selo, cor nem explosão).
 const isSuper = (style: LikeStyle | undefined): style is SuperStyle => SUPER_LIKES_ENABLED && Boolean(style) && style !== "default";
+
+/** Coração da curtida normal (emblema do Habbo): cinza enquanto não curtiu, vermelho depois de curtir. */
+function LikeHeart({ isLiked }: { isLiked: boolean }) {
+    return (
+        // eslint-disable-next-line @next/next/no-img-element -- emblema pequeno já otimizado em WebP
+        <img className={isLiked ? "like-button__heart like-button__heart--liked" : "like-button__heart"} src={LIKE_HEART_URL} width={20} height={20} alt="" />
+    );
+}
 
 export function LikeButton({
     count,
@@ -108,7 +117,7 @@ export function LikeButton({
                     onMouseEnter={replay}
                 >
                     <span className="like-button__icon">
-                        <Icon name="heart" />
+                        <LikeHeart isLiked={false} />
                         {hasSuperLast && burstKey > 0 && <LikeBurst key={burstKey} style={lastStyle} />}
                     </span>
                     <span>{formatNumber(count)}</span>
@@ -191,7 +200,7 @@ export function LikeButton({
                 onMouseEnter={replay}
             >
                 <span className="like-button__icon">
-                    <Icon name="heart" filled={state.liked} />
+                    <LikeHeart isLiked={state.liked} />
                     {hasSuperLast && burstKey > 0 && <LikeBurst key={burstKey} style={lastStyle} />}
                 </span>
                 <span aria-hidden="true">{formatNumber(state.count)}</span>

@@ -22,7 +22,6 @@
 
 .mobile-menu__toggle--open {
     color: var(--color-selected);
-    background-color: var(--color-surface-raised);
 }
 
 .mobile-menu__panel {
@@ -75,7 +74,6 @@
     gap: var(--space-3);
     min-height: var(--touch-target);
     padding: 0 var(--space-3);
-    border-left: 3px solid transparent;
     border-radius: var(--radius-small);
     color: var(--color-text);
     font-weight: var(--font-weight-bold);
@@ -88,11 +86,12 @@
 }
 
 .mobile-menu__link--active {
-    border-left-color: var(--color-selected);
-    background-color: var(--color-surface);
     color: var(--color-selected);
 }
 
+.mobile-menu__link--active:hover {
+    color: var(--color-selected);
+}
 
 @media (min-width: 768px) {
     .mobile-menu__content {

@@ -711,14 +711,14 @@ isOneToOne: false
                   ]
                 },"user_badges": {
                   Row: {
-                    "badge_id": string,"earned_at": string,"revoked_at": string | null,"user_id": string
+                    "badge_id": string,"display_order": number | null,"earned_at": string,"revoked_at": string | null,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "badge_id": string,"earned_at"?: string,"revoked_at"?: string | null,"user_id": string
+                    "badge_id": string,"display_order"?: number | null,"earned_at"?: string,"revoked_at"?: string | null,"user_id": string
                   }
                   Update: {
-                    "badge_id"?: string,"earned_at"?: string,"revoked_at"?: string | null,"user_id"?: string
+                    "badge_id"?: string,"display_order"?: number | null,"earned_at"?: string,"revoked_at"?: string | null,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -972,6 +972,9 @@ isOneToOne: false
         isOneToOne: false
         isSetofReturn: true
       } },
+"set_badge_order":
+{ Args: { "p_badges": (string)[] }; Returns: undefined
+                           },
 "set_member_role":
 { Args: { "p_profile_id": string,"p_role": Database["public"]['Enums']["user_role"] }; Returns: undefined
                            },

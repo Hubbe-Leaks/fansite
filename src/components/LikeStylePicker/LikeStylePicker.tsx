@@ -1,5 +1,6 @@
 "use client";
 
+import { LIKE_HEART_URL } from "@/lib/badgeIcons";
 import { useId, useState, useTransition } from "react";
 import { saveLikeStyle } from "@/app/actions/profile";
 import { Button } from "@/components/Button/Button";
@@ -50,7 +51,8 @@ export function LikeStylePicker({ current, badgeCount }: LikeStylePickerProps) {
                                 onChange={() => setStyle(option.value)}
                             />
                             {option.value === "default" ? (
-                                <Icon name="heart" size={20} className="like-style-picker__icon like-style-picker__icon--default" />
+                                // eslint-disable-next-line @next/next/no-img-element -- emblema pequeno já otimizado em WebP
+                                <img className="like-style-picker__icon" src={LIKE_HEART_URL} width={20} height={20} alt="" />
                             ) : (
                                 <Icon
                                     name={SUPER_LIKE_LOOKS[option.value].icon}

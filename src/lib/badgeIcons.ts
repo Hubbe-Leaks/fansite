@@ -2,34 +2,38 @@ import type { LikeStyle, NickColor } from "@/types";
 
 const ICON_DIR = "/badges";
 
+/** Coração vermelho (emblema do Habbo) da curtida normal, no botão e no seletor de curtidas. */
+export const LIKE_HEART_URL = `${ICON_DIR}/habbo/fi200.webp`;
+
+/** Emblemas do Habbo escolhidos pelo motivo de cada insígnia (código do emblema no nome do arquivo). */
 const BADGE_ICON_FILES: Record<string, string> = {
-    newcomer: "envelope",
-    first_word: "speech-bubble",
-    reporter: "microphone-alt",
-    nervous_finger: "pointer-click",
-    scoop: "magnifier-alert",
-    gossip: "megaphone",
-    popular: "trending-chart",
-    correspondent: "newspaper-leaks",
-    hotel_heart: "heart-hotel",
-    always_here: "calendar-30-alt",
-    sharp_tongue: "translate-alt",
-    veteran: "medal",
-    founder: "crown-gem",
-    verified: "rosette-star",
+    newcomer: "habbo/pt155",
+    first_word: "habbo/br684",
+    reporter: "habbo/pt342",
+    nervous_finger: "habbo/br071",
+    scoop: "habbo/bra18",
+    gossip: "habbo/br075",
+    popular: "habbo/br573",
+    correspondent: "habbo/pt578",
+    hotel_heart: "habbo/pt433",
+    always_here: "habbo/it353",
+    sharp_tongue: "habbo/br333",
+    veteran: "habbo/fi617",
+    founder: "habbo/pt782",
+    verified: "habbo/br318",
 };
 
 const NICK_REWARD_ICON_FILES: Partial<Record<NickColor, string>> = {
-    custom: "nick-card-solid",
-    glow: "nick-card-glow",
-    gradient: "nick-card-gradient",
+    custom: "habbo/it492",
+    glow: "habbo/br623",
+    gradient: "habbo/br321",
 };
 
 const LIKE_STYLE_ICON_FILES: Partial<Record<LikeStyle, string>> = {
     blue_heart: "heart-blue",
-    leak_magnifier: "magnifier",
-    animated: "confetti",
-    founder: "star",
+    leak_magnifier: "habbo/fi116",
+    animated: "habbo/it478",
+    founder: "habbo/br339",
 };
 
 function iconUrl(file: string | undefined): string | null {
@@ -46,9 +50,9 @@ export function nickRewardIconUrl(color: NickColor): string | null {
     return iconUrl(NICK_REWARD_ICON_FILES[color]);
 }
 
-/** Ícone da recompensa suprema (tema do perfil): pincel em pixel art. */
+/** Ícone da recompensa suprema (tema do perfil): emblema do pincel com traço colorido. */
 export function profileThemeIconUrl(): string {
-    return `${ICON_DIR}/paint-brush.webp`;
+    return `${ICON_DIR}/habbo/it846.webp`;
 }
 
 export function likeStyleIconUrl(style: LikeStyle): string | null {

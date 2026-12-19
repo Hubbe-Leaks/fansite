@@ -637,7 +637,7 @@ export const supabaseServices: Services = {
             }
             const viewer = await getVerifiedUserId();
             const [badges, comments, likes, rewards] = await Promise.all([
-                supabase.from("user_badges").select("badge_id, badges(id, name, description, tier)").eq("user_id", row.id).is("revoked_at", null),
+                supabase.from("user_badges").select("badge_id, display_order, badges(id, name, description, tier)").eq("user_id", row.id).is("revoked_at", null),
                 supabase.from("comments").select("id", { count: "exact", head: true }).eq("author_id", row.id),
                 supabase.from("post_likes").select("post_id", { count: "exact", head: true }).eq("user_id", row.id),
                 viewer?.id === row.id ? supabase.from("user_rewards").select("reward_id") : Promise.resolve({ data: [] as { reward_id: string }[] }),
@@ -661,7 +661,7 @@ export const supabaseServices: Services = {
                 joinedAt: row.created_at ?? new Date().toISOString(),
                 commentCount: comments.count ?? 0,
                 likeCount: likes.count ?? 0,
-                badges: (badges.data ?? []).flatMap((item) => (item.badges ? [toBadge(item.badges)] : [])),
+                badges: (badges.data ?? []).flatMap((item) => (item.badges ? [{ ...toBadge(item.badges), displayOrder: item.display_order }] : [])),
                 hubbe: row.hubbe_nickname ? { nickname: row.hubbe_nickname, motto: row.hubbe_motto ?? "", isVerified: Boolean(row.hubbe_verified) } : null,
                 isSuspended: Boolean(row.is_suspended),
                 profileBg: row.profile_bg ?? null,
@@ -697,6 +697,17 @@ export const supabaseServices: Services = {
             const { error } = await supabase.from("profiles").update({ profile_bg: theme.background, profile_panel_bg: theme.panel }).eq("id", user.id);
             if (error) {
                 throw friendlyError(error, "Não foi possível salvar o fundo agora.");
+            }
+        },
+        async updateBadgeOrder(userId, badgeIds) {
+            const user = await requireUser();
+            if (user.id !== userId) {
+                throw new Error("Você só pode alterar o próprio perfil.");
+            }
+            const supabase = await createSupabaseServerClient();
+            const { error } = await supabase.rpc("set_badge_order", { p_badges: badgeIds });
+            if (error) {
+                throw friendlyError(error, "Não foi possível salvar a ordem dos emblemas agora.");
             }
         },
         async updateLikeStyle(userId, style) {

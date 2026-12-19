@@ -128,6 +128,18 @@
     display: inline-flex;
 }
 
+.like-button__heart {
+    flex-shrink: 0;
+    filter: grayscale(1);
+    opacity: 0.7;
+    transition: opacity var(--transition-hover);
+}
+
+.like-button__heart--liked {
+    filter: none;
+    opacity: 1;
+}
+
 .super-like {
     display: inline-flex;
     align-items: center;
