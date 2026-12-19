@@ -8,6 +8,7 @@ import { ColorField } from "@/components/ColorField/ColorField";
 import { Icon } from "@/components/Icon/Icon";
 import { MAX_PROFILE_IMAGE_SIZE_MB, PROFILE_BACKGROUND_REWARD, PROFILE_IMAGE_TYPES } from "@/lib/constants";
 import { formatNumber } from "@/lib/format";
+import { PROFILE_IMAGE_SPECS, profileImageNote, profileImageSpecLine, readImageSize } from "@/lib/profileImages";
 import { applyProfileTheme } from "@/lib/profileTheme";
 import "./profile-background-picker.css";
 
@@ -81,7 +82,7 @@ function BackgroundImageRow({ imageUrl, onChange }: BackgroundImageRowProps) {
     const uid = useId();
     const router = useRouter();
     const inputRef = useRef<HTMLInputElement>(null);
-    const [status, setStatus] = useState<{ kind: "ok" | "error"; message: string } | null>(null);
+    const [status, setStatus] = useState<{ kind: "ok" | "warning" | "error"; message: string } | null>(null);
     const [isWorking, startWorking] = useTransition();
 
     function upload(file: File | undefined) {
@@ -101,14 +102,15 @@ function BackgroundImageRow({ imageUrl, onChange }: BackgroundImageRowProps) {
         data.set("image", file);
         setStatus(null);
         startWorking(async () => {
-            const result = await saveProfileImage(data);
+            const [result, size] = await Promise.all([saveProfileImage(data), readImageSize(file)]);
             if (!result.ok) {
                 setStatus({ kind: "error", message: result.error ?? "Não foi possível salvar a imagem." });
                 return;
             }
             onChange(result.url ?? null);
             previewImage(result.url ?? null);
-            setStatus({ kind: "ok", message: "Imagem de fundo salva!" });
+            const note = profileImageNote("background", size);
+            setStatus(note ? { kind: "warning", message: `Imagem de fundo salva! ${note}` } : { kind: "ok", message: "Imagem de fundo salva!" });
             router.refresh();
         });
     }
@@ -132,7 +134,8 @@ function BackgroundImageRow({ imageUrl, onChange }: BackgroundImageRowProps) {
         <fieldset className="bg-picker__group" aria-busy={isWorking || undefined}>
             <legend className="bg-picker__legend">Imagem de fundo</legend>
             <p id={`${uid}-hint`} className="bg-picker__hint">
-                Cobre toda a página do perfil. JPG, PNG ou WebP até {MAX_PROFILE_IMAGE_SIZE_MB} MB. Os blocos continuam com a cor escolhida abaixo.
+                Cobre toda a página do perfil. JPG, PNG ou WebP: {profileImageSpecLine("background")}. {PROFILE_IMAGE_SPECS.background.tip} Os
+                blocos continuam com a cor escolhida abaixo.
             </p>
             {imageUrl && (
                 // eslint-disable-next-line @next/next/no-img-element -- prévia pequena do arquivo já otimizado em WebP
@@ -160,7 +163,7 @@ function BackgroundImageRow({ imageUrl, onChange }: BackgroundImageRowProps) {
                     </Button>
                 )}
             </div>
-            <p className={status?.kind === "error" ? "bg-picker__status bg-picker__status--error" : "bg-picker__status"} role="status">
+            <p className={status?.kind && status.kind !== "ok" ? `bg-picker__status bg-picker__status--${status.kind}` : "bg-picker__status"} role="status">
                 {status?.message}
             </p>
         </fieldset>

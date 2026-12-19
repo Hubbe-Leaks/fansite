@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Avatar } from "@/components/Avatar/Avatar";
-import { SearchBox } from "@/components/FeedFilters/FeedFilters";
 import { NickName } from "@/components/NickName/NickName";
 import { SanctionForm } from "@/components/SanctionManager/SanctionForm";
 import { SanctionHistory } from "@/components/SanctionManager/SanctionHistory";
+import { SanctionSearch } from "@/components/SanctionManager/SanctionSearch";
 import { Tag } from "@/components/Tag/Tag";
 import { SANCTION_TYPE_LABELS } from "@/lib/constants";
 import { formatDateTime } from "@/lib/format";
@@ -62,14 +62,7 @@ export default async function PanelSanctionsPage({ searchParams }: SanctionsPage
                 </p>
             </div>
 
-            <SearchBox
-                action="/panel/sanctions"
-                inputId="sanction-search"
-                label="Buscar membro pelo apelido"
-                placeholder="Buscar membro pelo apelido…"
-                search={query}
-                clearHref="/panel/sanctions"
-            />
+            <SanctionSearch key={query ?? ""} defaultValue={query} />
 
             {query && (
                 <div className="panel__section">

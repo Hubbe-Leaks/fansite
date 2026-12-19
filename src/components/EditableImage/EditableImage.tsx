@@ -4,6 +4,7 @@ import { useEffect, useId, useState, useTransition, type ChangeEvent, type React
 import { removeProfileImage, saveProfileImage } from "@/app/actions/profile";
 import { Icon } from "@/components/Icon/Icon";
 import { MAX_PROFILE_IMAGE_SIZE_MB, PROFILE_IMAGE_TYPES } from "@/lib/constants";
+import { PROFILE_IMAGE_SPECS, profileImageNote, profileImageSpecLine, readImageSize } from "@/lib/profileImages";
 import type { ProfileImageKind } from "@/types";
 import "./editable-image.css";
 
@@ -19,11 +20,12 @@ const COPY: Record<ProfileImageKind, { change: string; remove: string; saved: st
     background: { change: "Trocar imagem de fundo", remove: "Remover imagem de fundo", saved: "Imagem de fundo salva!", removed: "Imagem de fundo removida." },
 };
 
-type Status = { kind: "ok" | "error"; message: string } | null;
+type Status = { kind: "ok" | "warning" | "error"; message: string } | null;
 
 /**
  * Foto ou banner editável direto no perfil (só para a dona da conta).
- * Hover/foco: a imagem escurece e aparece "Trocar". Clicar abre o seletor do computador e a imagem já é salva.
+ * Hover/foco: a imagem escurece e aparece "Trocar" com o formato, o tamanho ideal e o limite em MB.
+ * Clicar abre o seletor do computador e a imagem já é salva; se ela for pequena ou de outro formato, avisa depois.
  */
 export function EditableImage({ kind, hasImage, children }: EditableImageProps) {
     const uid = useId();
@@ -62,9 +64,10 @@ export function EditableImage({ kind, hasImage, children }: EditableImageProps) 
         data.set("kind", kind);
         data.set("image", file);
         startSaving(async () => {
-            const result = await saveProfileImage(data);
+            const [result, size] = await Promise.all([saveProfileImage(data), readImageSize(file)]);
             if (result.ok) {
-                setStatus({ kind: "ok", message: copy.saved });
+                const note = profileImageNote(kind, size);
+                setStatus(note ? { kind: "warning", message: `${copy.saved} ${note}` } : { kind: "ok", message: copy.saved });
             } else {
                 setPreview(null);
                 setStatus({ kind: "error", message: result.error ?? "Não foi possível salvar." });
@@ -110,6 +113,12 @@ export function EditableImage({ kind, hasImage, children }: EditableImageProps) 
                         {isSaving ? "Salvando…" : copy.change}
                     </span>
                 </span>
+                {!isSaving && (
+                    <span className={`editable-image__specs editable-image__specs--${kind}`} aria-hidden="true">
+                        <span className="editable-image__specs-line">{profileImageSpecLine(kind)}</span>
+                        <span className="editable-image__specs-tip">{PROFILE_IMAGE_SPECS[kind].tip}</span>
+                    </span>
+                )}
             </label>
             <input
                 id={`${uid}-file`}
@@ -120,7 +129,7 @@ export function EditableImage({ kind, hasImage, children }: EditableImageProps) 
                 onFocus={(event) => setIsKeyboardFocus(event.currentTarget.matches(":focus-visible"))}
                 onBlur={() => setIsKeyboardFocus(false)}
                 disabled={isSaving}
-                aria-label={`${copy.change} (JPG, PNG ou WebP até ${MAX_PROFILE_IMAGE_SIZE_MB} MB)`}
+                aria-label={`${copy.change}: JPG, PNG ou WebP. ${profileImageSpecLine(kind)}. ${PROFILE_IMAGE_SPECS[kind].tip}`}
             />
 
             {hasImage && !preview && (
@@ -136,7 +145,7 @@ export function EditableImage({ kind, hasImage, children }: EditableImageProps) 
                 </button>
             )}
 
-            <span className={status?.kind === "error" ? "editable-image__status editable-image__status--error" : "editable-image__status"} role="status">
+            <span className={status?.kind && status.kind !== "ok" ? `editable-image__status editable-image__status--${status.kind}` : "editable-image__status"} role="status">
                 {status?.message}
             </span>
         </div>

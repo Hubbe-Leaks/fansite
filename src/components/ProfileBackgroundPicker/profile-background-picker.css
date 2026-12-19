@@ -56,6 +56,10 @@
     color: var(--color-danger-text);
 }
 
+.bg-picker__status--warning {
+    color: var(--color-secondary-text);
+}
+
 .bg-picker__locked {
     display: flex;
     align-items: flex-start;

@@ -1,13 +1,13 @@
 "use client";
 
-import { useState, useTransition, type FormEvent } from "react";
+import { useCallback, useState, useTransition } from "react";
 import { searchMembers, setTeamAccess } from "@/app/actions/team";
 import { Avatar } from "@/components/Avatar/Avatar";
 import { Button } from "@/components/Button/Button";
 import { Icon } from "@/components/Icon/Icon";
+import { MemberSearch } from "@/components/MemberSearch/MemberSearch";
 import { NickName } from "@/components/NickName/NickName";
 import { Tag } from "@/components/Tag/Tag";
-import { TextField } from "@/components/TextField/TextField";
 import type { Role, TeamMember } from "@/types";
 import "./team-manager.css";
 
@@ -39,17 +39,26 @@ function staffRole(member: TeamMember): StaffRole {
 /** Equipe atual + busca para dar acesso. Toda mudança pede confirmação antes (prevenção de erros). */
 export function TeamManager({ initialStaff }: { initialStaff: TeamMember[] }) {
     const [staff, setStaff] = useState(initialStaff);
-    const [query, setQuery] = useState("");
     const [results, setResults] = useState<TeamMember[] | null>(null);
     const [pending, setPending] = useState<Pending | null>(null);
     const [status, setStatus] = useState<{ kind: "success" | "error"; text: string } | null>(null);
     const [isSearching, startSearch] = useTransition();
     const [isSaving, startSave] = useTransition();
 
-    function handleSearch(event: FormEvent<HTMLFormElement>) {
-        event.preventDefault();
+    const fetchSuggestions = useCallback(async (query: string) => {
+        const result = await searchMembers(query);
+        return result.ok ? (result.results ?? []) : [];
+    }, []);
+
+    function showMember(member: TeamMember) {
         setPending(null);
-        if (query.trim().replace(/^@/, "").length < 2) {
+        setStatus(null);
+        setResults([member]);
+    }
+
+    function handleSearch(query: string) {
+        setPending(null);
+        if (query.length < 2) {
             setStatus({ kind: "error", text: "Digite pelo menos 2 letras do apelido." });
             return;
         }
@@ -174,21 +183,16 @@ export function TeamManager({ initialStaff }: { initialStaff: TeamMember[] }) {
                         ))}
                     </ul>
                 </div>
-                <form className="team-manager__search" onSubmit={handleSearch} role="search">
-                    <div className="team-manager__field">
-                        <TextField
-                            label="Apelido da pessoa"
-                            name="nickname"
-                            value={query}
-                            onChange={(event) => setQuery(event.target.value)}
-                            autoComplete="off"
-                            maxLength={40}
-                        />
-                    </div>
-                    <Button type="submit" variant="secondary" isLoading={isSearching} icon={<Icon name="search" size={18} />}>
-                        Buscar
-                    </Button>
-                </form>
+                <div className="team-manager__search" aria-busy={isSearching || undefined}>
+                    <MemberSearch
+                        label="Buscar pessoa pelo apelido"
+                        placeholder="Buscar pelo apelido…"
+                        fetchSuggestions={fetchSuggestions}
+                        onSelect={showMember}
+                        onSubmit={handleSearch}
+                        onClear={() => setResults(null)}
+                    />
+                </div>
 
                 {results !== null &&
                     (results.length === 0 ? (

@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { SANCTION_REASON_LABELS, SANCTION_TYPE_LABELS } from "@/lib/constants";
 import { services } from "@/lib/services";
-import type { SanctionReason, SanctionType } from "@/types";
+import type { SanctionMember, SanctionReason, SanctionType } from "@/types";
 
 export interface SanctionFormState {
     ok?: boolean;
@@ -87,4 +87,10 @@ export async function revokeSanction(sanctionId: string): Promise<{ ok: boolean;
     } catch (error) {
         return { ok: false, error: error instanceof Error ? error.message : "Não foi possível desfazer agora." };
     }
+}
+
+/** Sugestões de contas para a busca de punições enquanto a equipe digita o apelido (até 10). */
+export async function searchSanctionMembers(query: string): Promise<SanctionMember[]> {
+    await requireStaffViewer();
+    return services.sanctions.searchMembers(String(query).slice(0, 40));
 }

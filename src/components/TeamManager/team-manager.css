@@ -109,14 +109,7 @@
 
 .team-manager__search {
     display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: var(--space-3);
-}
-
-.team-manager__field {
-    flex: 1 1 240px;
-    min-width: 0;
+    max-width: 480px;
 }
 
 .team-manager__empty {
