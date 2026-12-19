@@ -3,9 +3,9 @@
     position: fixed;
     inset: 0;
     z-index: -1;
-    background-color: var(--color-feed-wall);
-    background-image: url("/brand/feed-wall.svg");
-    background-size: 44px 22px;
+    background-color: var(--color-wall-lobby);
+    background-image: var(--wall-lobby-image);
+    background-size: 64px 32px;
     background-repeat: repeat;
     pointer-events: none;
 }
@@ -41,15 +41,28 @@
 
 .faq__heading {
     display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    min-height: 96px;
     padding: var(--space-4);
     border-bottom: 4px solid var(--color-secondary);
-    border-image: var(--gradient-divider) 1;
-    background-color: var(--color-feed-banner-bg);
-    background-image: url("/brand/feed-wall.svg");
-    background-size: 44px 22px;
+    background-color: var(--color-navy);
+    background-image: var(--gradient-banner);
     color: var(--color-banner-text);
+}
+
+.faq__heading-text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+}
+
+.faq__heading-icon {
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
 }
 
 .faq__title {
@@ -117,6 +130,11 @@
 }
 
 @media (min-width: 768px) {
+    .faq__heading-icon {
+        width: 64px;
+        height: 64px;
+    }
+
     .faq__container {
         padding-left: 6%;
         padding-right: 6%;

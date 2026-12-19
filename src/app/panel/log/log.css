@@ -1,4 +1,5 @@
 .audit-log {
+    position: relative;
     overflow-x: auto;
     border: var(--border-width) solid var(--color-divider);
     border-radius: var(--radius);

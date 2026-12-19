@@ -1,0 +1,126 @@
+.status-page__container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-5);
+    min-height: calc(100vh - var(--header-height) - var(--bottom-bar-height));
+    padding-top: var(--space-7);
+    padding-bottom: var(--space-7);
+    padding-left: 4%;
+    padding-right: 4%;
+    text-align: center;
+}
+
+.status-page__scene {
+    width: min(240px, 70vw);
+    height: auto;
+}
+
+.status-page__wall-left {
+    fill: var(--color-surface-raised);
+    stroke: var(--color-window-border);
+    stroke-width: 2;
+}
+
+.status-page__wall-right {
+    fill: var(--color-surface);
+    stroke: var(--color-window-border);
+    stroke-width: 2;
+}
+
+.status-page__floor {
+    fill: var(--color-wall-lobby);
+    stroke: var(--color-window-border);
+    stroke-width: 2;
+}
+
+.status-page__floor-line {
+    stroke: var(--color-divider);
+    stroke-width: 1;
+}
+
+.status-page__door {
+    fill: var(--color-primary);
+    stroke: var(--color-window-border);
+    stroke-width: 2;
+}
+
+.status-page__window {
+    fill: var(--color-accent);
+    stroke: var(--color-window-border);
+    stroke-width: 2;
+}
+
+.status-page__window-line {
+    stroke: var(--color-window-border);
+    stroke-width: 2;
+}
+
+.status-page__barrier {
+    fill: var(--color-secondary);
+    stroke: var(--color-black);
+    stroke-width: 1.5;
+}
+
+.status-page__barrier-stripe {
+    stroke: var(--color-black);
+    stroke-width: 3;
+}
+
+.status-page__cone {
+    fill: var(--color-secondary);
+    stroke: var(--color-black);
+    stroke-width: 1.5;
+}
+
+.status-page__cone-base {
+    fill: var(--color-secondary-hover);
+    stroke: var(--color-black);
+    stroke-width: 1.5;
+}
+
+.status-page__cone-stripe {
+    fill: var(--color-white);
+}
+
+.status-page__content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    max-width: 480px;
+}
+
+.status-page__title {
+    font-size: var(--font-size-lg);
+    line-height: var(--line-height-tight);
+}
+
+.status-page__text {
+    color: var(--color-text-muted);
+    line-height: var(--line-height-base);
+}
+
+.status-page__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-3);
+}
+
+@media (min-width: 768px) {
+    .status-page__container {
+        padding-left: 6%;
+        padding-right: 6%;
+    }
+}
+
+@media (min-width: 1200px) {
+    .status-page__container {
+        width: 1140px;
+        padding-left: 0;
+        padding-right: 0;
+        margin-left: auto;
+        margin-right: auto;
+    }
+}

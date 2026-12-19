@@ -159,13 +159,17 @@ export default async function HomePage({ searchParams }: HomeProps) {
                 <div className="feed__timeline">
                     <div className="feed__panel">
                         <div className="feed__heading">
-                            <h1 className="feed__title">{title}</h1>
-                            <div className="feed__tagline">
-                                <p className="feed__subtitle">{SITE_TAGLINE}</p>
-                                {!isFiltered && newToday > 0 && (
-                                    <span className="feed__today">{newToday === 1 ? "1 nova hoje" : `${newToday} novas hoje`}</span>
-                                )}
+                            <div className="feed__heading-text">
+                                <h1 className="feed__title">{title}</h1>
+                                <div className="feed__tagline">
+                                    <p className="feed__subtitle">{SITE_TAGLINE}</p>
+                                    {!isFiltered && newToday > 0 && (
+                                        <span className="feed__today">{newToday === 1 ? "1 nova hoje" : `${newToday} novas hoje`}</span>
+                                    )}
+                                </div>
                             </div>
+                            {/* eslint-disable-next-line @next/next/no-img-element -- ícone em pixel art já otimizado em WebP */}
+                            <img className="feed__heading-icon" src="/badges/newspaper-leaks.webp" width={64} height={64} alt="" decoding="async" />
                         </div>
 
                         {params.welcome && (

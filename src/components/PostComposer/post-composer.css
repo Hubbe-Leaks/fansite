@@ -376,7 +376,7 @@
 }
 
 .post-composer__success-link {
-    color: var(--color-black);
+    color: var(--color-link);
     font-weight: var(--font-weight-bold);
 }
 

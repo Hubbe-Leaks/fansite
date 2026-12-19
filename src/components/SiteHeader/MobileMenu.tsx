@@ -60,11 +60,11 @@ export function MobileMenu({ isStaff }: MobileMenuProps) {
     }, [isOpen]);
 
     const mainLinks = [
-        { href: "/", label: "Feed", isActive: pathname === "/" || pathname.startsWith("/post") },
-        { href: "/calendar", label: "Calendário", isActive: pathname.startsWith("/calendar") },
-        { href: "/track", label: "Acompanhar publicação", isActive: pathname.startsWith("/track") },
-        { href: "/faq", label: "FAQ", isActive: pathname.startsWith("/faq") },
-        ...(isStaff ? [{ href: "/panel", label: "Painel", isActive: pathname.startsWith("/panel") }] : []),
+        { href: "/", label: "Feed", isActive: pathname === "/" || pathname.startsWith("/post"), inBottomBar: true },
+        { href: "/calendar", label: "Calendário", isActive: pathname.startsWith("/calendar"), inBottomBar: true },
+        { href: "/track", label: "Acompanhar publicação", isActive: pathname.startsWith("/track"), inBottomBar: false },
+        { href: "/faq", label: "FAQ", isActive: pathname.startsWith("/faq"), inBottomBar: false },
+        ...(isStaff ? [{ href: "/panel", label: "Painel", isActive: pathname.startsWith("/panel"), inBottomBar: false }] : []),
     ];
 
     const categoryLinks = [
@@ -102,7 +102,7 @@ export function MobileMenu({ isStaff }: MobileMenuProps) {
                         </h2>
                         <ul className="mobile-menu__list">
                             {mainLinks.map((link) => (
-                                <li key={link.href}>
+                                <li key={link.href} className={link.inBottomBar ? "mobile-menu__item mobile-menu__item--in-bar" : "mobile-menu__item"}>
                                     <Link
                                         className={`mobile-menu__link${link.isActive ? " mobile-menu__link--active" : ""}`}
                                         href={link.href}

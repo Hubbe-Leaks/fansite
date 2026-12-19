@@ -35,11 +35,14 @@ interface LikeState {
 // Com as super curtidas desligadas, uma super antiga aparece como curtida comum (sem selo, cor nem explosão).
 const isSuper = (style: LikeStyle | undefined): style is SuperStyle => SUPER_LIKES_ENABLED && Boolean(style) && style !== "default";
 
-/** Coração da curtida normal (emblema do Habbo): cinza enquanto não curtiu, vermelho depois de curtir. */
+/** Coração da curtida: só o contorno (pega a cor do hover) antes de curtir; emblema vermelho do Habbo depois. */
 function LikeHeart({ isLiked }: { isLiked: boolean }) {
+    if (!isLiked) {
+        return <Icon name="heart" />;
+    }
     return (
         // eslint-disable-next-line @next/next/no-img-element -- emblema pequeno já otimizado em WebP
-        <img className={isLiked ? "like-button__heart like-button__heart--liked" : "like-button__heart"} src={LIKE_HEART_URL} width={20} height={20} alt="" />
+        <img className="like-button__heart" src={LIKE_HEART_URL} width={20} height={20} alt="" />
     );
 }
 

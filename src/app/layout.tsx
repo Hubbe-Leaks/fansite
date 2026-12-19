@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import { cookies } from "next/headers";
 import type { ReactNode } from "react";
 import { AccessibilityDock } from "@/components/AccessibilityDock/AccessibilityDock";
+import { BottomBar } from "@/components/BottomBar/BottomBar";
 import { FocusModality } from "@/components/FocusModality/FocusModality";
 import { SiteFooter } from "@/components/SiteFooter/SiteFooter";
 import { ToastProvider } from "@/components/Toast/ToastProvider";
@@ -104,6 +105,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
                         {children}
                     </main>
                     <SiteFooter />
+                    <BottomBar viewer={viewer} unreadNotifications={unreadNotifications} />
                     <AccessibilityDock initialPrefs={accessibility} />
                 </ToastProvider>
             </body>

@@ -20,6 +20,9 @@ interface ToastItem extends ToastOptions {
 
 const DEFAULT_DURATION = 5000;
 
+/** Título da barra do alerta quando o aviso não traz um próprio. */
+const DEFAULT_TITLES = { success: "Pronto!", error: "Algo deu errado", info: "Aviso" } as const;
+
 const ToastContext = createContext<(options: ToastOptions) => void>(() => {});
 
 /** Devolve a função que mostra uma notificação no topo da tela. */
@@ -86,14 +89,14 @@ function Toast({ toast, onDismiss }: { toast: ToastItem; onDismiss: () => void }
             onBlur={() => setIsPaused(false)}
             onKeyDown={(event) => event.key === "Escape" && onDismiss()}
         >
-            <Icon name={kind === "error" ? "info" : "check"} size={20} className="toast__icon" />
-            <div className="toast__content">
-                {toast.title && <p className="toast__title">{toast.title}</p>}
-                <div className="toast__message">{toast.message}</div>
+            <div className={`toast__bar toast__bar--${kind}`}>
+                <Icon name={kind === "error" ? "info" : "check"} size={18} className="toast__icon" />
+                <p className="toast__title">{toast.title ?? DEFAULT_TITLES[kind]}</p>
+                <button type="button" className="toast__close" onClick={onDismiss} aria-label="Fechar aviso">
+                    <Icon name="close" size={18} />
+                </button>
             </div>
-            <button type="button" className="toast__close" onClick={onDismiss} aria-label="Fechar aviso">
-                <Icon name="close" size={18} />
-            </button>
+            <div className="toast__message">{toast.message}</div>
         </div>
     );
 }

@@ -15,7 +15,7 @@ export const READER_COOKIE = "leaks_reader";
 
 export const DOCK_TOP_DEFAULT = 0.7;
 const DOCK_TOP_MIN = 0.12;
-const DOCK_TOP_MAX = 0.92;
+const DOCK_TOP_MAX = 0.84;
 
 /** Limita a altura do botão (fração da tela) para ele nunca ficar atrás do cabeçalho nem sair da tela. */
 export function clampDockTop(value: number): number {

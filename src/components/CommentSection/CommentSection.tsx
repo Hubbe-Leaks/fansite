@@ -108,12 +108,18 @@ interface ThreadProps {
 
 /**
  * Comentário de primeiro nível + suas respostas (um nível).
+ * Responder a uma resposta abre o campo na mesma conversa já com "@nick " de quem foi respondido.
  * A linha sai de baixo do avatar do comentário e entra no avatar de cada resposta com uma curva;
  * ela termina na última resposta (ou no campo de resposta), sem encostar no próximo comentário.
  */
 function CommentThread({ comment, postId, postAuthorId, viewer, onReply }: ThreadProps) {
-    const [isReplying, setIsReplying] = useState(false);
+    const [replyTarget, setReplyTarget] = useState<{ id: string; nickname: string } | null>(null);
     const [showAllReplies, setShowAllReplies] = useState(false);
+    const isReplying = replyTarget !== null;
+
+    function toggleReplyTo(target: Comment) {
+        setReplyTarget((current) => (current?.id === target.id ? null : { id: target.id, nickname: target.author.nickname }));
+    }
     const hiddenCount = Math.max(0, comment.replies.length - VISIBLE_REPLIES);
     const visibleReplies = showAllReplies ? comment.replies : comment.replies.slice(-VISIBLE_REPLIES);
     const hasReplyArea = comment.replies.length > 0 || isReplying;
@@ -125,9 +131,9 @@ function CommentThread({ comment, postId, postAuthorId, viewer, onReply }: Threa
                 postAuthorId={postAuthorId}
                 viewer={viewer}
                 replyCount={comment.replies.length}
-                isReplying={isReplying}
+                isReplying={replyTarget?.id === comment.id}
                 hasThread={hasReplyArea}
-                onReplyClick={() => setIsReplying((value) => !value)}
+                onReplyClick={() => toggleReplyTo(comment)}
             />
 
             {hasReplyArea && (
@@ -148,25 +154,34 @@ function CommentThread({ comment, postId, postAuthorId, viewer, onReply }: Threa
                                         key={reply.id}
                                         className={`comment-thread__row comment-thread__row--branch${isLast ? " comment-thread__row--last" : ""}`}
                                     >
-                                        <CommentItem comment={reply} postAuthorId={postAuthorId} viewer={viewer} isReply />
+                                        <CommentItem
+                                            comment={reply}
+                                            postAuthorId={postAuthorId}
+                                            viewer={viewer}
+                                            isReply
+                                            isReplying={replyTarget?.id === reply.id}
+                                            onReplyClick={() => toggleReplyTo(reply)}
+                                        />
                                     </li>
                                 );
                             })}
                         </ul>
                     )}
-                    {isReplying && viewer && (
+                    {replyTarget && viewer && (
                         <div className="comment-thread__row comment-thread__row--branch comment-thread__row--last">
                             <CommentComposer
+                                key={replyTarget.id}
                                 postId={postId}
                                 parentId={comment.id}
                                 viewer={viewer}
-                                replyingTo={comment.author.nickname}
+                                replyingTo={replyTarget.nickname}
+                                initialText={replyTarget.id === comment.id ? "" : `@${replyTarget.nickname} `}
                                 autoFocus
-                                onCancel={() => setIsReplying(false)}
+                                onCancel={() => setReplyTarget(null)}
                                 onCreated={(created) => {
                                     onReply(created);
                                     setShowAllReplies(true);
-                                    setIsReplying(false);
+                                    setReplyTarget(null);
                                 }}
                             />
                         </div>
@@ -214,23 +229,25 @@ function CommentItem({
                 {hasThread && <span className="comment__rail" aria-hidden="true" />}
             </div>
             <div className="comment__main">
-                <header className="comment__header">
-                    <div className="comment__byline">
-                        <Link className="comment__author" href={`/profile/${encodeURIComponent(comment.author.nickname)}`}>
-                            <NickName nickname={comment.author.nickname} color={comment.author.nickColor} paint={comment.author.nickPaint} role={comment.author.role} />
-                        </Link>
-                        {isPostAuthor && <span className="comment__badge">Autor</span>}
-                    </div>
-                    <div className="comment__meta">
-                        <time className="comment__time" dateTime={comment.createdAt} title={formatDateTime(comment.createdAt)} suppressHydrationWarning>
-                            <span aria-hidden="true">{time.short}</span>
-                            <span className="visually-hidden">{time.long}</span>
-                        </time>
-                        {viewer && <CommentMenu commentId={comment.id} authorNickname={comment.author.nickname} />}
-                    </div>
-                </header>
+                <div className="comment__bubble">
+                    <header className="comment__header">
+                        <div className="comment__byline">
+                            <Link className="comment__author" href={`/profile/${encodeURIComponent(comment.author.nickname)}`}>
+                                <NickName nickname={comment.author.nickname} color={comment.author.nickColor} paint={comment.author.nickPaint} role={comment.author.role} />
+                            </Link>
+                            {isPostAuthor && <span className="comment__badge">Autor</span>}
+                        </div>
+                        <div className="comment__meta">
+                            <time className="comment__time" dateTime={comment.createdAt} title={formatDateTime(comment.createdAt)} suppressHydrationWarning>
+                                <span aria-hidden="true">{time.short}</span>
+                                <span className="visually-hidden">{time.long}</span>
+                            </time>
+                            {viewer && <CommentMenu commentId={comment.id} authorNickname={comment.author.nickname} />}
+                        </div>
+                    </header>
 
-                <p className="comment__body">{comment.body}</p>
+                    <p className="comment__body">{comment.body}</p>
+                </div>
 
                 <div className="comment__actions">
                     <LikeButton
@@ -240,6 +257,19 @@ function CommentItem({
                         onToggle={toggleCommentLike.bind(null, comment.id)}
                         label={`Curtir comentário de @${comment.author.nickname}`}
                     />
+                    {isReply && viewer && (
+                        <button
+                            type="button"
+                            className="comment__action"
+                            onClick={onReplyClick}
+                            aria-expanded={isReplying}
+                            aria-label={isReplying ? "Fechar resposta" : `Responder @${comment.author.nickname}`}
+                            data-tooltip={isReplying ? "Fechar resposta" : "Responder"}
+                        >
+                            <Icon name="comment" size={18} />
+                            <span aria-hidden="true">Responder</span>
+                        </button>
+                    )}
                     {!isReply &&
                         (viewer ? (
                             <button
@@ -293,23 +323,26 @@ interface ComposerProps {
     parentId: string | null;
     viewer: Viewer;
     replyingTo?: string;
+    initialText?: string;
     autoFocus?: boolean;
     onCancel?: () => void;
     onCreated: (comment: Comment) => void;
 }
 
 /** Campo "Adicionar comentário…" em formato de pílula; o botão Publicar aparece quando há texto. */
-function CommentComposer({ postId, parentId, viewer, replyingTo, autoFocus = false, onCancel, onCreated }: ComposerProps) {
+function CommentComposer({ postId, parentId, viewer, replyingTo, initialText = "", autoFocus = false, onCancel, onCreated }: ComposerProps) {
     const id = useId();
-    const [body, setBody] = useState("");
+    const [body, setBody] = useState(initialText);
     const [error, setError] = useState<string | null>(null);
     const [isPending, startTransition] = useTransition();
     const textareaRef = useRef<HTMLTextAreaElement>(null);
     const hasText = body.trim().length > 0;
 
     useEffect(() => {
-        if (autoFocus) {
-            textareaRef.current?.focus();
+        const field = textareaRef.current;
+        if (autoFocus && field) {
+            field.focus();
+            field.setSelectionRange(field.value.length, field.value.length);
         }
     }, [autoFocus]);
 

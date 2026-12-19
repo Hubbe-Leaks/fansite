@@ -73,6 +73,20 @@ export function UserMenu({ viewer }: UserMenuProps) {
             </button>
 
             <div ref={panelRef} id={panelId} className="user-menu__panel" hidden={!isOpen}>
+                <div className="user-menu__bar">
+                    <span className="user-menu__bar-title">Minha conta</span>
+                    <button
+                        type="button"
+                        className="user-menu__close"
+                        onClick={() => {
+                            setIsOpen(false);
+                            buttonRef.current?.focus();
+                        }}
+                        aria-label="Fechar menu da conta"
+                    >
+                        <Icon name="close" size={18} />
+                    </button>
+                </div>
                 <div className="user-menu__identity">
                     <span className="user-menu__label">Conectado como</span>
                     <NickName nickname={viewer.nickname} color={viewer.nickColor} paint={viewer.nickPaint} role={viewer.role} />

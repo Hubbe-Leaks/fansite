@@ -1,3 +1,15 @@
+.content-page--floor::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background-color: var(--color-wall-lobby);
+    background-image: var(--wall-lobby-image);
+    background-size: 64px 32px;
+    background-repeat: repeat;
+    pointer-events: none;
+}
+
 .content-page__container {
     display: flex;
     flex-direction: column;

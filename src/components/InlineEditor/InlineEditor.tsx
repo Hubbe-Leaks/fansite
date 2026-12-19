@@ -73,7 +73,7 @@ export function InlineEditor({ label, icon = "edit", children }: InlineEditorPro
                         <Icon name="close" size={18} />
                     </button>
                 </div>
-                {children}
+                <div className="inline-editor__body">{children}</div>
             </div>
         </div>
     );

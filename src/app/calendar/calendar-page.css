@@ -1,3 +1,15 @@
+.calendar-page::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background-color: var(--color-wall-lobby);
+    background-image: var(--wall-lobby-image);
+    background-size: 64px 32px;
+    background-repeat: repeat;
+    pointer-events: none;
+}
+
 .calendar-page__container {
     display: flex;
     flex-direction: column;
@@ -382,6 +394,7 @@
 }
 
 .calendar-filter__list {
+    position: relative;
     display: flex;
     gap: var(--space-1);
     overflow-x: auto;

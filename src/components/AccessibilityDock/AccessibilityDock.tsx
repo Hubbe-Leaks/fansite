@@ -245,29 +245,31 @@ export function AccessibilityDock({ initialPrefs }: { initialPrefs: Accessibilit
                         </button>
                     </div>
 
-                    <div className="accessibility-dock__options">
-                        <button type="button" className="accessibility-dock__action" onClick={openLibras} aria-busy={librasStatus === "loading" || undefined} disabled={librasStatus === "loading"}>
-                            <Icon name="hand" size={20} className="accessibility-dock__action-icon" />
-                            <span className="accessibility-dock__action-text">
-                                Libras
-                                <span className={librasStatus === "error" ? "accessibility-dock__action-note accessibility-dock__action-note--error" : "accessibility-dock__action-note"}>
-                                    {librasNote}
+                    <div className="accessibility-dock__body">
+                        <div className="accessibility-dock__options">
+                            <button type="button" className="accessibility-dock__action" onClick={openLibras} aria-busy={librasStatus === "loading" || undefined} disabled={librasStatus === "loading"}>
+                                <Icon name="hand" size={20} className="accessibility-dock__action-icon" />
+                                <span className="accessibility-dock__action-text">
+                                    Libras
+                                    <span className={librasStatus === "error" ? "accessibility-dock__action-note accessibility-dock__action-note--error" : "accessibility-dock__action-note"}>
+                                        {librasNote}
+                                    </span>
                                 </span>
-                            </span>
-                        </button>
-                        <Switch label="Alto contraste" checked={highContrast} onChange={toggleContrast} />
-                        <Switch label="Escala de cinza" checked={grayscale} onChange={toggleGrayscale} />
-                        <Switch label="Ler texto selecionado" checked={selectionReader} onChange={toggleSelectionReader} />
-                        <button type="button" className="accessibility-dock__action" onClick={() => moveDock(otherSide, top)}>
-                            <Icon name="arrows-horizontal" size={20} className="accessibility-dock__action-icon" />
-                            <span className="accessibility-dock__action-text">Mover botão para a {otherSide === "left" ? "esquerda" : "direita"}</span>
-                        </button>
-                    </div>
+                            </button>
+                            <Switch label="Alto contraste" checked={highContrast} onChange={toggleContrast} />
+                            <Switch label="Escala de cinza" checked={grayscale} onChange={toggleGrayscale} />
+                            <Switch label="Ler texto selecionado" checked={selectionReader} onChange={toggleSelectionReader} />
+                            <button type="button" className="accessibility-dock__action" onClick={() => moveDock(otherSide, top)}>
+                                <Icon name="arrows-horizontal" size={20} className="accessibility-dock__action-icon" />
+                                <span className="accessibility-dock__action-text">Mover botão para a {otherSide === "left" ? "esquerda" : "direita"}</span>
+                            </button>
+                        </div>
 
-                    <p className="accessibility-dock__hint">Você também pode segurar e arrastar o botão até a lateral que preferir.</p>
-                    <p className="visually-hidden" role="status">
-                        {statusText}
-                    </p>
+                        <p className="accessibility-dock__hint">Você também pode segurar e arrastar o botão até a lateral que preferir.</p>
+                        <p className="visually-hidden" role="status">
+                            {statusText}
+                        </p>
+                    </div>
                 </div>
             </div>
             {selectionReader && <SelectionReader />}

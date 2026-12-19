@@ -13,12 +13,13 @@
 
 .toast {
     display: flex;
-    align-items: center;
-    gap: var(--space-3);
+    flex-direction: column;
     width: 100%;
-    min-height: 56px;
-    padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+    overflow: hidden;
+    border: var(--border-width-strong) solid var(--color-window-border);
     border-radius: var(--radius);
+    background-color: var(--color-surface);
+    color: var(--color-text);
     box-shadow: var(--shadow-raised);
     font-size: var(--font-size-sm);
     pointer-events: auto;
@@ -30,36 +31,35 @@
     outline-offset: var(--focus-ring-offset);
 }
 
-.toast--success {
+.toast__bar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding-left: var(--space-3);
+}
+
+.toast__bar--success {
     background-color: var(--color-toast-success);
     color: var(--color-black);
 }
 
-.toast--error {
+.toast__bar--error {
     background-color: var(--color-danger);
     color: var(--color-black);
 }
 
-.toast--info {
-    background-color: var(--color-primary);
-    color: var(--color-on-primary);
+.toast__bar--info {
+    background-color: var(--color-window-bar);
+    color: var(--color-window-bar-text);
 }
 
 .toast__icon {
     flex-shrink: 0;
 }
 
-.toast__content {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
+.toast__title {
     flex: 1 1 auto;
     min-width: 0;
-    padding-top: var(--space-1);
-    padding-bottom: var(--space-1);
-}
-
-.toast__title {
     font-weight: var(--font-weight-bold);
 }
 
@@ -67,6 +67,7 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-2);
+    padding: var(--space-3) var(--space-4);
 }
 
 .toast__close {
@@ -77,29 +78,15 @@
     width: var(--touch-target);
     height: var(--touch-target);
     padding: 0;
-    border: var(--border-width-strong) solid transparent;
-    border-radius: var(--radius-circle);
+    border: 0;
     background-color: transparent;
     color: inherit;
     cursor: pointer;
-    transition:
-        border-color var(--transition-hover),
-        transform var(--transition-fast);
+    transition: opacity var(--transition-hover);
 }
 
 .toast__close:hover {
-    border-color: currentColor;
-}
-
-.toast__close:active {
-    transform: scale(0.92);
-}
-
-@media (min-width: 768px) {
-    .toast__close {
-        width: 40px;
-        height: 40px;
-    }
+    opacity: 0.7;
 }
 
 @keyframes toast-in {

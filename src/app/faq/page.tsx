@@ -37,8 +37,12 @@ export default async function FaqPage({ searchParams }: FaqPageProps) {
 
                 <div className="faq__content">
                     <div className="faq__heading">
-                        <h1 className="faq__title">Infos e FAQ</h1>
-                        <p className="faq__subtitle">Regras, anonimato e as dúvidas mais comuns num lugar só. Use a busca ou os tópicos.</p>
+                        <div className="faq__heading-text">
+                            <h1 className="faq__title">Infos e FAQ</h1>
+                            <p className="faq__subtitle">Regras, anonimato e as dúvidas mais comuns num lugar só. Use a busca ou os tópicos.</p>
+                        </div>
+                        {/* eslint-disable-next-line @next/next/no-img-element -- emblema em pixel art já otimizado em WebP */}
+                        <img className="faq__heading-icon" src="/badges/habbo/it434.webp" width={64} height={64} alt="" decoding="async" />
                     </div>
 
                     {isFiltered && (

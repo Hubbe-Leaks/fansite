@@ -46,7 +46,7 @@ function describe(item: AppNotification): { title: string; meta: string; icon: I
  * Sino do cabeçalho com painel de notificações (o único lugar dos avisos): abre por cima da página,
  * carrega os avisos só ao abrir, marca como lidas e limpa as lidas.
  */
-export function NotificationBell({ unread }: { unread: number }) {
+export function NotificationBell({ unread, variant = "header" }: { unread: number; variant?: "header" | "bar" }) {
     const panelId = useId();
     const [isOpen, setIsOpen] = useState(false);
     const [items, setItems] = useState<AppNotification[] | null>(null);
@@ -128,19 +128,30 @@ export function NotificationBell({ unread }: { unread: number }) {
     const label = count > 0 ? `Notificações: ${count} ${count === 1 ? "nova" : "novas"}` : "Notificações";
 
     return (
-        <div className="notification-bell" ref={rootRef}>
+        <div className={variant === "bar" ? "notification-bell notification-bell--bar" : "notification-bell"} ref={rootRef}>
             <button
                 ref={buttonRef}
                 type="button"
-                className={`notification-bell__toggle${isOpen ? " notification-bell__toggle--open" : ""}`}
+                className={[
+                    "notification-bell__toggle",
+                    variant === "bar" && "notification-bell__toggle--bar",
+                    isOpen && (variant === "bar" ? "notification-bell__toggle--bar-open" : "notification-bell__toggle--open"),
+                ]
+                    .filter(Boolean)
+                    .join(" ")}
                 aria-expanded={isOpen}
                 aria-controls={panelId}
                 aria-label={label}
-                data-tooltip={isOpen ? undefined : "Notificações"}
+                data-tooltip={isOpen || variant === "bar" ? undefined : "Notificações"}
                 data-tooltip-position="bottom"
                 onClick={toggle}
             >
-                <Icon name="bell" />
+                <Icon name="bell" size={variant === "bar" ? 22 : 20} />
+                {variant === "bar" && (
+                    <span className="notification-bell__label" aria-hidden="true">
+                        Notificações
+                    </span>
+                )}
                 {count > 0 && (
                     <span className="notification-bell__count" aria-hidden="true">
                         {count > 9 ? "9+" : count}
@@ -158,14 +169,25 @@ export function NotificationBell({ unread }: { unread: number }) {
                             </span>
                         )}
                     </div>
-                    <div className="notification-bell__header-actions">
-                        <button type="button" className="notification-bell__text-button" onClick={markAll} disabled={count === 0 || isActing}>
-                            Marcar como lidas
-                        </button>
-                        <button type="button" className="notification-bell__text-button" onClick={clearRead} disabled={!hasRead || isActing}>
-                            Limpar lidas
-                        </button>
-                    </div>
+                    <button
+                        type="button"
+                        className="notification-bell__close"
+                        onClick={() => {
+                            setIsOpen(false);
+                            buttonRef.current?.focus();
+                        }}
+                        aria-label="Fechar notificações"
+                    >
+                        <Icon name="close" size={18} />
+                    </button>
+                </div>
+                <div className="notification-bell__toolbar">
+                    <button type="button" className="notification-bell__text-button" onClick={markAll} disabled={count === 0 || isActing}>
+                        Marcar como lidas
+                    </button>
+                    <button type="button" className="notification-bell__text-button" onClick={clearRead} disabled={!hasRead || isActing}>
+                        Limpar lidas
+                    </button>
                 </div>
 
                 <p className="notification-bell__status" role="status">

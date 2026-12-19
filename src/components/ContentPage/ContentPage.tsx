@@ -4,13 +4,14 @@ import "./content-page.css";
 interface ContentPageProps {
     title: string;
     intro?: ReactNode;
+    hasFloor?: boolean;
     children: ReactNode;
 }
 
-/** Página de texto (regras, privacidade, anonimato). Use as classes content-page__* no conteúdo. */
-export function ContentPage({ title, intro, children }: ContentPageProps) {
+/** Página de texto (regras, privacidade, anonimato). Use as classes content-page__* no conteúdo; hasFloor põe o piso do hotel no fundo. */
+export function ContentPage({ title, intro, hasFloor = false, children }: ContentPageProps) {
     return (
-        <section className="content-page">
+        <section className={hasFloor ? "content-page content-page--floor" : "content-page"}>
             <div className="content-page__container">
                 <div className="content-page__header">
                     <h1 className="content-page__title">{title}</h1>

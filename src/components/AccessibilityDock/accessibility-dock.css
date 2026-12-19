@@ -52,11 +52,10 @@
     position: absolute;
     display: flex;
     flex-direction: column;
-    gap: var(--space-2);
     width: 272px;
     max-width: calc(100vw - var(--touch-target) - var(--space-6));
-    padding: var(--space-3);
-    border: var(--border-width) solid var(--color-divider);
+    overflow: hidden;
+    border: var(--border-width-strong) solid var(--color-window-border);
     border-radius: var(--radius);
     background-color: var(--color-surface);
     color: var(--color-text);
@@ -89,6 +88,9 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--space-2);
+    padding-left: var(--space-3);
+    background-color: var(--color-window-bar);
+    color: var(--color-window-bar-text);
 }
 
 .accessibility-dock__title {
@@ -109,21 +111,26 @@
     border: 0;
     border-radius: var(--radius-circle);
     background-color: transparent;
-    color: var(--color-text);
+    color: inherit;
     cursor: pointer;
-    transition: color var(--transition-hover);
+    transition: opacity var(--transition-hover);
 }
 
 .accessibility-dock__close:hover {
-    color: var(--color-text-hover);
+    opacity: 0.75;
+}
+
+.accessibility-dock__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-3);
 }
 
 .accessibility-dock__options {
     display: flex;
     flex-direction: column;
     gap: var(--space-1);
-    padding-top: var(--space-2);
-    border-top: var(--border-width) solid var(--color-divider);
 }
 
 .accessibility-dock__action {

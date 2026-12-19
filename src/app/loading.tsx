@@ -1,12 +1,12 @@
-import { PixelLoader } from "@/components/PixelLoader/PixelLoader";
+import { HotelLoading } from "@/components/HotelLoading/HotelLoading";
 import "./loading.css";
 
-/** Tela de carregamento entre páginas: os blocos do Leaks pulando no meio da tela. */
+/** Tela de carregamento entre páginas: a vista do hotel com nuvens passando e os blocos do Leaks pulando. */
 export default function Loading() {
     return (
         <section className="page-loading">
             <div className="page-loading__container">
-                <PixelLoader label="Carregando…" size="large" />
+                <HotelLoading />
             </div>
         </section>
     );

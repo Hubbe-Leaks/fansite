@@ -14,6 +14,7 @@ export default function TrackPage() {
     return (
         <ContentPage
             title="Acompanhar publicação anônima"
+            hasFloor
             intro="Publicações anônimas não ficam ligadas a nenhuma conta. Use o código que você recebeu ao publicar."
         >
             <TrackForm />

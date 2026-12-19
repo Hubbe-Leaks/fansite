@@ -42,7 +42,11 @@ export function SiteHeader({ viewer, theme, language, unreadNotifications = 0 }:
 
                 <div className="site-header__actions">
                     <ThemeToggle initialTheme={theme} />
-                    {viewer && <NotificationBell unread={unreadNotifications} />}
+                    {viewer && (
+                        <span className="site-header__bell">
+                            <NotificationBell unread={unreadNotifications} />
+                        </span>
+                    )}
                     {viewer ? (
                         <UserMenu viewer={viewer} />
                     ) : (
