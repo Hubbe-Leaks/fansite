@@ -26,6 +26,7 @@ import type {
     TrackingStatus,
     Viewer,
     Role,
+    CommentGif,
 } from "@/types";
 import type { FeedAuthor, FeedSort } from "@/lib/feed";
 import type { ProcessedImage } from "@/lib/images";
@@ -129,7 +130,7 @@ export interface TrackingService {
 export interface InteractionService {
     togglePostLike(postId: string, liked: boolean): Promise<void>;
     toggleCommentLike(commentId: string, liked: boolean): Promise<void>;
-    addComment(postId: string, body: string, parentId: string | null): Promise<void>;
+    addComment(postId: string, body: string, parentId: string | null, gif?: CommentGif | null): Promise<void>;
     reportComment(commentId: string): Promise<void>;
     reportPost(postId: string): Promise<void>;
     submitProfilePost(input: {

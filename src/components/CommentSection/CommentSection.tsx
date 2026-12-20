@@ -4,13 +4,15 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState, useTransition, type FormEvent, type KeyboardEvent } from "react";
 import { addComment, reportComment, toggleCommentLike } from "@/app/actions/interactions";
 import { Avatar } from "@/components/Avatar/Avatar";
+import { CommentGif } from "@/components/CommentGif/CommentGif";
 import { EmojiPicker } from "@/components/EmojiPicker/EmojiPicker";
+import { GifPicker } from "@/components/GifPicker/GifPicker";
 import { Icon } from "@/components/Icon/Icon";
 import { LikeButton } from "@/components/LikeButton/LikeButton";
 import { NickName } from "@/components/NickName/NickName";
 import { OptionsMenu } from "@/components/OptionsMenu/OptionsMenu";
 import { formatDateTime, formatNumber, formatRelative } from "@/lib/format";
-import type { Comment, Viewer } from "@/types";
+import type { Comment, CommentGif as CommentGifData, Viewer } from "@/types";
 import "./comment-section.css";
 
 type SortMode = "relevant" | "recent";
@@ -246,7 +248,8 @@ function CommentItem({
                         </div>
                     </header>
 
-                    <p className="comment__body">{comment.body}</p>
+                    {comment.body && <p className="comment__body">{comment.body}</p>}
+                    {comment.gif && <CommentGif gif={comment.gif} />}
                 </div>
 
                 <div className="comment__actions">
@@ -333,10 +336,11 @@ interface ComposerProps {
 function CommentComposer({ postId, parentId, viewer, replyingTo, initialText = "", autoFocus = false, onCancel, onCreated }: ComposerProps) {
     const id = useId();
     const [body, setBody] = useState(initialText);
+    const [gif, setGif] = useState<{ data: CommentGifData; query: string } | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [isPending, startTransition] = useTransition();
     const textareaRef = useRef<HTMLTextAreaElement>(null);
-    const hasText = body.trim().length > 0;
+    const hasText = body.trim().length > 0 || gif !== null;
 
     useEffect(() => {
         const field = textareaRef.current;
@@ -361,12 +365,12 @@ function CommentComposer({ postId, parentId, viewer, replyingTo, initialText = "
             return;
         }
         const text = body.trim();
-        if (!text) {
-            setError("Escreva algo antes de publicar.");
+        if (!text && !gif) {
+            setError("Escreva algo ou escolha um GIF antes de publicar.");
             return;
         }
         startTransition(async () => {
-            const result = await addComment(postId, text, parentId);
+            const result = await addComment(postId, text, parentId, gif?.data ?? null, gif?.query ?? "");
             if (!result.ok) {
                 setError(result.error ?? "Não foi possível comentar agora.");
                 return;
@@ -377,6 +381,7 @@ function CommentComposer({ postId, parentId, viewer, replyingTo, initialText = "
                 parentId,
                 author: { id: viewer.id, nickname: viewer.nickname, nickColor: viewer.nickColor, nickPaint: viewer.nickPaint, role: viewer.role },
                 body: text,
+                gif: gif?.data ?? null,
                 createdAt: new Date().toISOString(),
                 likeCount: 0,
                 viewerHasLiked: false,
@@ -384,6 +389,7 @@ function CommentComposer({ postId, parentId, viewer, replyingTo, initialText = "
                 replies: [],
             });
             setBody("");
+            setGif(null);
             setError(null);
             requestAnimationFrame(autoResize);
         });
@@ -419,7 +425,7 @@ function CommentComposer({ postId, parentId, viewer, replyingTo, initialText = "
     }
 
     const label = replyingTo ? `Responder a @${replyingTo}` : "Adicionar comentário";
-    const placeholder = replyingTo ? "Escreva uma resposta…" : "Escreva um comentário…";
+    const placeholder = replyingTo ? "Responda aqui…" : "Fale aqui…";
     const sendLabel = isPending ? "Publicando…" : replyingTo ? `Enviar resposta a @${replyingTo}` : "Publicar comentário";
 
     return (
@@ -427,7 +433,7 @@ function CommentComposer({ postId, parentId, viewer, replyingTo, initialText = "
             <Avatar nickname={viewer.nickname} color={viewer.nickColor} paint={viewer.nickPaint} imageUrl={viewer.avatarUrl} />
             <div className="comment-composer__main">
                 <div className="comment-composer__row">
-                    <div className={`comment-composer__field${error ? " comment-composer__field--invalid" : ""}`}>
+                    <div className={`comment-composer__bar${error ? " comment-composer__bar--invalid" : ""}`}>
                         <label className="visually-hidden" htmlFor={`${id}-body`}>
                             {label}
                         </label>
@@ -450,8 +456,19 @@ function CommentComposer({ postId, parentId, viewer, replyingTo, initialText = "
                             aria-invalid={error ? true : undefined}
                             aria-describedby={error ? `${id}-error` : `${id}-hint`}
                         />
+                        <GifPicker
+                            label={replyingTo ? "Inserir GIF na resposta" : "Inserir GIF no comentário"}
+                            onSelect={(picked, query) => {
+                                setGif({
+                                    data: { slug: picked.slug, url: picked.media.url, stillUrl: picked.stillUrl, width: picked.media.width, height: picked.media.height, title: picked.title },
+                                    query,
+                                });
+                                setError(null);
+                                textareaRef.current?.focus();
+                            }}
+                        />
+                        <EmojiPicker onSelect={insertEmoji} label={replyingTo ? "Inserir emoji na resposta" : "Inserir emoji no comentário"} isOnLight />
                     </div>
-                    <EmojiPicker onSelect={insertEmoji} label={replyingTo ? "Inserir emoji na resposta" : "Inserir emoji no comentário"} />
                     <button
                         type="submit"
                         className="comment-composer__send"
@@ -460,9 +477,18 @@ function CommentComposer({ postId, parentId, viewer, replyingTo, initialText = "
                         aria-busy={isPending || undefined}
                         data-tooltip={hasText ? (replyingTo ? "Enviar resposta" : "Publicar comentário") : "Escreva algo para enviar"}
                     >
-                        <Icon name="send" size={22} />
+                        <Icon name="send" size={20} />
                     </button>
                 </div>
+                {gif && (
+                    <div className="comment-composer__gif">
+                        {/* eslint-disable-next-line @next/next/no-img-element -- prévia do GIF escolhido, servida pelo KLIPY */}
+                        <img className="comment-composer__gif-image" src={gif.data.stillUrl} width={gif.data.width} height={gif.data.height} alt={gif.data.title ? `GIF escolhido: ${gif.data.title}` : "GIF escolhido"} />
+                        <button type="button" className="comment-composer__gif-remove" onClick={() => setGif(null)} aria-label="Remover GIF">
+                            <Icon name="close" size={14} />
+                        </button>
+                    </div>
+                )}
                 <p id={`${id}-hint`} className="visually-hidden">
                     Ctrl + Enter também envia.
                 </p>

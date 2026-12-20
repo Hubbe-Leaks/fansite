@@ -383,7 +383,7 @@ export const supabaseServices: Services = {
             const supabase = await createSupabaseServerClient();
             const { data: rows } = await supabase
                 .from("comments")
-                .select("id, post_id, parent_id, author_id, body, created_at, is_hidden")
+                .select("id, post_id, parent_id, author_id, body, created_at, is_hidden, gif_slug, gif_url, gif_still_url, gif_width, gif_height, gif_title")
                 .eq("post_id", postId)
                 .is("removed_at", null)
                 .order("created_at")
@@ -406,6 +406,10 @@ export const supabaseServices: Services = {
                     parentId: row.parent_id,
                     author: authorFromProfile(row.author_id ? authors.get(row.author_id) : undefined),
                     body: row.body,
+                    gif:
+                        row.gif_url && row.gif_still_url && row.gif_slug && row.gif_width && row.gif_height
+                            ? { slug: row.gif_slug, url: row.gif_url, stillUrl: row.gif_still_url, width: row.gif_width, height: row.gif_height, title: row.gif_title ?? "" }
+                            : null,
                     createdAt: row.created_at,
                     likeCount: commentLikes.length,
                     viewerHasLiked: Boolean(viewer && commentLikes.some((like) => like.user_id === viewer.id)),
@@ -483,14 +487,25 @@ export const supabaseServices: Services = {
                 throw friendlyError(error, "Não foi possível curtir agora.");
             }
         },
-        async addComment(postId, body, parentId) {
+        async addComment(postId, body, parentId, gif) {
             assertUuid(postId, "Publicação");
             if (parentId) {
                 assertUuid(parentId, "Comentário");
             }
             const user = await requireUser();
             const supabase = await createSupabaseServerClient();
-            const { error } = await supabase.from("comments").insert({ post_id: postId, parent_id: parentId, author_id: user.id, body: body.slice(0, 1000) });
+            const { error } = await supabase.from("comments").insert({
+                post_id: postId,
+                parent_id: parentId,
+                author_id: user.id,
+                body: body.slice(0, 1000),
+                gif_slug: gif?.slug ?? null,
+                gif_url: gif?.url ?? null,
+                gif_still_url: gif?.stillUrl ?? null,
+                gif_width: gif?.width ?? null,
+                gif_height: gif?.height ?? null,
+                gif_title: gif ? gif.title.slice(0, 200) : null,
+            });
             if (error) {
                 throw friendlyError(error, "Não foi possível comentar agora.");
             }

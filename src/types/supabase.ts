@@ -143,14 +143,14 @@ isOneToOne: false
                   ]
                 },"comments": {
                   Row: {
-                    "author_id": string | null,"body": string,"created_at": string,"id": string,"is_hidden": boolean,"parent_id": string | null,"post_id": string,"removed_at": string | null
+                    "author_id": string | null,"body": string,"created_at": string,"gif_height": number | null,"gif_slug": string | null,"gif_still_url": string | null,"gif_title": string | null,"gif_url": string | null,"gif_width": number | null,"id": string,"is_hidden": boolean,"parent_id": string | null,"post_id": string,"removed_at": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "author_id"?: string | null,"body": string,"created_at"?: string,"id"?: string,"is_hidden"?: boolean,"parent_id"?: string | null,"post_id": string,"removed_at"?: string | null
+                    "author_id"?: string | null,"body": string,"created_at"?: string,"gif_height"?: number | null,"gif_slug"?: string | null,"gif_still_url"?: string | null,"gif_title"?: string | null,"gif_url"?: string | null,"gif_width"?: number | null,"id"?: string,"is_hidden"?: boolean,"parent_id"?: string | null,"post_id": string,"removed_at"?: string | null
                   }
                   Update: {
-                    "author_id"?: string | null,"body"?: string,"created_at"?: string,"id"?: string,"is_hidden"?: boolean,"parent_id"?: string | null,"post_id"?: string,"removed_at"?: string | null
+                    "author_id"?: string | null,"body"?: string,"created_at"?: string,"gif_height"?: number | null,"gif_slug"?: string | null,"gif_still_url"?: string | null,"gif_title"?: string | null,"gif_url"?: string | null,"gif_width"?: number | null,"id"?: string,"is_hidden"?: boolean,"parent_id"?: string | null,"post_id"?: string,"removed_at"?: string | null
                   }
                   Relationships: [
                     {

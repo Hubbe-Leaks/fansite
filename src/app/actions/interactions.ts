@@ -5,8 +5,9 @@ import { MIN_COMMENT_LENGTH, REJECTION_REASON_LABELS, SUPER_LIKES_ENABLED } from
 
 const MAX_COMMENT_LENGTH = 1000;
 import { suspensionMessage } from "@/lib/sanctions";
+import { klipyCustomerId, reportGifShare } from "@/lib/klipy";
 import { services } from "@/lib/services";
-import type { RejectionReason } from "@/types";
+import type { CommentGif, RejectionReason } from "@/types";
 
 export interface ActionResult {
     ok: boolean;
@@ -98,17 +99,45 @@ export async function toggleCommentLike(commentId: string, liked: boolean): Prom
     });
 }
 
-export async function addComment(postId: string, body: string, parentId: string | null): Promise<ActionResult> {
+const GIF_MEDIA_URL = /^https:\/\/static[0-9]?\.klipy\.com\/[^\s"'<>]+$/;
+const GIF_SLUG = /^[A-Za-z0-9_-]{1,160}$/;
+
+/** Confere o GIF que veio do navegador: links só da CDN do KLIPY, medidas válidas e título curto. */
+function parseGif(value: unknown): CommentGif | null {
+    if (!value || typeof value !== "object") {
+        return null;
+    }
+    const gif = value as Record<string, unknown>;
+    const width = Number(gif.width);
+    const height = Number(gif.height);
+    const url = String(gif.url ?? "");
+    const stillUrl = String(gif.stillUrl ?? "");
+    const slug = String(gif.slug ?? "");
+    if (!GIF_MEDIA_URL.test(url) || !GIF_MEDIA_URL.test(stillUrl) || !GIF_SLUG.test(slug)) {
+        throw new Error("GIF inválido. Escolha outro.");
+    }
+    if (!Number.isInteger(width) || !Number.isInteger(height) || width < 1 || height < 1 || width > 2000 || height > 2000) {
+        throw new Error("GIF inválido. Escolha outro.");
+    }
+    return { slug, url, stillUrl, width, height, title: String(gif.title ?? "").trim().slice(0, 200) };
+}
+
+/** Publica o comentário (texto, GIF ou os dois). Se tiver GIF, avisa o KLIPY do envio, como pede a documentação. */
+export async function addComment(postId: string, body: string, parentId: string | null, gif?: CommentGif | null, gifQuery?: string): Promise<ActionResult> {
     return run(async () => {
-        await requireActiveViewer();
+        const viewer = await requireActiveViewer();
         const text = String(body ?? "").trim();
-        if (text.length === 0) {
-            throw new Error("Escreva algo antes de enviar.");
+        const attached = parseGif(gif);
+        if (text.length === 0 && !attached) {
+            throw new Error("Escreva algo ou escolha um GIF antes de enviar.");
         }
         if (text.length > MAX_COMMENT_LENGTH) {
             throw new Error(`Use no máximo ${MAX_COMMENT_LENGTH} caracteres.`);
         }
-        await services.interactions.addComment(String(postId), text, parentId ? String(parentId) : null);
+        await services.interactions.addComment(String(postId), text, parentId ? String(parentId) : null, attached);
+        if (attached) {
+            await reportGifShare(attached.slug, klipyCustomerId(viewer.id), String(gifQuery ?? ""));
+        }
     });
 }
 

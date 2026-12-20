@@ -70,6 +70,11 @@
     --color-cloud: rgb(255 255 255 / 35%);
     --color-wall-lobby: #0d0d10;
     --wall-lobby-image: url("/brand/wall-lobby-dark.svg");
+    --color-chat-bar: #ececec;
+    --color-chat-bar-border: #3a3a3a;
+    --color-chat-bar-text: #1e1e1e;
+    --color-chat-bar-placeholder: #5c5c5c;
+    --color-chat-send: #262a30;
     --color-chat-bubble: var(--color-surface-raised);
     --color-chat-bubble-border: var(--color-border-input);
 
@@ -169,6 +174,8 @@
     --color-cloud: rgb(255 255 255 / 95%);
     --color-wall-lobby: #e4e4e8;
     --wall-lobby-image: url("/brand/wall-lobby.svg");
+    --color-chat-bar: var(--color-white);
+    --color-chat-bar-border: #a8a8a8;
     --color-chat-bubble: var(--color-white);
     --color-chat-bubble-border: #6b6b6b;
 

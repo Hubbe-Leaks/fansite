@@ -84,12 +84,32 @@ export interface Post {
     viewerHasLiked: boolean;
 }
 
+/** GIF anexado a um comentário: o arquivo animado e a imagem parada (para pausar), ambos da CDN do KLIPY. */
+export interface CommentGif {
+    slug: string;
+    url: string;
+    stillUrl: string;
+    width: number;
+    height: number;
+    title: string;
+}
+
+/** Item da busca de GIFs: miniatura para a grade, GIF para o comentário e imagem parada. */
+export interface GifResult {
+    slug: string;
+    title: string;
+    preview: { url: string; width: number; height: number };
+    media: { url: string; width: number; height: number };
+    stillUrl: string;
+}
+
 export interface Comment {
     id: string;
     postId: string;
     parentId: string | null;
     author: PublicAuthor;
     body: string;
+    gif?: CommentGif | null;
     createdAt: string;
     likeCount: number;
     viewerHasLiked: boolean;
