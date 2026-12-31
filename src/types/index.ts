@@ -273,8 +273,30 @@ export interface SubmitResult {
 
 export interface AppNotification {
     id: string;
-    kind: "post_approved" | "post_rejected" | "queue_new" | "sanction" | "sanction_revoked" | "other";
+    kind:
+        | "post_approved"
+        | "post_rejected"
+        | "queue_new"
+        | "sanction"
+        | "sanction_revoked"
+        | "post_like"
+        | "comment_like"
+        | "post_comment"
+        | "comment_reply"
+        | "repost"
+        | "quote"
+        | "mention"
+        | "other";
     postSlug: string | null;
+    /** Avisos sociais: quem fez a ação (null = publicação anônima ou conta excluída). */
+    actorNickname: string | null;
+    /** Comentário de onde veio o aviso (para abrir a publicação já nele). */
+    commentId: string | null;
+    /** Trecho do comentário ou da publicação que gerou o aviso. */
+    excerpt: string | null;
+    hasGif: boolean;
+    /** Marcação: se foi numa publicação ou num comentário. */
+    mentionSource: "post" | "comment" | null;
     /** Avisos da fila: quantas publicações novas chegaram desde a última vez que a pessoa leu. */
     count: number | null;
     postTitle: string | null;

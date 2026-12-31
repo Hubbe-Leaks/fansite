@@ -28,9 +28,9 @@ pdfmetrics.registerFont(TTFont("Ubuntu-Bold", str(HERE / "fonts" / "Ubuntu-Bold.
 pdfmetrics.registerFontFamily("Ubuntu", normal="Ubuntu", bold="Ubuntu-Bold", italic="Ubuntu", boldItalic="Ubuntu-Bold")
 
 # Paleta do tema claro do site
-NAVY = colors.HexColor("#103B5D")
-BLUE = colors.HexColor("#1268AF")
-ORANGE = colors.HexColor("#F7A21B")
+NAVY = colors.HexColor("#002B5E")
+BLUE = colors.HexColor("#004AA2")
+ORANGE = colors.HexColor("#FDC603")
 MUTED = colors.HexColor("#4A6280")
 DIVIDER = colors.HexColor("#D3DEEA")
 ICE = colors.HexColor("#EEF3F9")
@@ -116,7 +116,7 @@ def callout(text, width, bg=WARN_BG, bar=ORANGE):
     return t
 
 
-def bullets(items, color="#1268AF"):
+def bullets(items, color="#004AA2"):
     return [Paragraph(f"<font color='{color}'>•</font>&nbsp;&nbsp;{item}", body) for item in items]
 
 
@@ -249,7 +249,7 @@ def build():
         width))
     story.append(Spacer(1, 4 * mm))
 
-    story.append(Paragraph("Banco local (Supabase no Docker) — senha de todas: <font color='#1268AF'>leaks123</font>", h3))
+    story.append(Paragraph("Banco local (Supabase no Docker) — senha de todas: <font color='#004AA2'>leaks123</font>", h3))
     rows = [[Paragraph(email, cell_mono), Paragraph(nick, cell_bold), chip(role, 24 * mm), Paragraph(note, cell_muted)]
             for email, nick, role, note in SEED_ACCOUNTS]
     story.append(data_table(["E-mail", "Apelido", "Papel", "O que dá para testar"], rows,

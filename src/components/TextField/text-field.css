@@ -72,3 +72,12 @@
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-bold);
 }
+
+.text-field__input::placeholder {
+    color: var(--color-text-muted);
+    transition: color var(--transition-hover);
+}
+
+.text-field__input:hover::placeholder {
+    color: var(--color-text-hover);
+}

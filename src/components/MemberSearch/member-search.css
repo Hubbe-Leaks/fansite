@@ -51,6 +51,11 @@
 
 .member-search__input::placeholder {
     color: var(--color-text-muted);
+    transition: color var(--transition-hover);
+}
+
+.member-search__input:hover::placeholder {
+    color: var(--color-text-hover);
 }
 
 .member-search__input::-webkit-search-cancel-button {

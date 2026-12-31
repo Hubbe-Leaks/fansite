@@ -26,34 +26,10 @@
     font-size: 2.5rem;
 }
 
-.avatar--blue {
-    background-color: var(--color-primary);
-    color: var(--color-on-primary);
-}
-
-.avatar--mint {
-    background-color: var(--color-tertiary);
-    color: var(--color-on-tertiary);
-}
-
-.avatar--special {
-    background-color: var(--color-nick-special);
-    color: var(--color-inverse-text);
-}
-
-.avatar--staff {
-    background-color: var(--color-inverse-bg);
-    color: var(--color-inverse-text);
-}
-
-.avatar--custom {
-    background-color: var(--avatar-from);
-    color: var(--avatar-text);
-}
-
-.avatar--gradient {
-    background-image: linear-gradient(135deg, var(--avatar-from), var(--avatar-to));
-    color: var(--avatar-text);
+.avatar--initial {
+    border: var(--border-width) solid var(--color-divider);
+    background-color: var(--color-surface);
+    color: var(--color-text);
 }
 
 .avatar--anonymous {
@@ -81,4 +57,18 @@
     width: 100%;
     height: 100%;
     object-fit: contain;
+}
+
+.avatar__image--brand {
+    transition: transform 400ms cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.avatar__image--brand:hover {
+    transform: translateY(-1px) scale(1.06);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .avatar__image--brand {
+        transition: none;
+    }
 }

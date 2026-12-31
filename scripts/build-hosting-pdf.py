@@ -36,9 +36,9 @@ pdfmetrics.registerFont(TTFont("Ubuntu-Bold", str(HERE / "fonts" / "Ubuntu-Bold.
 # Sem isto, <b> dentro do texto não fica em negrito.
 pdfmetrics.registerFontFamily("Ubuntu", normal="Ubuntu", bold="Ubuntu-Bold", italic="Ubuntu", boldItalic="Ubuntu-Bold")
 
-NAVY = colors.HexColor("#103B5D")
-BLUE = colors.HexColor("#1268AF")
-ORANGE = colors.HexColor("#F7A21B")
+NAVY = colors.HexColor("#002B5E")
+BLUE = colors.HexColor("#004AA2")
+ORANGE = colors.HexColor("#FDC603")
 ORANGE_TEXT = colors.HexColor("#995900")
 GREEN = colors.HexColor("#0B7046")
 RED = colors.HexColor("#B3261E")
@@ -61,7 +61,7 @@ head = ParagraphStyle("head", fontName="Ubuntu-Bold", fontSize=8.5, leading=11, 
 step_num = ParagraphStyle("step_num", fontName="Ubuntu-Bold", fontSize=13, leading=15, textColor=WHITE, alignment=1)
 
 
-def bullets(items, color="#1268AF"):
+def bullets(items, color="#004AA2"):
     return [Paragraph(f"<font color='{color}'>•</font>&nbsp;&nbsp;{item}", body) for item in items]
 
 

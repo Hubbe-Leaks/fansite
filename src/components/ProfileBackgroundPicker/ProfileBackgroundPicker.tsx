@@ -217,7 +217,7 @@ export function ProfileBackgroundPicker({ isUnlocked, background: savedBackgroun
                 legend="Cor de fundo"
                 hint={imageUrl ? "Aparece enquanto a imagem carrega e nas bordas, se a imagem não cobrir tudo." : "Cor sólida no fundo de toda a página do perfil."}
                 value={background}
-                fallback="#103b5d"
+                fallback="#002b5e"
                 defaultLabel="Padrão do site"
                 onChange={(color) => change(color, panel)}
             />

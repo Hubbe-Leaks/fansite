@@ -6,7 +6,7 @@ export default function Loading() {
     return (
         <section className="page-loading">
             <div className="page-loading__container">
-                <HotelLoading />
+                <HotelLoading isFullPage />
             </div>
         </section>
     );

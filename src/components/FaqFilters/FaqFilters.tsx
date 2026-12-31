@@ -1,8 +1,10 @@
-import { FilterSection, SearchBox } from "@/components/FeedFilters/FeedFilters";
+import { SearchBox } from "@/components/FeedFilters/FeedFilters";
 import { FilterLink } from "@/components/FilterLink/FilterLink";
+import { Icon } from "@/components/Icon/Icon";
 import { PixelIcon } from "@/components/PixelIcon/PixelIcon";
 import { FAQ_ITEMS, FAQ_TOPICS, type FaqTopic } from "@/lib/faq";
 import "@/components/FeedFilters/feed-filters.css";
+import "./faq-filters.css";
 
 function buildHref(topic?: FaqTopic, search?: string): string {
     const params = new URLSearchParams();
@@ -21,42 +23,45 @@ interface FaqFiltersProps {
     search?: string;
 }
 
-/** Tópicos da FAQ com a quantidade de dúvidas de cada um: lista vertical no desktop, faixa rolável no celular. */
-export function FaqTopicNav({ activeTopic, search }: FaqFiltersProps) {
-    const items: { key: string; topic?: FaqTopic; label: string; image: string; count: number }[] = [
-        { key: "all", label: "Todos os tópicos", image: "/icons/faq/all", count: FAQ_ITEMS.length },
+/**
+ * Tópicos da FAQ em cards (ícone, nome e resumo). O card escolhido fica marcado com borda e ✓;
+ * clicar de novo nele volta para todas as dúvidas.
+ */
+export function FaqTopicCards({ activeTopic, search }: FaqFiltersProps) {
+    const items: { key: string; topic?: FaqTopic; label: string; description: string; image: string; count: number }[] = [
+        { key: "all", label: "Todos os tópicos", description: "Ver todas as dúvidas", image: "/icons/faq/all", count: FAQ_ITEMS.length },
         ...FAQ_TOPICS.map((topic) => ({
             key: topic.id,
             topic: topic.id,
             label: topic.label,
+            description: topic.description,
             image: `/icons/faq/${topic.id}`,
             count: FAQ_ITEMS.filter((item) => item.topic === topic.id).length,
         })),
     ];
 
     return (
-        <FilterSection id="faq-topic-title" title="Tópicos">
-            <ul className="category-nav__list">
-                {items.map((item) => {
-                    const isActive = item.topic === activeTopic;
-                    return (
-                        <li key={item.key} className="category-nav__item">
-                            <FilterLink
-                                className={`category-nav__link${isActive ? " category-nav__link--active" : ""}`}
-                                href={buildHref(item.topic, search)}
-                                aria-current={isActive ? "page" : undefined}
-                            >
-                                <PixelIcon src={item.image} />
-                                <span className="category-nav__label">{item.label}</span>
-                                <span className={`category-nav__count${isActive ? " category-nav__count--active" : ""}`}>
-                                    ({item.count})<span className="visually-hidden"> dúvidas</span>
+        <ul className="faq-topics">
+            {items.map((item) => {
+                const isActive = item.topic === activeTopic;
+                const href = isActive ? buildHref(undefined, search) : buildHref(item.topic, search);
+                return (
+                    <li key={item.key} className="faq-topics__item">
+                        <FilterLink className={isActive ? "faq-topics__card faq-topics__card--active" : "faq-topics__card"} href={href} aria-current={isActive ? "page" : undefined}>
+                            <PixelIcon src={item.image} size={28} />
+                            <span className="faq-topics__text">
+                                <span className="faq-topics__label">{item.label}</span>
+                                <span className="faq-topics__description">
+                                    {item.description}
+                                    <span className="visually-hidden">, {item.count} dúvidas</span>
                                 </span>
-                            </FilterLink>
-                        </li>
-                    );
-                })}
-            </ul>
-        </FilterSection>
+                            </span>
+                            {isActive && <Icon name="check" size={18} className="faq-topics__check" />}
+                        </FilterLink>
+                    </li>
+                );
+            })}
+        </ul>
     );
 }
 

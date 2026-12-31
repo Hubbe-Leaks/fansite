@@ -41,7 +41,7 @@
     padding: var(--space-3) var(--space-4);
     border: var(--border-width) solid color-mix(in srgb, var(--color-primary) 45%, transparent);
     border-radius: var(--radius);
-    background-color: color-mix(in srgb, var(--color-primary) 10%, var(--color-surface));
+    background-color: var(--color-surface-raised);
 }
 
 .sanction-manager__suggestion-title {
@@ -93,22 +93,6 @@
 
 .sanction-manager__label {
     font-weight: var(--font-weight-bold);
-}
-
-.sanction-manager__select {
-    width: 100%;
-    min-height: 43px;
-    padding: 0 var(--select-arrow-space) 0 var(--space-3);
-    border: var(--border-width) solid var(--color-border-input);
-    border-radius: var(--radius);
-    background-color: var(--color-surface);
-    color: var(--color-text);
-    transition: border-color var(--transition-hover);
-}
-
-.sanction-manager__select:focus {
-    outline: none;
-    border-color: var(--color-accent);
 }
 
 .sanction-manager__textarea {

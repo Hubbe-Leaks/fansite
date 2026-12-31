@@ -1,5 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { FaqFeedback } from "@/components/FaqFeedback/FaqFeedback";
+import { Tag } from "@/components/Tag/Tag";
 import type { FaqBlock, FaqItem as FaqItemData } from "@/lib/faq";
 import "./faq-item.css";
 
@@ -53,15 +55,23 @@ function renderBlock(block: FaqBlock, index: number): ReactNode {
 
 interface FaqItemProps {
     item: FaqItemData;
+    /** Nome do tópico, mostrado como etiqueta no rodapé da resposta. */
+    topicLabel?: string;
     isOpen?: boolean;
 }
 
-/** Pergunta em acordeão nativo (details/summary): funciona sem JavaScript e com teclado. */
-export function FaqItem({ item, isOpen = false }: FaqItemProps) {
+/** Pergunta em acordeão nativo (details/summary): funciona sem JavaScript e com teclado. Embaixo da resposta: tópico e "foi útil?". */
+export function FaqItem({ item, topicLabel, isOpen = false }: FaqItemProps) {
     return (
         <details className="faq-item" id={item.id} open={isOpen}>
             <summary className="faq-item__question">{item.question}</summary>
-            <div className="faq-item__answer">{item.answer.map(renderBlock)}</div>
+            <div className="faq-item__answer">
+                {item.answer.map(renderBlock)}
+                <div className="faq-item__footer">
+                    {topicLabel && <Tag variant="category">{topicLabel}</Tag>}
+                    <FaqFeedback faqId={item.id} />
+                </div>
+            </div>
         </details>
     );
 }

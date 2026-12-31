@@ -7,7 +7,7 @@
 html {
     -webkit-text-size-adjust: 100%;
     scroll-behavior: smooth;
-    scrollbar-color: var(--color-border-input) transparent;
+    scrollbar-color: var(--color-scrollbar) transparent;
 }
 
 body {
@@ -278,3 +278,32 @@ a {
     transform: translate(0, -50%);
 }
 
+@supports selector(::-webkit-scrollbar) {
+    html {
+        scrollbar-color: auto;
+    }
+
+    html::-webkit-scrollbar {
+        width: 10px;
+        height: 10px;
+    }
+
+    html::-webkit-scrollbar-button {
+        display: none;
+    }
+
+    html::-webkit-scrollbar-track {
+        background-color: transparent;
+    }
+
+    html::-webkit-scrollbar-thumb {
+        border: 2px solid transparent;
+        border-radius: 999px;
+        background-color: var(--color-scrollbar);
+        background-clip: padding-box;
+    }
+
+    html::-webkit-scrollbar-corner {
+        background-color: transparent;
+    }
+}

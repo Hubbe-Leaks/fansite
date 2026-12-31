@@ -34,6 +34,18 @@
 .site-footer__logo {
     width: 140px;
     height: auto;
+    animation: site-footer-logo-float 4s ease-in-out infinite;
+}
+
+@keyframes site-footer-logo-float {
+    0%,
+    100% {
+        transform: translateY(0) rotate(0);
+    }
+
+    50% {
+        transform: translateY(-4px) rotate(-1deg);
+    }
 }
 
 .site-footer__tagline {
@@ -117,6 +129,15 @@
     font-weight: var(--font-weight-bold);
 }
 
+.site-footer__disclaimer-link {
+    color: var(--color-link);
+    font-weight: var(--font-weight-bold);
+}
+
+.site-footer__disclaimer-link:hover {
+    color: var(--color-accent-hover);
+}
+
 .site-footer__copyright {
     color: var(--color-text-muted);
     font-size: var(--font-size-sm);
@@ -196,5 +217,11 @@
 
     .site-footer__link {
         min-height: 36px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .site-footer__logo {
+        animation: none;
     }
 }

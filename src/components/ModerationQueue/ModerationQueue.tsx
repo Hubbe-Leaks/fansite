@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useId, useState, useTransition } from "react";
 import { approveQueueItem, rejectQueueItem, undoQueueItem } from "@/app/actions/interactions";
+import { Select } from "@/components/Select/Select";
 import { Button } from "@/components/Button/Button";
 import { Icon } from "@/components/Icon/Icon";
 import { QuotedPost } from "@/components/QuotedPost/QuotedPost";
@@ -198,20 +199,15 @@ function QueueCard({ item, onResolved }: { item: QueueItem; onResolved: (item: Q
                     <label className="queue-card__label" htmlFor={`${uid}-reason`}>
                         Motivo da reprovação
                     </label>
-                    <select
+                    <Select
                         id={`${uid}-reason`}
-                        className="queue-card__select"
+                        isFullWidth
+                        placeholder="Escolha…"
+                        options={(Object.keys(REJECTION_REASON_LABELS) as RejectionReason[]).map((key) => ({ value: key, label: REJECTION_REASON_LABELS[key] }))}
                         value={reason}
-                        onChange={(event) => setReason(event.target.value as RejectionReason)}
-                        aria-invalid={error && !reason ? true : undefined}
-                    >
-                        <option value="">Escolha…</option>
-                        {(Object.keys(REJECTION_REASON_LABELS) as RejectionReason[]).map((key) => (
-                            <option key={key} value={key}>
-                                {REJECTION_REASON_LABELS[key]}
-                            </option>
-                        ))}
-                    </select>
+                        onChange={(next) => setReason(next as RejectionReason)}
+                        isInvalid={Boolean(error && !reason)}
+                    />
                     <p className="queue-card__hint">
                         {item.authorNickname ? "O autor recebe o motivo por notificação." : "Anônimo: o resultado aparece só pelo código de acompanhamento."}
                     </p>

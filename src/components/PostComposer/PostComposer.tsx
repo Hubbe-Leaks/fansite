@@ -8,8 +8,10 @@ import { Avatar } from "@/components/Avatar/Avatar";
 import { Button } from "@/components/Button/Button";
 import { EmojiPicker } from "@/components/EmojiPicker/EmojiPicker";
 import { Icon } from "@/components/Icon/Icon";
+import { MentionList, useMentionAutocomplete } from "@/components/MentionList/MentionList";
 import { PixelLoader } from "@/components/PixelLoader/PixelLoader";
 import { QuotedPost } from "@/components/QuotedPost/QuotedPost";
+import { Select } from "@/components/Select/Select";
 import { Switch } from "@/components/Switch/Switch";
 import { useToast } from "@/components/Toast/ToastProvider";
 import { CATEGORIES, CATEGORY_LABELS, MAX_IMAGE_SIZE_MB, MAX_IMAGES_PER_POST } from "@/lib/constants";
@@ -184,6 +186,10 @@ function ComposerForm({ viewer, replyTo, quoteOf, onSubmitted }: ComposerFormPro
     const [isSubmitting, setIsSubmitting] = useState(false);
     const fileInputRef = useRef<HTMLInputElement>(null);
     const textareaRef = useRef<HTMLTextAreaElement>(null);
+    const mention = useMentionAutocomplete(textareaRef, (value, caret) => {
+        setBody(enforceTitleLine(value.slice(0, POST_MAX_LENGTH), caret).value);
+        requestAnimationFrame(autoResize);
+    });
 
     const imagesRef = useRef(images);
     imagesRef.current = images;
@@ -400,30 +406,42 @@ function ComposerForm({ viewer, replyTo, quoteOf, onSubmitted }: ComposerFormPro
                     <label className="visually-hidden" htmlFor={ids.body}>
                         Texto da publicação
                     </label>
-                    <textarea
-                        ref={textareaRef}
-                        id={ids.body}
-                        className={`post-composer__textarea${errors.body ? " post-composer__textarea--invalid" : ""}`}
-                        rows={2}
-                        maxLength={POST_MAX_LENGTH}
-                        placeholder={placeholder}
-                        value={body}
-                        onChange={(event) => {
-                            const el = event.target;
-                            const fixed = enforceTitleLine(el.value, el.selectionStart ?? el.value.length);
-                            setBody(fixed.value);
-                            if (fixed.value !== el.value) {
-                                requestAnimationFrame(() => el.setSelectionRange(fixed.caret, fixed.caret));
-                            }
-                            autoResize();
-                        }}
-                        aria-invalid={errors.body ? true : undefined}
-                        aria-describedby={errors.body ? `${ids.bodyError} ${ids.titleHint} ${ids.counter}` : `${ids.titleHint} ${ids.counter}`}
-                    />
-                    <p id={ids.titleHint} className="post-composer__title-hint">
-                        A primeira linha vira o título, em azul (até {TITLE_MAX_LENGTH} caracteres).
-                    </p>
-                    <CharacterCounter id={ids.counter} length={body.length} max={POST_MAX_LENGTH} />
+                    <div className={errors.body ? "post-composer__box post-composer__box--invalid" : "post-composer__box"}>
+                        <textarea
+                            ref={textareaRef}
+                            id={ids.body}
+                            className="post-composer__textarea"
+                            rows={2}
+                            maxLength={POST_MAX_LENGTH}
+                            placeholder={placeholder}
+                            value={body}
+                            onChange={(event) => {
+                                const el = event.target;
+                                const fixed = enforceTitleLine(el.value, el.selectionStart ?? el.value.length);
+                                setBody(fixed.value);
+                                if (fixed.value !== el.value) {
+                                    requestAnimationFrame(() => el.setSelectionRange(fixed.caret, fixed.caret));
+                                }
+                                autoResize();
+                                mention.refresh();
+                            }}
+                            onSelect={mention.refresh}
+                            onBlur={mention.close}
+                            onKeyDown={(event) => {
+                                mention.handleKeyDown(event);
+                            }}
+                            {...mention.fieldProps}
+                            aria-invalid={errors.body ? true : undefined}
+                            aria-describedby={errors.body ? `${ids.bodyError} ${ids.titleHint} ${ids.counter}` : `${ids.titleHint} ${ids.counter}`}
+                        />
+                        <div className="post-composer__meta">
+                            <p id={ids.titleHint} className="post-composer__title-hint">
+                                A primeira linha vira o título, em azul (até {TITLE_MAX_LENGTH} caracteres).
+                            </p>
+                            <CharacterCounter id={ids.counter} length={body.length} max={POST_MAX_LENGTH} />
+                        </div>
+                        <MentionList mention={mention} />
+                    </div>
                     {errors.body && (
                         <p id={ids.bodyError} className="post-composer__error">
                             {errors.body}
@@ -528,21 +546,16 @@ function ComposerForm({ viewer, replyTo, quoteOf, onSubmitted }: ComposerFormPro
                     <label className="visually-hidden" htmlFor={ids.category}>
                         Categoria
                     </label>
-                    <select
+                    <Select
                         id={ids.category}
-                        className={`post-composer__select${errors.category ? " post-composer__select--invalid" : ""}`}
+                        className="post-composer__category"
+                        placeholder="Categoria"
+                        options={CATEGORIES.map((item) => ({ value: item, label: CATEGORY_LABELS[item] }))}
                         value={category}
-                        onChange={(event) => setCategory(event.target.value as PostCategory)}
-                        aria-invalid={errors.category ? true : undefined}
-                        aria-describedby={errors.category ? ids.categoryError : undefined}
-                    >
-                        <option value="">Categoria</option>
-                        {CATEGORIES.map((item) => (
-                            <option key={item} value={item}>
-                                {CATEGORY_LABELS[item]}
-                            </option>
-                        ))}
-                    </select>
+                        onChange={(next) => setCategory(next as PostCategory)}
+                        isInvalid={Boolean(errors.category)}
+                        describedBy={errors.category ? ids.categoryError : undefined}
+                    />
                 </div>
 
                 <div className="post-composer__submit">
@@ -552,6 +565,7 @@ function ComposerForm({ viewer, replyTo, quoteOf, onSubmitted }: ComposerFormPro
                         onChange={(checked) => setMode(checked ? "anonymous" : "profile")}
                         isDisabled={!viewer}
                         describedBy={ids.modeHint}
+                        tones={{ off: "primary", on: "secondary" }}
                     />
                     <Button type="submit" variant="primary" size="small" isLoading={isSubmitting} aria-label={submitLabel}>
                         Publicar

@@ -16,7 +16,7 @@ export function ThemeToggle({ initialTheme }: { initialTheme: Theme }) {
     function toggle() {
         document.documentElement.dataset.theme = next;
         document.cookie = `${THEME_COOKIE}=${next}; path=/; max-age=${ONE_YEAR}; samesite=lax`;
-        document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next === "light" ? "#eef3f9" : "#020202");
+        document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next === "light" ? "#efefed" : "#020202");
         setTheme(next);
     }
 

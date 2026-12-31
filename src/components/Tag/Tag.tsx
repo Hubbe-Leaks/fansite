@@ -9,7 +9,7 @@ interface TagProps {
     icon?: ReactNode;
 }
 
-/** Selo/etiqueta. "leak" é o único uso do Laranja na interface. */
+/** Selo/etiqueta. "leak" é o único uso do amarelo na interface. */
 export function Tag({ variant, children, icon }: TagProps) {
     return (
         <span className={`tag tag--${variant}`}>

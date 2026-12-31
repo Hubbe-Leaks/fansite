@@ -25,8 +25,9 @@ import type { Services } from "./types";
 export const MOCK_SESSION_COOKIE = "leaks_mock_session";
 
 const mockNotifications: AppNotification[] = [
-    { id: "n-1", kind: "post_approved", postSlug: "quarto-jardim-suspenso", postTitle: "Quarto destaque: Jardim Suspenso", reason: null, sanction: null, count: null, createdAt: new Date(Date.now() - 3600_000).toISOString(), isRead: false },
-    { id: "n-2", kind: "post_rejected", postSlug: null, postTitle: "Fila gigante na recepção", reason: "off_topic", sanction: null, count: null, createdAt: new Date(Date.now() - 86400_000).toISOString(), isRead: true },
+    { id: "n-3", kind: "post_like", postSlug: "quarto-jardim-suspenso", postTitle: "Quarto destaque: Jardim Suspenso", reason: null, sanction: null, count: 3, actorNickname: "BiaFofoca", commentId: null, excerpt: null, hasGif: false, mentionSource: null, createdAt: new Date(Date.now() - 600_000).toISOString(), isRead: false },
+    { id: "n-1", kind: "post_approved", postSlug: "quarto-jardim-suspenso", postTitle: "Quarto destaque: Jardim Suspenso", reason: null, sanction: null, count: null, actorNickname: null, commentId: null, excerpt: null, hasGif: false, mentionSource: null, createdAt: new Date(Date.now() - 3600_000).toISOString(), isRead: false },
+    { id: "n-2", kind: "post_rejected", postSlug: null, postTitle: "Fila gigante na recepção", reason: "off_topic", sanction: null, count: null, actorNickname: null, commentId: null, excerpt: null, hasGif: false, mentionSource: null, createdAt: new Date(Date.now() - 86400_000).toISOString(), isRead: true },
 ];
 let mockReadAll = false;
 const mockReadIds = new Set<string>();
@@ -56,6 +57,9 @@ function isTeaserActive(teaserUntil: string | null): boolean {
 }
 
 export const mockServices: Services = {
+    faq: {
+        async sendFeedback() {},
+    },
     posts: {
         async listFeed({ category, search, sort = "recent", authors = [], onlyPolls = false }) {
             const term = search ? normalize(search) : "";
@@ -121,6 +125,16 @@ export const mockServices: Services = {
         },
     },
     profiles: {
+        async suggestMentions(prefix) {
+            const term = normalize(prefix.trim().replace(/^@/, ""));
+            if (!term) {
+                return [];
+            }
+            return mockProfiles
+                .filter((profile) => normalize(profile.nickname).startsWith(term))
+                .slice(0, 6)
+                .map((profile) => ({ id: profile.id, nickname: profile.nickname, nickColor: profile.nickColor, nickPaint: profile.nickPaint, avatarUrl: profile.avatarUrl, role: profile.role }));
+        },
         async getByNickname(nickname) {
             return mockProfiles.find((profile) => normalize(profile.nickname) === normalize(nickname)) ?? null;
         },

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Avatar } from "@/components/Avatar/Avatar";
 import { Countdown } from "@/components/Countdown/Countdown";
 import { Icon } from "@/components/Icon/Icon";
+import { MentionText } from "@/components/MentionText/MentionText";
 import { NickName } from "@/components/NickName/NickName";
 import { PixelIcon } from "@/components/PixelIcon/PixelIcon";
 import { PostPoll } from "@/components/PostPoll/PostPoll";
@@ -23,10 +24,13 @@ interface PostCardProps {
     headingLevel?: "h1" | "h2" | "h3";
     isDetail?: boolean;
     isAboveFold?: boolean;
+    /** Cantos arredondados quando o card encosta no topo ou no fim da caixa da lista (o último fica sem linha embaixo). */
+    roundTop?: boolean;
+    roundBottom?: boolean;
 }
 
 /** Post em formato de linha da timeline (estilo Twitter): avatar à esquerda, conteúdo à direita. */
-export function PostCard({ post, viewer, headingLevel = "h2", isDetail = false, isAboveFold = false }: PostCardProps) {
+export function PostCard({ post, viewer, headingLevel = "h2", isDetail = false, isAboveFold = false, roundTop = false, roundBottom = false }: PostCardProps) {
     const Heading = headingLevel;
     const isTeaser = post.teaserUntil !== null && new Date(post.teaserUntil).getTime() > Date.now();
     const authorLabel = post.author ? `@${post.author.nickname}` : "Anônimo";
@@ -36,7 +40,9 @@ export function PostCard({ post, viewer, headingLevel = "h2", isDetail = false, 
     const hiddenHeading = !heading && isDetail ? (isTeaser ? `Leak em contagem regressiva de ${authorLabel}` : toExcerpt(post.body, 70)) : null;
     const time = formatRelative(post.publishedAt);
 
-    const classes = ["post-card", post.isLeak && "post-card--leak", isDetail && "post-card--detail"].filter(Boolean).join(" ");
+    const classes = ["post-card", post.isLeak && "post-card--leak", isDetail && "post-card--detail", roundTop && "post-card--round-top", roundBottom && "post-card--round-bottom"]
+        .filter(Boolean)
+        .join(" ");
 
     return (
         <article className={classes} id={isDetail ? undefined : `post-${post.id}`}>
@@ -103,7 +109,9 @@ export function PostCard({ post, viewer, headingLevel = "h2", isDetail = false, 
                 <div className="post-card__content">
                     {hiddenHeading && <Heading className="visually-hidden">{hiddenHeading}</Heading>}
                     {heading && (
-                        <Heading className={`post-card__title${isDetail ? " post-card__title--detail" : ""}`}>{heading}</Heading>
+                        <Heading className={`post-card__title${isDetail ? " post-card__title--detail" : ""}`}>
+                            <MentionText text={heading} />
+                        </Heading>
                     )}
 
                     {isTeaser ? (
@@ -114,7 +122,11 @@ export function PostCard({ post, viewer, headingLevel = "h2", isDetail = false, 
                             </span>
                         </p>
                     ) : (
-                        bodyText && <p className="post-card__body">{bodyText}</p>
+                        bodyText && (
+                            <p className="post-card__body">
+                                <MentionText text={bodyText} />
+                            </p>
+                        )
                     )}
                 </div>
 

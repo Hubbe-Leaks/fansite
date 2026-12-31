@@ -37,9 +37,9 @@ pdfmetrics.registerFont(TTFont("Ubuntu-Bold", str(HERE / "fonts" / "Ubuntu-Bold.
 pdfmetrics.registerFontFamily("Ubuntu", normal="Ubuntu", bold="Ubuntu-Bold", italic="Ubuntu", boldItalic="Ubuntu-Bold")
 
 # Paleta do tema claro do site
-NAVY = colors.HexColor("#103B5D")
-BLUE = colors.HexColor("#1268AF")
-ORANGE = colors.HexColor("#F7A21B")
+NAVY = colors.HexColor("#002B5E")
+BLUE = colors.HexColor("#004AA2")
+ORANGE = colors.HexColor("#FDC603")
 MUTED = colors.HexColor("#4A6280")
 DIVIDER = colors.HexColor("#D3DEEA")
 ICE = colors.HexColor("#EEF3F9")
@@ -167,7 +167,7 @@ def data_table(header, rows, widths):
     return t
 
 
-def bullets(items, color="#1268AF"):
+def bullets(items, color="#004AA2"):
     return [Paragraph(f"<font color='{color}'>•</font>&nbsp;&nbsp;{item}", body) for item in items]
 
 
@@ -244,8 +244,8 @@ def build():
     rewards_total = len(NICK_LEVELS) + len(SUPER_LIKES) + 1  # + troca extra de apelido
     icons_total = len(BADGES) + rewards_total
     summary = Table([[
-        Paragraph(f"<font name='Ubuntu-Bold' size='18' color='#1268AF'>{len(BADGES)}</font><br/>insígnias", stat),
-        Paragraph(f"<font name='Ubuntu-Bold' size='18' color='#1268AF'>{rewards_total}</font><br/>recompensas", stat),
+        Paragraph(f"<font name='Ubuntu-Bold' size='18' color='#004AA2'>{len(BADGES)}</font><br/>insígnias", stat),
+        Paragraph(f"<font name='Ubuntu-Bold' size='18' color='#004AA2'>{rewards_total}</font><br/>recompensas", stat),
         Paragraph("<font name='Ubuntu-Bold' size='18' color='#0B7046'>4</font><br/>livres para todos", stat),
         Paragraph(f"<font name='Ubuntu-Bold' size='18' color='#995900'>{icons_total}</font><br/>ícones a definir", stat),
     ]], colWidths=[width / 4] * 4)
@@ -340,7 +340,7 @@ def build():
         "Funcionar sobre fundo preto (#020202) e sobre fundo claro (#EEF3F9).",
         "As sugestões das tabelas são ideias de partida, não decisões.",
     ]
-    story.append(KeepTogether([Paragraph("Orientações para quem for desenhar os ícones", h2), Spacer(1, 1 * mm)] + bullets(guide, "#F7A21B")))
+    story.append(KeepTogether([Paragraph("Orientações para quem for desenhar os ícones", h2), Spacer(1, 1 * mm)] + bullets(guide, "#FDC603")))
     story.append(Spacer(1, 6 * mm))
 
     pending = [

@@ -2,6 +2,7 @@
 
 import { useActionState, useId, useState } from "react";
 import { applySanction, type SanctionFormState } from "@/app/actions/sanctions";
+import { Select } from "@/components/Select/Select";
 import { Button } from "@/components/Button/Button";
 import { SANCTION_REASON_LABELS } from "@/lib/constants";
 import { SEVERE_REASONS, type SanctionSuggestion } from "@/lib/sanctions";
@@ -92,22 +93,17 @@ export function SanctionForm({ userId, nickname, suggestion, isAdmin }: Sanction
                 <label className="sanction-manager__label" htmlFor={`${uid}-reason`}>
                     Motivo
                 </label>
-                <select
+                <Select
                     id={`${uid}-reason`}
                     name="reason"
-                    className="sanction-manager__select"
+                    isFullWidth
+                    placeholder="Escolha o motivo"
+                    options={(Object.keys(SANCTION_REASON_LABELS) as SanctionReason[]).map((key) => ({ value: key, label: SANCTION_REASON_LABELS[key] }))}
                     value={reason}
-                    onChange={(event) => setReason(event.target.value as SanctionReason)}
-                    aria-invalid={state.fieldErrors?.reason ? true : undefined}
-                    aria-describedby={state.fieldErrors?.reason ? `${uid}-reason-error` : undefined}
-                >
-                    <option value="">Escolha o motivo</option>
-                    {(Object.keys(SANCTION_REASON_LABELS) as SanctionReason[]).map((key) => (
-                        <option key={key} value={key}>
-                            {SANCTION_REASON_LABELS[key]}
-                        </option>
-                    ))}
-                </select>
+                    onChange={(next) => setReason(next as SanctionReason)}
+                    isInvalid={Boolean(state.fieldErrors?.reason)}
+                    describedBy={state.fieldErrors?.reason ? `${uid}-reason-error` : undefined}
+                />
                 {isSevere && (
                     <p className="sanction-manager__hint">Motivo grave: pode pular a escada (suspensão de 7 dias ou banimento, com um admin).</p>
                 )}

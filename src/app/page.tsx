@@ -221,7 +221,14 @@ export default async function HomePage({ searchParams }: HomeProps) {
                             <ul className="feed__list">
                                 {posts.map((post, index) => (
                                     <li key={post.id} id={`post-${index}`} className="feed__item">
-                                        <PostCard post={post} viewer={viewer} headingLevel="h3" isAboveFold={index === 0} />
+                                        <PostCard
+                                            post={post}
+                                            viewer={viewer}
+                                            headingLevel="h3"
+                                            isAboveFold={index === 0}
+                                            roundTop={index === 0 && !isFiltered}
+                                            roundBottom={index === posts.length - 1 && !hasMore}
+                                        />
                                     </li>
                                 ))}
                             </ul>

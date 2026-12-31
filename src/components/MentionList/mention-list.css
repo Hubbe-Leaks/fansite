@@ -1,0 +1,60 @@
+.mention-list {
+    position: absolute;
+    top: calc(100% + var(--space-1));
+    left: 0;
+    right: 0;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    max-width: 320px;
+    max-height: 280px;
+    padding: var(--space-1);
+    overflow-y: auto;
+    border: var(--border-width) solid var(--color-divider);
+    border-radius: var(--radius);
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-raised);
+}
+
+.mention-list[hidden] {
+    display: none;
+}
+
+.mention-list__option {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: var(--touch-target);
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-small);
+    color: var(--color-text);
+    font-size: var(--font-size-sm);
+    cursor: pointer;
+}
+
+.mention-list__option::before {
+    content: "";
+    position: absolute;
+    top: var(--space-2);
+    bottom: var(--space-2);
+    left: 0;
+    width: var(--border-width-strong);
+    background-color: var(--color-selected);
+    transform: scaleY(0);
+    transition: transform var(--transition-fast);
+}
+
+.mention-list__option--active {
+    background-color: var(--color-surface-raised);
+    color: var(--color-selected);
+}
+
+.mention-list__option--active::before {
+    transform: scaleY(1);
+}
+
+.mention-list__name {
+    flex-grow: 1;
+    min-width: 0;
+}

@@ -18,7 +18,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
     const safeRedirect = redirectTo?.startsWith("/") && !redirectTo.startsWith("//") ? redirectTo : "/";
 
     return (
-        <AuthCard title="Entrar" description="Entre para curtir, comentar e publicar com seu perfil. Não tem conta? Crie uma logo abaixo.">
+        <AuthCard title="Entrar" description="Entre no fansite oficial do Habbug para curtir, comentar e publicar com seu perfil. Não tem conta? Crie uma logo abaixo.">
             {link === "invalido" && (
                 <p className="auth-card__alert" role="alert">
                     Esse link de confirmação é inválido ou expirou. Entre com seu e-mail e senha; se a conta ainda não foi confirmada,

@@ -3,14 +3,14 @@ import { CATEGORIES, CATEGORY_LABELS, MAX_IMAGES_PER_POST, MAX_IMAGE_SIZE_MB, NI
 
 export type FaqTopic = "start" | "posting" | "anonymity" | "rules" | "reports" | "badges" | "account";
 
-export const FAQ_TOPICS: { id: FaqTopic; label: string; icon: IconName }[] = [
-    { id: "start", label: "Primeiros passos", icon: "rocket" },
-    { id: "posting", label: "Publicações", icon: "edit" },
-    { id: "anonymity", label: "Anonimato", icon: "mask" },
-    { id: "rules", label: "Regras", icon: "info" },
-    { id: "reports", label: "Denúncias", icon: "flag" },
-    { id: "badges", label: "Insígnias", icon: "star" },
-    { id: "account", label: "Conta e privacidade", icon: "lock" },
+export const FAQ_TOPICS: { id: FaqTopic; label: string; description: string; icon: IconName }[] = [
+    { id: "start", label: "Primeiros passos", description: "Como o Leaks funciona", icon: "rocket" },
+    { id: "posting", label: "Publicações", description: "Publicar e acompanhar", icon: "edit" },
+    { id: "anonymity", label: "Anonimato", description: "Como protegemos você", icon: "mask" },
+    { id: "rules", label: "Regras", description: "O que pode e o que não pode", icon: "info" },
+    { id: "reports", label: "Denúncias", description: "Como denunciar conteúdo", icon: "flag" },
+    { id: "badges", label: "Insígnias", description: "Como ganhar e exibir", icon: "star" },
+    { id: "account", label: "Conta e privacidade", description: "Senha, dados e conta", icon: "lock" },
 ];
 
 export function isFaqTopic(value: string | undefined): value is FaqTopic {
@@ -32,7 +32,7 @@ export const FAQ_ITEMS: FaqItem[] = [
         topic: "start",
         question: "O que é o Leaks?",
         answer: [
-            "O Leaks é um fansite feito por fãs, sem ligação oficial com o hotel. A comunidade publica as novidades (raros, eventos, polêmicas, bugs e quartos) e a equipe revisa tudo antes de ir ao ar.",
+            "O Leaks é o fansite oficial do Hotel Habbug. A comunidade publica as novidades (raros, eventos, polêmicas, bugs e quartos) e a equipe revisa tudo antes de ir ao ar.",
         ],
     },
     {

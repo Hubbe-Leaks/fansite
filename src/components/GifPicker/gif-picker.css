@@ -100,6 +100,11 @@
 
 .gif-picker__search-input::placeholder {
     color: var(--color-text-muted);
+    transition: color var(--transition-hover);
+}
+
+.gif-picker__search-input:hover::placeholder {
+    color: var(--color-text-hover);
 }
 
 .gif-picker__search-input::-webkit-search-cancel-button {

@@ -7,7 +7,7 @@ const MAX_COMMENT_LENGTH = 1000;
 import { suspensionMessage } from "@/lib/sanctions";
 import { klipyCustomerId, reportGifShare } from "@/lib/klipy";
 import { services } from "@/lib/services";
-import type { CommentGif, RejectionReason } from "@/types";
+import type { CommentGif, PublicAuthor, RejectionReason } from "@/types";
 
 export interface ActionResult {
     ok: boolean;
@@ -214,4 +214,13 @@ export async function resolveReport(reportId: string, keepHidden: boolean): Prom
         await services.moderation.resolveReport(String(reportId), Boolean(keepHidden));
         revalidatePath("/", "layout");
     });
+}
+
+/** Sugestões de contas para marcar com @ enquanto a pessoa digita (só para quem está logado). */
+export async function suggestMentions(prefix: string): Promise<PublicAuthor[]> {
+    const viewer = await services.auth.getViewer();
+    if (!viewer) {
+        return [];
+    }
+    return services.profiles.suggestMentions(String(prefix).slice(0, 20));
 }

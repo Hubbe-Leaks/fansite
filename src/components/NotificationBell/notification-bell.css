@@ -233,6 +233,21 @@
     color: var(--color-danger-text);
 }
 
+.notification-bell__icon--post_like {
+    background-color: color-mix(in srgb, var(--color-like) 16%, transparent);
+    color: var(--color-like);
+}
+
+.notification-bell__icon--comment_like {
+    background-color: color-mix(in srgb, var(--color-like) 16%, transparent);
+    color: var(--color-like);
+}
+
+.notification-bell__icon--mention {
+    background-color: color-mix(in srgb, var(--color-accent) 16%, transparent);
+    color: var(--color-accent);
+}
+
 .notification-bell__content {
     display: flex;
     flex-direction: column;

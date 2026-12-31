@@ -15,7 +15,7 @@ type Mode = "default" | "custom" | "glow" | "gradient";
 
 const DEFAULT_SOLID = "#21b4f3";
 
-const DEFAULT_GRADIENT = { from: "#f7a21b", to: "#b45cff" };
+const DEFAULT_GRADIENT = { from: "#fdc603", to: "#b45cff" };
 
 interface NickColorPickerProps {
     viewer: Viewer;

@@ -3,6 +3,7 @@ import type {
     SanctionInput,
     SanctionMember,
     AppNotification,
+    PublicAuthor,
     NotificationDetail,
     Badge,
     CalendarDate,
@@ -72,6 +73,8 @@ export interface CalendarService {
 
 export interface ProfileService {
     getByNickname(nickname: string): Promise<Profile | null>;
+    /** Contas cujo apelido começa com o texto digitado depois do @ (até 6), para o autocomplete da marcação. */
+    suggestMentions(prefix: string): Promise<PublicAuthor[]>;
     listAllBadges(): Promise<Badge[]>;
     /** Grava a cor do nick. A checagem de recompensa desbloqueada também acontece no banco. */
     updateNickColor(userId: string, color: NickColor, paint: NickPaint | null): Promise<void>;
@@ -201,6 +204,11 @@ export interface TeamService {
     setRole(profileId: string, role: Role): Promise<void>;
 }
 
+export interface FaqService {
+    /** Guarda se a resposta ajudou (um voto por pessoa e pergunta; votar de novo troca o voto). */
+    sendFeedback(faqId: string, helpful: boolean, voterKey: string): Promise<void>;
+}
+
 export interface Services {
     posts: PostService;
     interactions: InteractionService;
@@ -213,4 +221,5 @@ export interface Services {
     team: TeamService;
     sanctions: SanctionService;
     account: AccountService;
+    faq: FaqService;
 }

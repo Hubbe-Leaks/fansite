@@ -9,8 +9,11 @@ import { EmojiPicker } from "@/components/EmojiPicker/EmojiPicker";
 import { GifPicker } from "@/components/GifPicker/GifPicker";
 import { Icon } from "@/components/Icon/Icon";
 import { LikeButton } from "@/components/LikeButton/LikeButton";
+import { MentionList, useMentionAutocomplete } from "@/components/MentionList/MentionList";
+import { MentionText } from "@/components/MentionText/MentionText";
 import { NickName } from "@/components/NickName/NickName";
 import { OptionsMenu } from "@/components/OptionsMenu/OptionsMenu";
+import { Select } from "@/components/Select/Select";
 import { formatDateTime, formatNumber, formatRelative } from "@/lib/format";
 import type { Comment, CommentGif as CommentGifData, Viewer } from "@/types";
 import "./comment-section.css";
@@ -76,13 +79,21 @@ export function CommentSection({
             )}
 
             {comments.length > 1 && (
-                <label className="comment-section__sort">
-                    <span className="visually-hidden">Ordenar comentários</span>
-                    <select className="comment-section__sort-select" value={sort} onChange={(event) => setSort(event.target.value as SortMode)}>
-                        <option value="relevant">Mais relevantes</option>
-                        <option value="recent">Mais recentes</option>
-                    </select>
-                </label>
+                <div className="comment-section__sort">
+                    <label className="visually-hidden" htmlFor={`${titleId}-sort`}>
+                        Ordenar comentários
+                    </label>
+                    <Select
+                        id={`${titleId}-sort`}
+                        isGhost
+                        options={[
+                            { value: "relevant", label: "Mais relevantes" },
+                            { value: "recent", label: "Mais recentes" },
+                        ]}
+                        value={sort}
+                        onChange={(next) => setSort(next as SortMode)}
+                    />
+                </div>
             )}
 
             {comments.length === 0 ? (
@@ -118,6 +129,15 @@ function CommentThread({ comment, postId, postAuthorId, viewer, onReply }: Threa
     const [replyTarget, setReplyTarget] = useState<{ id: string; nickname: string } | null>(null);
     const [showAllReplies, setShowAllReplies] = useState(false);
     const isReplying = replyTarget !== null;
+
+    useEffect(() => {
+        const targetId = window.location.hash.replace(/^#comment-/, "");
+        const hidden = comment.replies.slice(0, Math.max(0, comment.replies.length - VISIBLE_REPLIES));
+        if (targetId && hidden.some((reply) => reply.id === targetId)) {
+            setShowAllReplies(true);
+            requestAnimationFrame(() => document.getElementById(`comment-${targetId}`)?.scrollIntoView({ block: "center" }));
+        }
+    }, []);
 
     function toggleReplyTo(target: Comment) {
         setReplyTarget((current) => (current?.id === target.id ? null : { id: target.id, nickname: target.author.nickname }));
@@ -223,7 +243,7 @@ function CommentItem({
     const isPostAuthor = postAuthorId !== null && comment.author.id === postAuthorId;
 
     return (
-        <article className={`comment${isReply ? " comment--reply" : ""}`}>
+        <article id={`comment-${comment.id}`} className={`comment${isReply ? " comment--reply" : ""}`}>
             <div className="comment__side">
                 <Link className="comment__avatar" href={`/profile/${encodeURIComponent(comment.author.nickname)}`} tabIndex={-1} aria-hidden="true">
                     <Avatar nickname={comment.author.nickname} color={comment.author.nickColor} paint={comment.author.nickPaint} imageUrl={comment.author.avatarUrl} />
@@ -248,7 +268,11 @@ function CommentItem({
                         </div>
                     </header>
 
-                    {comment.body && <p className="comment__body">{comment.body}</p>}
+                    {comment.body && (
+                        <p className="comment__body">
+                            <MentionText text={comment.body} />
+                        </p>
+                    )}
                     {comment.gif && <CommentGif gif={comment.gif} />}
                 </div>
 
@@ -341,6 +365,10 @@ function CommentComposer({ postId, parentId, viewer, replyingTo, initialText = "
     const [isPending, startTransition] = useTransition();
     const textareaRef = useRef<HTMLTextAreaElement>(null);
     const hasText = body.trim().length > 0 || gif !== null;
+    const mention = useMentionAutocomplete(textareaRef, (value) => {
+        setBody(value.slice(0, 1000));
+        requestAnimationFrame(autoResize);
+    });
 
     useEffect(() => {
         const field = textareaRef.current;
@@ -415,6 +443,9 @@ function CommentComposer({ postId, parentId, viewer, replyingTo, initialText = "
     }
 
     function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+        if (mention.handleKeyDown(event)) {
+            return;
+        }
         if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
             event.preventDefault();
             submit();
@@ -451,8 +482,12 @@ function CommentComposer({ postId, parentId, viewer, replyingTo, initialText = "
                                     setError(null);
                                 }
                                 autoResize();
+                                mention.refresh();
                             }}
+                            onSelect={mention.refresh}
+                            onBlur={mention.close}
                             onKeyDown={handleKeyDown}
+                            {...mention.fieldProps}
                             aria-invalid={error ? true : undefined}
                             aria-describedby={error ? `${id}-error` : `${id}-hint`}
                         />
@@ -468,6 +503,7 @@ function CommentComposer({ postId, parentId, viewer, replyingTo, initialText = "
                             }}
                         />
                         <EmojiPicker onSelect={insertEmoji} label={replyingTo ? "Inserir emoji na resposta" : "Inserir emoji no comentário"} isOnLight />
+                        <MentionList mention={mention} />
                     </div>
                     <button
                         type="submit"

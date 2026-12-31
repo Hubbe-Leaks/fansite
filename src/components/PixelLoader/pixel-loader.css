@@ -22,8 +22,9 @@
     gap: 2px;
 }
 
-.pixel-loader__block {
+.pixel-loader__duck {
     image-rendering: pixelated;
+    transform-origin: 50% 100%;
     animation: pixel-loader-hop 900ms steps(6) infinite;
     animation-delay: var(--pixel-delay, 0ms);
 }
@@ -45,11 +46,19 @@
 @keyframes pixel-loader-hop {
     0%,
     100% {
-        transform: translateY(0);
+        transform: translateY(0) rotate(0);
+    }
+
+    25% {
+        transform: translateY(-8px) rotate(-8deg);
     }
 
     50% {
-        transform: translateY(-14px);
+        transform: translateY(-14px) rotate(0);
+    }
+
+    75% {
+        transform: translateY(-8px) rotate(8deg);
     }
 }
 
@@ -67,7 +76,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .pixel-loader__block {
+    .pixel-loader__duck {
         animation: none;
     }
 

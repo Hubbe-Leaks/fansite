@@ -1,6 +1,5 @@
 import { Icon } from "@/components/Icon/Icon";
 import { OFFICIAL_ACCOUNT } from "@/lib/constants";
-import { avatarPaintStyle, isPaintedNick } from "@/lib/nickColor";
 import type { NickColor, NickPaint } from "@/types";
 import "./avatar.css";
 
@@ -12,8 +11,11 @@ interface AvatarProps {
     size?: "default" | "large" | "xl";
 }
 
-/** Avatar decorativo: o nome sempre aparece em texto ao lado (alt vazio). */
-export function Avatar({ nickname, color = "default", paint, imageUrl, size = "default" }: AvatarProps) {
+/**
+ * Avatar decorativo: o nome sempre aparece em texto ao lado (alt vazio). Sem foto, mostra a inicial num círculo
+ * neutro (branco no tema claro, preto no escuro); color e paint ficam só por compatibilidade.
+ */
+export function Avatar({ nickname, imageUrl, size = "default" }: AvatarProps) {
     const sizeClass = size === "default" ? "" : ` avatar--${size}`;
     const isBig = size !== "default";
 
@@ -29,7 +31,7 @@ export function Avatar({ nickname, color = "default", paint, imageUrl, size = "d
         return (
             <span className={`avatar avatar--official${sizeClass}`} aria-hidden="true">
                 {/* eslint-disable-next-line @next/next/no-img-element -- ícone da marca já otimizado */}
-                <img className="avatar__image" src="/brand/icon-64.webp" width={40} height={40} alt="" />
+                <img className="avatar__image avatar__image--brand" src="/brand/icon-64.webp" width={40} height={40} alt="" />
             </span>
         );
     }
@@ -52,11 +54,8 @@ export function Avatar({ nickname, color = "default", paint, imageUrl, size = "d
         );
     }
 
-    const isPainted = isPaintedNick(color) && Boolean(paint);
-    const variant = isPainted ? (color === "glow" ? "custom" : color) : isPaintedNick(color) ? "default" : color;
-
     return (
-        <span className={`avatar avatar--${variant}${sizeClass}`} style={isPainted ? avatarPaintStyle(paint) : undefined} aria-hidden="true">
+        <span className={`avatar avatar--initial${sizeClass}`} aria-hidden="true">
             {nickname.charAt(0).toUpperCase()}
         </span>
     );

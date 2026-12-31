@@ -5,13 +5,62 @@ import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { clearReadNotifications, fetchNotifications, markNotificationRead, markNotificationsRead } from "@/app/actions/notifications";
 import { Icon, type IconName } from "@/components/Icon/Icon";
 import { REJECTION_REASON_LABELS, SANCTION_TYPE_LABELS } from "@/lib/constants";
-import { formatDateTime, formatRelative } from "@/lib/format";
+import { formatDateTime, formatRelative, toExcerpt } from "@/lib/format";
 import type { AppNotification } from "@/types";
 import "./notification-bell.css";
+
+/** Quem fez a ação, com o "e mais N pessoas" dos avisos agrupados (curtidas e reposts). */
+function actorsLabel(item: AppNotification): { text: string; isPlural: boolean } {
+    const others = Math.max((item.count ?? 1) - 1, 0);
+    if (!item.actorNickname) {
+        const total = item.count ?? 1;
+        return total > 1 ? { text: `${total} pessoas`, isPlural: true } : { text: "Alguém", isPlural: false };
+    }
+    if (others === 0) {
+        return { text: `@${item.actorNickname}`, isPlural: false };
+    }
+    return { text: `@${item.actorNickname} e mais ${others} ${others === 1 ? "pessoa" : "pessoas"}`, isPlural: true };
+}
+
+/** Texto, ícone e destino dos avisos de curtida, comentário, resposta, repost, citação e marcação. */
+function describeSocial(item: AppNotification, name: string): { title: string; meta: string; icon: IconName; href: string } | null {
+    const postHref = item.postSlug ? `/post/${item.postSlug}` : `/notifications/${item.id}`;
+    const commentHref = item.postSlug && item.commentId ? `/post/${item.postSlug}#comment-${item.commentId}` : postHref;
+    const quote = item.excerpt ? `“${toExcerpt(item.excerpt, 70)}”` : item.hasGif ? "Enviou um GIF" : "";
+    const actors = actorsLabel(item);
+    const verb = (one: string, many: string) => (actors.isPlural ? many : one);
+    switch (item.kind) {
+        case "post_like":
+            return { title: `${actors.text} ${verb("curtiu", "curtiram")} sua publicação${name}`, meta: "Curtida", icon: "heart", href: postHref };
+        case "comment_like":
+            return { title: `${actors.text} ${verb("curtiu", "curtiram")} seu comentário`, meta: quote || "Curtida no comentário", icon: "heart", href: commentHref };
+        case "post_comment":
+            return { title: `${actors.text} comentou na sua publicação${name}`, meta: quote || "Comentário", icon: "comment", href: commentHref };
+        case "comment_reply":
+            return { title: `${actors.text} respondeu seu comentário`, meta: quote || "Resposta", icon: "reply", href: commentHref };
+        case "repost":
+            return { title: `${actors.text} ${verb("repostou", "repostaram")} sua publicação${name}`, meta: "Repost", icon: "repost", href: postHref };
+        case "quote":
+            return { title: `${actors.text} citou sua publicação`, meta: quote || "Citação", icon: "repost", href: postHref };
+        case "mention":
+            return {
+                title: `${actors.text} marcou você ${item.mentionSource === "comment" ? "num comentário" : "numa publicação"}`,
+                meta: quote || "Marcação",
+                icon: "at",
+                href: item.mentionSource === "comment" ? commentHref : postHref,
+            };
+        default:
+            return null;
+    }
+}
 
 /** Texto, ícone e destino de cada aviso. */
 function describe(item: AppNotification): { title: string; meta: string; icon: IconName; href: string } {
     const name = item.postTitle ? `: “${item.postTitle}”` : "";
+    const social = describeSocial(item, name);
+    if (social) {
+        return social;
+    }
     if (item.kind === "post_approved") {
         return { title: `Sua publicação foi aprovada${name}`, meta: "Aprovada", icon: "check", href: item.postSlug ? `/post/${item.postSlug}` : `/notifications/${item.id}` };
     }
@@ -197,7 +246,7 @@ export function NotificationBell({ unread, variant = "header" }: { unread: numbe
                 {items !== null && items.length === 0 && (
                     <p className="notification-bell__empty">
                         <Icon name="bell" size={20} className="notification-bell__empty-icon" />
-                        Nenhuma notificação por enquanto. Quando a equipe aprovar ou reprovar uma publicação sua, ela aparece aqui.
+                        Nenhuma notificação por enquanto. Quando curtirem, comentarem, repostarem ou marcarem você, ou quando a equipe revisar uma publicação sua, o aviso aparece aqui.
                     </p>
                 )}
 

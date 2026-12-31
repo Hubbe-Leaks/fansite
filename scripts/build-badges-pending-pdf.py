@@ -26,9 +26,9 @@ pdfmetrics.registerFont(TTFont("Ubuntu", str(HERE / "fonts" / "Ubuntu-Regular.tt
 pdfmetrics.registerFont(TTFont("Ubuntu-Bold", str(HERE / "fonts" / "Ubuntu-Bold.ttf")))
 pdfmetrics.registerFontFamily("Ubuntu", normal="Ubuntu", bold="Ubuntu-Bold", italic="Ubuntu", boldItalic="Ubuntu-Bold")
 
-NAVY = colors.HexColor("#103B5D")
-BLUE = colors.HexColor("#1268AF")
-ORANGE = colors.HexColor("#F7A21B")
+NAVY = colors.HexColor("#002B5E")
+BLUE = colors.HexColor("#004AA2")
+ORANGE = colors.HexColor("#FDC603")
 MUTED = colors.HexColor("#4A6280")
 DIVIDER = colors.HexColor("#D3DEEA")
 ICE = colors.HexColor("#EEF3F9")

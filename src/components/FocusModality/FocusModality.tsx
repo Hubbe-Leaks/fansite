@@ -4,7 +4,7 @@ import { useEffect } from "react";
 
 /**
  * Marca no <html> se a pessoa está navegando pelo teclado (data-modality="keyboard") ou com mouse/toque.
- * Campos de texto: clicar = borda azul (selecionado); chegar pelo Tab = borda laranja (foco do teclado).
+ * Campos de texto: clicar = borda azul (selecionado); chegar pelo Tab = borda amarela (foco do teclado).
  * O navegador trata os dois como :focus-visible em campos de texto, por isso o registro manual.
  */
 export function FocusModality() {

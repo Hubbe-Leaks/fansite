@@ -83,22 +83,58 @@ function friendlyError(error: { code?: string; message: string }, fallback: stri
     return new Error(fallback);
 }
 
-const NOTIFICATION_KINDS: AppNotification["kind"][] = ["post_approved", "post_rejected", "queue_new", "sanction", "sanction_revoked"];
+const NOTIFICATION_KINDS: AppNotification["kind"][] = [
+    "post_approved",
+    "post_rejected",
+    "queue_new",
+    "sanction",
+    "sanction_revoked",
+    "post_like",
+    "comment_like",
+    "post_comment",
+    "comment_reply",
+    "repost",
+    "quote",
+    "mention",
+];
+const SOCIAL_KINDS: AppNotification["kind"][] = ["post_like", "comment_like", "post_comment", "comment_reply", "repost", "quote", "mention"];
 const SANCTION_TYPES: SanctionType[] = ["notice", "warning", "suspension", "ban"];
 
-/** Converte uma linha de notifications no aviso do site; o payload muda conforme o tipo (publicação, fila ou punição). */
+/**
+ * Converte uma linha de notifications no aviso do site; o payload muda conforme o tipo (publicação, fila, punição ou social).
+ * Nos avisos sociais o apelido de quem fez a ação vem de `actorNicknames`, para mostrar sempre o apelido atual.
+ */
 function notificationOf(
     row: { id: string; kind: string; payload: unknown; read_at: string | null; created_at: string },
     postTitle: string | null,
+    actorNicknames: Map<string, string> = new Map(),
 ): AppNotification {
-    const payload = (row.payload ?? {}) as { slug?: unknown; reason?: unknown; count?: unknown; type?: unknown; details?: unknown; until?: unknown };
+    const payload = (row.payload ?? {}) as {
+        slug?: unknown;
+        reason?: unknown;
+        count?: unknown;
+        type?: unknown;
+        details?: unknown;
+        until?: unknown;
+        actor_id?: unknown;
+        comment_id?: unknown;
+        excerpt?: unknown;
+        has_gif?: unknown;
+        source?: unknown;
+    };
     const kind = NOTIFICATION_KINDS.includes(row.kind as AppNotification["kind"]) ? (row.kind as AppNotification["kind"]) : "other";
     const isSanction = kind === "sanction" || kind === "sanction_revoked";
+    const isSocial = SOCIAL_KINDS.includes(kind);
     const sanctionType = SANCTION_TYPES.includes(payload.type as SanctionType) ? (payload.type as SanctionType) : null;
     return {
         id: row.id,
         kind: isSanction && !sanctionType ? "other" : kind,
-        postSlug: kind === "post_approved" && typeof payload.slug === "string" ? payload.slug : null,
+        postSlug: (kind === "post_approved" || isSocial) && typeof payload.slug === "string" ? payload.slug : null,
+        actorNickname: isSocial && typeof payload.actor_id === "string" ? (actorNicknames.get(payload.actor_id) ?? null) : null,
+        commentId: isSocial && typeof payload.comment_id === "string" ? payload.comment_id : null,
+        excerpt: isSocial && typeof payload.excerpt === "string" && payload.excerpt.trim() ? payload.excerpt : null,
+        hasGif: payload.has_gif === true,
+        mentionSource: kind === "mention" ? (payload.source === "comment" ? "comment" : "post") : null,
         count: typeof payload.count === "number" ? payload.count : null,
         postTitle,
         reason: kind === "post_rejected" ? ((payload.reason ?? null) as AppNotification["reason"]) : null,
@@ -641,6 +677,20 @@ export const supabaseServices: Services = {
         },
     },
     profiles: {
+        async suggestMentions(prefix) {
+            const term = prefix.trim().replace(/^@/, "");
+            if (!/^[A-Za-z0-9._-]{1,20}$/.test(term)) {
+                return [];
+            }
+            const supabase = await createSupabaseServerClient();
+            const { data } = await supabase
+                .from("public_profiles")
+                .select(PROFILE_COLUMNS)
+                .ilike("nickname", `${escapeLike(term)}%`)
+                .order("nickname")
+                .limit(6);
+            return (data ?? []).map((row) => authorFromProfile(row));
+        },
         async getByNickname(nickname) {
             if (!/^[A-Za-z0-9._-]{3,20}$/.test(nickname)) {
                 return null;
@@ -1072,9 +1122,12 @@ export const supabaseServices: Services = {
             const slugs = [...new Set(rows.map((row) => (row.payload as { slug?: unknown } | null)?.slug).filter((slug): slug is string => typeof slug === "string"))];
             const { data: posts } = slugs.length > 0 ? await supabase.from("posts").select("slug, title, body").in("slug", slugs) : { data: [] };
             const titleBySlug = new Map((posts ?? []).map((post) => [post.slug, post.title ?? post.body.slice(0, 80)]));
+            const actorIds = rows.map((row) => (row.payload as { actor_id?: unknown } | null)?.actor_id).filter((id): id is string => typeof id === "string");
+            const actors = await profilesById(supabase, actorIds);
+            const actorNicknames = new Map([...actors].map(([id, profile]) => [id, profile.nickname ?? ""]));
             return rows.map((row) => {
                 const slug = (row.payload as { slug?: unknown } | null)?.slug;
-                return notificationOf(row, typeof slug === "string" ? (titleBySlug.get(slug) ?? null) : null);
+                return notificationOf(row, typeof slug === "string" ? (titleBySlug.get(slug) ?? null) : null, actorNicknames);
             });
         },
         async get(id) {
@@ -1126,6 +1179,16 @@ export const supabaseServices: Services = {
             const { error } = await supabase.from("notifications").delete().eq("user_id", user.id).not("read_at", "is", null);
             if (error) {
                 throw friendlyError(error, "Não foi possível limpar os avisos agora.");
+            }
+        },
+    },
+    faq: {
+        async sendFeedback(faqId, helpful, voterKey) {
+            const { error } = await createSupabaseAdminClient()
+                .from("faq_feedback")
+                .upsert({ faq_id: faqId, voter_key: voterKey, helpful, updated_at: new Date().toISOString() }, { onConflict: "faq_id,voter_key" });
+            if (error) {
+                throw friendlyError(error, "Não foi possível enviar sua resposta agora.");
             }
         },
     },

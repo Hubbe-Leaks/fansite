@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useId, useState, useTransition, type FormEvent } from "react";
 import { createLeakPost } from "@/app/actions/leaks";
+import { Select } from "@/components/Select/Select";
 import { Button } from "@/components/Button/Button";
 import { TextField } from "@/components/TextField/TextField";
 import { CALENDAR_TYPE_LABELS, CATEGORIES, CATEGORY_LABELS } from "@/lib/constants";
@@ -136,13 +137,13 @@ export function LeakScheduler() {
                     <label className="leak-scheduler__label" htmlFor={`${uid}-category`}>
                         Categoria
                     </label>
-                    <select id={`${uid}-category`} name="category" className="leak-scheduler__select" defaultValue="rare">
-                        {CATEGORIES.map((category) => (
-                            <option key={category} value={category}>
-                                {CATEGORY_LABELS[category]}
-                            </option>
-                        ))}
-                    </select>
+                    <Select
+                        id={`${uid}-category`}
+                        name="category"
+                        isFullWidth
+                        defaultValue="rare"
+                        options={CATEGORIES.map((category) => ({ value: category, label: CATEGORY_LABELS[category] }))}
+                    />
                 </div>
                 <TextField
                     label="Publicar em"
@@ -174,13 +175,13 @@ export function LeakScheduler() {
                         <label className="leak-scheduler__label" htmlFor={`${uid}-type`}>
                             Tipo de data
                         </label>
-                        <select id={`${uid}-type`} name="calendarType" className="leak-scheduler__select" defaultValue="rare">
-                            {(Object.keys(CALENDAR_TYPE_LABELS) as CalendarDateType[]).map((type) => (
-                                <option key={type} value={type}>
-                                    {CALENDAR_TYPE_LABELS[type]}
-                                </option>
-                            ))}
-                        </select>
+                        <Select
+                            id={`${uid}-type`}
+                            name="calendarType"
+                            isFullWidth
+                            defaultValue="rare"
+                            options={(Object.keys(CALENDAR_TYPE_LABELS) as CalendarDateType[]).map((type) => ({ value: type, label: CALENDAR_TYPE_LABELS[type] }))}
+                        />
                     </div>
                     <TextField label="Data" name="calendarDate" type="date" required error={errors.calendarDate} />
                 </div>

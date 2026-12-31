@@ -8,6 +8,7 @@ import { FocusModality } from "@/components/FocusModality/FocusModality";
 import { SiteFooter } from "@/components/SiteFooter/SiteFooter";
 import { ToastProvider } from "@/components/Toast/ToastProvider";
 import { SiteHeader } from "@/components/SiteHeader/SiteHeader";
+import { TechStack } from "@/components/TechStack/TechStack";
 import { SuspensionBanner } from "@/components/SuspensionBanner/SuspensionBanner";
 import { parseAccessibilityPrefs } from "@/lib/accessibility";
 import { SITE_DESCRIPTION, SITE_NAME } from "@/lib/constants";
@@ -49,7 +50,7 @@ const ubuntuItalic = localFont({
 export const metadata: Metadata = {
     metadataBase: new URL(siteUrl()),
     title: {
-        default: `${SITE_NAME}: o que rola no hotel antes de todo mundo`,
+        default: `${SITE_NAME}: fansite oficial do Hotel Habbug`,
         template: `%s · ${SITE_NAME}`,
     },
     description: SITE_DESCRIPTION,
@@ -73,7 +74,7 @@ export const metadata: Metadata = {
 export async function generateViewport(): Promise<Viewport> {
     const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
     return {
-        themeColor: theme === "light" ? "#eef3f9" : "#020202",
+        themeColor: theme === "light" ? "#efefed" : "#020202",
         colorScheme: theme,
     };
 }
@@ -104,6 +105,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
                     <main id="main-content" className="site-main" tabIndex={-1}>
                         {children}
                     </main>
+                    <TechStack />
                     <SiteFooter />
                     <BottomBar viewer={viewer} unreadNotifications={unreadNotifications} />
                     <AccessibilityDock initialPrefs={accessibility} />

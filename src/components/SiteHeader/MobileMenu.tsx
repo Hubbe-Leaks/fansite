@@ -4,9 +4,8 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { Icon } from "@/components/Icon/Icon";
-import { PixelIcon } from "@/components/PixelIcon/PixelIcon";
-import { CATEGORY_IMAGES } from "@/lib/categoryImages";
 import { CATEGORIES, CATEGORY_LABELS } from "@/lib/constants";
+import { CATEGORY_LINE_ICONS } from "@/lib/feed";
 import "./mobile-menu.css";
 
 interface MobileMenuProps {
@@ -15,6 +14,7 @@ interface MobileMenuProps {
 
 /**
  * Menu hambúrguer para tablet e celular (< 1200px).
+ * No celular as categorias começam recolhidas e abrem pelo botão do título; no tablet ficam sempre abertas.
  * Padrão "disclosure": botão com aria-expanded controla o painel; fecha com Esc, clique fora ou ao navegar.
  */
 export function MobileMenu({ isStaff }: MobileMenuProps) {
@@ -22,7 +22,9 @@ export function MobileMenu({ isStaff }: MobileMenuProps) {
     const pathname = usePathname();
     const searchParams = useSearchParams();
     const activeCategory = pathname === "/" ? searchParams.get("category") : null;
+    const isPollsActive = pathname === "/" && searchParams.get("poll") === "1";
     const [isOpen, setIsOpen] = useState(false);
+    const [showCategories, setShowCategories] = useState(false);
     const rootRef = useRef<HTMLDivElement>(null);
     const buttonRef = useRef<HTMLButtonElement>(null);
     const panelRef = useRef<HTMLDivElement>(null);
@@ -60,22 +62,23 @@ export function MobileMenu({ isStaff }: MobileMenuProps) {
     }, [isOpen]);
 
     const mainLinks = [
-        { href: "/", label: "Feed", isActive: pathname === "/" || pathname.startsWith("/post"), inBottomBar: true },
-        { href: "/calendar", label: "Calendário", isActive: pathname.startsWith("/calendar"), inBottomBar: true },
-        { href: "/track", label: "Acompanhar publicação", isActive: pathname.startsWith("/track"), inBottomBar: false },
-        { href: "/faq", label: "FAQ", isActive: pathname.startsWith("/faq"), inBottomBar: false },
-        ...(isStaff ? [{ href: "/panel", label: "Painel", isActive: pathname.startsWith("/panel"), inBottomBar: false }] : []),
+        { href: "/", label: "Feed", isActive: pathname === "/" || pathname.startsWith("/post") },
+        { href: "/calendar", label: "Calendário", isActive: pathname.startsWith("/calendar") },
+        { href: "/track", label: "Acompanhar publicação", isActive: pathname.startsWith("/track") },
+        { href: "/faq", label: "FAQ", isActive: pathname.startsWith("/faq") },
+        ...(isStaff ? [{ href: "/panel", label: "Painel", isActive: pathname.startsWith("/panel") }] : []),
     ];
 
     const categoryLinks = [
-        { key: "all", href: "/", label: "Todas as categorias", image: CATEGORY_IMAGES.all, isActive: pathname === "/" && !activeCategory },
-        ...CATEGORIES.map((category) => ({
+        { key: "all", href: "/", label: "Tudo", isActive: pathname === "/" && !activeCategory && !isPollsActive },
+        ...CATEGORIES.filter((category) => category !== "other").map((category) => ({
             key: category,
             href: `/?category=${category}`,
             label: CATEGORY_LABELS[category],
-            image: CATEGORY_IMAGES[category],
-            isActive: activeCategory === category,
+            isActive: !isPollsActive && activeCategory === category,
         })),
+        { key: "polls", href: "/?poll=1", label: "Enquetes", isActive: isPollsActive },
+        { key: "other", href: "/?category=other", label: CATEGORY_LABELS.other, isActive: !isPollsActive && activeCategory === "other" },
     ];
 
     return (
@@ -102,7 +105,7 @@ export function MobileMenu({ isStaff }: MobileMenuProps) {
                         </h2>
                         <ul className="mobile-menu__list">
                             {mainLinks.map((link) => (
-                                <li key={link.href} className={link.inBottomBar ? "mobile-menu__item mobile-menu__item--in-bar" : "mobile-menu__item"}>
+                                <li key={link.href} className="mobile-menu__item">
                                     <Link
                                         className={`mobile-menu__link${link.isActive ? " mobile-menu__link--active" : ""}`}
                                         href={link.href}
@@ -117,9 +120,22 @@ export function MobileMenu({ isStaff }: MobileMenuProps) {
 
                     <nav className="mobile-menu__section" aria-labelledby={`${panelId}-categories`}>
                         <h2 id={`${panelId}-categories`} className="mobile-menu__title">
-                            Categorias do feed
+                            <span className="mobile-menu__title-text">Categorias do feed</span>
+                            <button
+                                type="button"
+                                className="mobile-menu__expand"
+                                aria-expanded={showCategories}
+                                aria-controls={`${panelId}-category-list`}
+                                onClick={() => setShowCategories((value) => !value)}
+                            >
+                                Categorias do feed
+                                <Icon name="chevron-down" size={18} className={showCategories ? "mobile-menu__expand-icon mobile-menu__expand-icon--open" : "mobile-menu__expand-icon"} />
+                            </button>
                         </h2>
-                        <ul className="mobile-menu__list mobile-menu__list--grid">
+                        <ul
+                            id={`${panelId}-category-list`}
+                            className={showCategories ? "mobile-menu__list mobile-menu__list--grid" : "mobile-menu__list mobile-menu__list--grid mobile-menu__list--collapsed"}
+                        >
                             {categoryLinks.map((link) => (
                                 <li key={link.key}>
                                     <Link
@@ -127,8 +143,9 @@ export function MobileMenu({ isStaff }: MobileMenuProps) {
                                         href={link.href}
                                         aria-current={link.isActive ? "page" : undefined}
                                     >
-                                        <PixelIcon src={link.image} size={24} />
-                                        {link.label}
+                                        <Icon name={CATEGORY_LINE_ICONS[link.key] ?? "tag"} size={20} />
+                                        <span className="mobile-menu__label">{link.label}</span>
+                                        {link.isActive && <Icon name="check" size={18} className="mobile-menu__check" />}
                                     </Link>
                                 </li>
                             ))}

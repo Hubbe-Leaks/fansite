@@ -12,6 +12,16 @@
     box-shadow: var(--shadow-raised);
 }
 
+.hotel-loading--full {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+
 .hotel-loading__sky {
     position: absolute;
     inset: 0;

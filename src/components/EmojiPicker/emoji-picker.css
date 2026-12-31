@@ -104,6 +104,11 @@
 
 .emoji-picker__search-input::placeholder {
     color: var(--color-text-muted);
+    transition: color var(--transition-hover);
+}
+
+.emoji-picker__search-input:hover::placeholder {
+    color: var(--color-text-hover);
 }
 
 .emoji-picker__search-input::-webkit-search-cancel-button {

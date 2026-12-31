@@ -53,7 +53,7 @@ const TOPICS: GuideTopic[] = [
         icon: "inbox",
         access: "staff",
         href: "/panel",
-        summary: "Toda publicação de membro ou anônima espera aqui. O número laranja no menu mostra quantas faltam.",
+        summary: "Toda publicação de membro ou anônima espera aqui. O número amarelo no menu mostra quantas faltam.",
         steps: [
             <>
                 Abra <strong>Fila de publicações</strong> e leia o texto, as imagens e a categoria.

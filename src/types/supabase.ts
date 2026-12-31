@@ -185,6 +185,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"faq_feedback": {
+                  Row: {
+                    "faq_id": string,"helpful": boolean,"updated_at": string,"voter_key": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "faq_id": string,"helpful": boolean,"updated_at"?: string,"voter_key": string
+                  }
+                  Update: {
+                    "faq_id"?: string,"helpful"?: boolean,"updated_at"?: string,"voter_key"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"like_ledger": {
                   Row: {
                     "first_liked_at": string,"last_toggled_at": string,"post_id": string,"user_id": string
@@ -879,6 +893,12 @@ isOneToOne: false
 "bump_anonymous_limit":
 { Args: { "p_device_hash": string,"p_limit": number }; Returns: boolean
                            },
+"bump_notification":
+{ Args: { "p_actor": string,"p_key": string,"p_kind": string,"p_payload": Json,"p_target": string,"p_user": string }; Returns: undefined
+                           },
+"can_notify":
+{ Args: { "p_actor": string,"p_target": string }; Returns: boolean
+                           },
 "check_rate_limit":
 { Args: { "p_max": number,"p_message": string,"p_table": string,"p_time_column": string,"p_user_column": string,"p_window": string }; Returns: undefined
                            },
@@ -916,6 +936,9 @@ isOneToOne: false
                            },
 "grant_badge":
 { Args: { "p_badge": string,"p_user": string }; Returns: undefined
+                           },
+"mentioned_profiles":
+{ Args: { "p_text": string }; Returns: string[]
                            },
 "moderate_post":
 { Args: { "p_body"?: string,"p_decision": string,"p_post": string,"p_reason"?: Database["public"]['Enums']["rejection_reason"] }; Returns: undefined
@@ -989,6 +1012,9 @@ isOneToOne: false
                            },
 "unaccent":
 { Args: { "": string }; Returns: string
+                           },
+"unbump_notification":
+{ Args: { "p_actor": string,"p_key": string,"p_kind": string,"p_replacement": string,"p_target": string,"p_user": string }; Returns: undefined
                            },
 "undo_moderation":
 { Args: { "p_post": string }; Returns: undefined

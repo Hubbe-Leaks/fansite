@@ -62,3 +62,11 @@ Falta para retomar:
   recompensas de estilo de curtida (o PDF de insígnias ainda as descreve).
 - Ao retomar, definir: onde a super curtida aparece sem poluir o feed, limite diário, e se os estilos continuam
   presos a insígnias.
+
+## 5. Fansite oficial do Hotel Habbug (31/12/2026)
+
+**Situação:** textos aplicados (rodapé, FAQ, cadastro, privacidade, login, título e descrição para o Google, frase "O que rola no Habbug, antes de todo mundo." e insígnia Verificado com "Vincular a conta do Habbug" na migração `0026_habbug_verified_badge.sql`). Faltam:
+
+- **Link do rodapé:** preencher `HABBUG_URL` em `src/lib/constants.ts` com o endereço do site do Habbug. Enquanto estiver vazio, "Hotel Habbug" aparece sem link.
+- ~~**Imagem de compartilhamento**~~: feita em 31/12/2026 com a logo nova (fundo marinho #002B5E), gerada por `node scripts/optimize-brand.mjs logo`.
+- **Integração com a conta do Habbug** (insígnia Verificado e personagem do hotel): depende da API do Habbug.

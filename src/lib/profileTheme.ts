@@ -39,7 +39,7 @@ function readablePanel(chosen: string): { panel: string; raised: string; text: s
 /** Tokens do tema recalculados para a cor dos blocos. */
 function panelTokens(chosen: string): Record<string, string> {
     const { panel, raised, text } = readablePanel(chosen);
-    const accent = firstReadable(raised, ["#7cc2f7", "#1268af", "#0d5189", "#b5dcfb"], 4.5, text);
+    const accent = firstReadable(raised, ["#6fa8ff", "#004aa2", "#003a80", "#b3d1ff"], 4.5, text);
     const depth = text === LIGHT_TEXT ? 0.3 : 0.05;
     const inset = [depth, (depth * 2) / 3, depth / 3].map((amount) => mix(panel, "#000000", amount)).find((color) => contrastRatio(text, color) >= 4.5) ?? panel;
     return {
@@ -53,15 +53,16 @@ function panelTokens(chosen: string): Record<string, string> {
         "--color-text-hover": firstReadable(panel, [mix(text, panel, 0.35), mix(text, panel, 0.2)], 4.5, text),
         "--color-accent": accent,
         "--color-link": accent,
-        "--color-accent-hover": firstReadable(raised, ["#b5dcfb", "#0d5189", "#7cc2f7", "#1268af"].filter((c) => c !== accent), 4.5, text),
+        "--color-selected": accent,
+        "--color-accent-hover": firstReadable(raised, ["#b3d1ff", "#003a80", "#6fa8ff", "#004aa2"].filter((c) => c !== accent), 4.5, text),
         "--color-divider": mix(panel, text, 0.18),
         "--color-glass-border": mix(panel, text, 0.18),
         "--color-border-input": firstReadable(panel, [mix(panel, text, 0.55), mix(panel, text, 0.7)], 3, text),
-        "--color-secondary-text": firstReadable(raised, ["#f7a21b", "#995900", "#6b3e00"], 4.5, text),
+        "--color-secondary-text": firstReadable(raised, ["#fdc603", "#7a5900", "#5c4300"], 4.5, text),
         "--color-success-text": firstReadable(raised, ["#3ddc97", "#0b7046", "#06452b"], 4.5, text),
         "--color-danger-text": firstReadable(raised, ["#ff9696", "#b3261e", "#7a1a14"], 4.5, text),
         "--color-like": firstReadable(raised, ["#ff5c5c", "#c62828", "#8e1b1b"], 4.5, text),
-        "--color-focus": firstReadable(panel, ["#f7a21b", "#995900"], 3, text),
+        "--color-focus": firstReadable(panel, ["#fdc603", "#7a5900"], 3, text),
         "--color-glass-shine": text === LIGHT_TEXT ? "rgb(255 255 255 / 6%)" : "rgb(255 255 255 / 45%)",
         "--color-glass-tint": text === LIGHT_TEXT ? "rgb(255 255 255 / 7%)" : "rgb(0 0 0 / 5%)",
     };

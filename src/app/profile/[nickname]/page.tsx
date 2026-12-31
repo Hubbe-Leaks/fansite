@@ -26,7 +26,7 @@ import "./profile.css";
 
 const TIER_ORDER: Record<BadgeTier, number> = { rare: 0, gold: 1, silver: 2, bronze: 3 };
 
-/** Verificado (depende do Hubbe, fora da v1) e as insígnias raras não contam para a coleção completa. */
+/** Verificado (depende da integração com o Habbug, fora da v1) e as insígnias raras não contam para a coleção completa. */
 function countsForCollection(badge: { id: string; tier: BadgeTier }): boolean {
     return badge.tier !== "rare" && badge.id.replace(/^b-/, "").replace(/-/g, "_") !== "verified";
 }

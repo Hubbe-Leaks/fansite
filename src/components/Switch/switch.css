@@ -12,7 +12,7 @@
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-bold);
     cursor: pointer;
-    transition: color var(--transition-hover);
+    transition: color var(--transition-hover), opacity var(--transition-hover);
 }
 
 .switch:not([aria-disabled="true"]):hover {
@@ -54,4 +54,42 @@
 
 .switch__track--on {
     border-color: currentColor;
+}
+
+.switch--primary {
+    color: var(--color-selected);
+}
+
+.switch--secondary {
+    color: var(--color-secondary-text);
+}
+
+.switch--secondary:not([aria-disabled="true"]):hover {
+    color: var(--color-secondary-text);
+    opacity: 0.85;
+}
+
+.switch--primary:not([aria-disabled="true"]):hover {
+    opacity: 0.85;
+}
+
+.switch__track--primary {
+    border-color: var(--color-primary);
+    background-color: var(--color-primary);
+    transition: background-color var(--transition-hover), border-color var(--transition-hover);
+}
+
+.switch__track--secondary {
+    border-color: var(--color-secondary-text);
+    background-color: var(--color-secondary);
+    transition: background-color var(--transition-hover), border-color var(--transition-hover);
+}
+
+.switch__thumb--light {
+    border-color: var(--color-white);
+    background-color: var(--color-white);
+}
+
+.switch__thumb--outlined {
+    border-color: var(--color-on-secondary);
 }

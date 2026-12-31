@@ -63,8 +63,6 @@
         "badges badges";
     align-items: center;
     gap: var(--space-4);
-    margin-left: var(--space-3);
-    margin-right: var(--space-3);
     padding: var(--space-4);
     border: var(--border-width) solid var(--color-glass-border);
     border-radius: var(--radius);
@@ -304,8 +302,6 @@
         grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
         grid-template-areas: "avatar identity badges";
         gap: var(--space-5);
-        margin-left: var(--space-5);
-        margin-right: var(--space-5);
         padding: var(--space-5);
     }
 

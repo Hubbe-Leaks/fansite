@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Icon } from "@/components/Icon/Icon";
-import { CATEGORY_LABELS, FANSITE_DISCLAIMER, SITE_TAGLINE, SOCIAL_LINKS } from "@/lib/constants";
+import { CATEGORY_LABELS, HABBUG_URL, SITE_TAGLINE, SOCIAL_LINKS } from "@/lib/constants";
 import "./site-footer.css";
 
 const COLUMNS: { title: string; links: { href: string; label: string }[] }[] = [
@@ -47,7 +47,7 @@ export function SiteFooter() {
                                 src="/brand/logo-160.webp"
                                 srcSet="/brand/logo-160.webp 1x, /brand/logo-320.webp 2x"
                                 width={160}
-                                height={90}
+                                height={74}
                                 alt=""
                                 loading="lazy"
                                 decoding="async"
@@ -90,7 +90,18 @@ export function SiteFooter() {
 
                 <div className="site-footer__bottom">
                     <div className="site-footer__legal">
-                        <p className="site-footer__disclaimer">{FANSITE_DISCLAIMER}</p>
+                        <p className="site-footer__disclaimer">
+                            Leaks é o fansite oficial do{" "}
+                            {HABBUG_URL ? (
+                                <a className="site-footer__disclaimer-link" href={HABBUG_URL} target="_blank" rel="noopener noreferrer">
+                                    Hotel Habbug
+                                    <span className="visually-hidden"> (abre em nova aba)</span>
+                                </a>
+                            ) : (
+                                "Hotel Habbug"
+                            )}
+                            , feito pela comunidade.
+                        </p>
                         <p className="site-footer__copyright">© {year} Leaks. Feito pela comunidade, para a comunidade.</p>
                         <p className="site-footer__credit">
                             Desenvolvido por{" "}

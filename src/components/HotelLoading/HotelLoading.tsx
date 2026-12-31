@@ -9,6 +9,13 @@ const CLOUDS = [
     { top: "20%", scale: 0.85, duration: "38s", delay: "-27s" },
 ];
 
+const EXTRA_CLOUDS = [
+    { top: "8%", scale: 1.4, duration: "46s", delay: "-30s" },
+    { top: "44%", scale: 0.9, duration: "42s", delay: "-6s" },
+    { top: "72%", scale: 1.1, duration: "50s", delay: "-22s" },
+    { top: "84%", scale: 0.75, duration: "40s", delay: "-35s" },
+];
+
 /** Nuvem em pixel art feita de blocos (desenho próprio). */
 function Cloud() {
     return (
@@ -18,12 +25,16 @@ function Cloud() {
     );
 }
 
-/** Carregamento com a vista do hotel: céu com nuvens passando e os blocos do Leaks pulando na frente. */
-export function HotelLoading({ label = "Carregando…" }: { label?: string }) {
+/**
+ * Carregamento com a vista do hotel: céu com nuvens passando e os blocos do Leaks pulando na frente.
+ * `isFullPage` faz o céu preencher toda a área da página (posicionado no elemento pai), com mais nuvens.
+ */
+export function HotelLoading({ label = "Carregando…", isFullPage = false }: { label?: string; isFullPage?: boolean }) {
+    const clouds = isFullPage ? [...CLOUDS, ...EXTRA_CLOUDS] : CLOUDS;
     return (
-        <div className="hotel-loading">
+        <div className={isFullPage ? "hotel-loading hotel-loading--full" : "hotel-loading"}>
             <div className="hotel-loading__sky" aria-hidden="true">
-                {CLOUDS.map((cloud, index) => (
+                {clouds.map((cloud, index) => (
                     <span
                         key={index}
                         className="hotel-loading__cloud"

@@ -10,18 +10,18 @@ export const metadata: Metadata = {
 };
 
 const SWATCHES = [
-    { token: "--color-primary", name: "Azul", hex: "#1268AF", role: "Destaques, filtros ativos, links e faixa do feed no tema claro", modifier: "primary", contrast: "Texto branco: 5.79:1" },
-    { token: "--color-primary-hover", name: "Azul escuro", hex: "#0D5189", role: "Hover dos elementos azuis", modifier: "primary-hover", contrast: "Texto branco: 8.22:1" },
-    { token: "--color-navy", name: "Azul marinho", hex: "#103B5D", role: "Faixas e fundos de destaque do tema claro", modifier: "navy", contrast: "No branco: 11.63:1" },
-    { token: "--color-secondary", name: "Laranja", hex: "#F7A21B", role: "Botão primário (CTA) e selo LEAK", modifier: "secondary", contrast: "Texto Preto: 8.05:1" },
+    { token: "--color-primary", name: "Azul", hex: "#004AA2", role: "Destaques, filtros ativos, links e faixa do feed no tema claro", modifier: "primary", contrast: "Texto branco: 8.4:1" },
+    { token: "--color-primary-hover", name: "Azul escuro", hex: "#003A80", role: "Hover dos elementos azuis", modifier: "primary-hover", contrast: "Texto branco: 10.9:1" },
+    { token: "--color-navy", name: "Azul marinho", hex: "#002B5E", role: "Faixas e fundos de destaque do tema claro", modifier: "navy", contrast: "No branco: 13.9:1" },
+    { token: "--color-secondary", name: "Amarelo", hex: "#FDC603", role: "Botão primário (CTA) e selo LEAK", modifier: "secondary", contrast: "Texto preto: 10.5:1" },
     { token: "--color-tertiary", name: "Menta", hex: "#3DDC97", role: "Selo raro e sucesso", modifier: "tertiary", contrast: "Texto Preto: 9.43:1" },
     { token: "--color-page-black", name: "Preto da página", hex: "#020202", role: "Fundo do tema escuro", modifier: "page-black", contrast: "Branco nele: 20.75:1" },
     { token: "--color-gray-light", name: "Cinza claro", hex: "#C2C2C2", role: "Texto secundário no tema escuro", modifier: "gray-light", contrast: "No #020202: 11.65:1" },
-    { token: "--color-white", name: "Branco", hex: "#FFFFFF", role: "Cards no tema claro, texto no escuro", modifier: "white", contrast: "Marinho nele: 11.63:1" },
+    { token: "--color-white", name: "Branco", hex: "#FFFFFF", role: "Cards no tema claro, texto no escuro", modifier: "white", contrast: "Marinho nele: 13.9:1" },
 ] as const;
 
 const BUTTON_VARIANTS: { variant: ButtonVariant; title: string; hint: string; label: string }[] = [
-    { variant: "primary", title: "Primário: ação principal da tela", hint: "Fundo Laranja. Hover: Laranja mais claro. Selecionado: anel escuro.", label: "Publicar" },
+    { variant: "primary", title: "Primário: ação principal da tela", hint: "Fundo amarelo. Hover: amarelo mais claro. Selecionado: anel escuro.", label: "Publicar" },
     { variant: "secondary", title: "Secundário: ação alternativa", hint: "Contorno azul, sem fundo. Hover: texto e borda em azul mais forte (mesmo hover dos links azuis). Selecionado: preenchido de azul.", label: "Ver atualização" },
     { variant: "tertiary", title: "Terciário: ação discreta", hint: "Só texto ou ícone, sem fundo (vale para links do header, filtros, menus e ícones de ação). Hover: azul claro. Selecionado/atual: azul da marca com sinal fixo (sublinhado, negrito ou ✓).", label: "Cancelar" },
     { variant: "danger", title: "Perigo: ações destrutivas", hint: "Fundo vermelho claro. Hover: tom mais claro. Sempre com confirmação antes.", label: "Apagar" },
@@ -38,8 +38,8 @@ export default function DesignSystemPage() {
                 <div className="ds-intro__container">
                     <h1 className="ds-intro__title">Design system do Leaks</h1>
                     <p className="ds-intro__text">
-                        Tokens em <code>src/styles/tokens.css</code>. Tema escuro em preto e cinza; tema claro em azuis (#103B5D, #1268AF,
-                        #0D5189). Laranja nas chamadas nos dois. WCAG 2.2 AA: 4.5:1 para texto, 3:1 para componentes.
+                        Tokens em <code>src/styles/tokens.css</code>. Tema escuro em preto e cinza; tema claro em azuis (#002B5E, #004AA2,
+                        #003A80). Amarelo nas chamadas nos dois. WCAG 2.2 AA: 4.5:1 para texto, 3:1 para componentes.
                     </p>
                 </div>
             </section>
@@ -64,8 +64,8 @@ export default function DesignSystemPage() {
                         ))}
                     </ul>
                     <p className="ds-palette__note">
-                        Sobre o Azul o texto é branco; sobre Laranja e Menta, Preto. Como texto, o azul e o laranja trocam de tom em cada
-                        tema (azul claro e Laranja no escuro; #1268AF e laranja escuro no claro) para manter o contraste.
+                        Sobre o Azul o texto é branco; sobre amarelo e menta, preto. Como texto, o azul e o amarelo trocam de tom em cada
+                        tema (azul claro e amarelo no escuro; #004AA2 e dourado escuro no claro) para manter o contraste.
                     </p>
                 </div>
             </section>
@@ -125,7 +125,7 @@ export default function DesignSystemPage() {
                             <li>
                                 <strong>Hover em botão sem fundo</strong>: nunca ganha fundo. Secundário e links azuis ficam azul mais forte; terciário
                                 (texto/ícone: header, filtros, menus, ícones de ação) fica azul claro. O selecionado/página atual usa o azul da marca e
-                                um sinal fixo (sublinhado, negrito ou ✓), para hover e selecionado nunca ficarem iguais. Curtir (vermelho), super curtida (laranja) e perigo (vermelho) mantêm a cor
+                                um sinal fixo (sublinhado, negrito ou ✓), para hover e selecionado nunca ficarem iguais. Curtir (vermelho), super curtida (amarelo) e perigo (vermelho) mantêm a cor
                                 da ação.
                             </li>
                             <li>

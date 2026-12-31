@@ -4,7 +4,7 @@ import type { NickColor, NickPaint } from "@/types";
 export const MIN_CONTRAST = 4.5;
 
 const WORST_DARK_BG = "#1c1c1c";
-const WORST_LIGHT_BG = "#e3eefa";
+const WORST_LIGHT_BG = "#e7e6e1";
 
 const HEX = /^#[0-9a-f]{6}$/i;
 

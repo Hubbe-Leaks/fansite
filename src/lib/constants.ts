@@ -2,13 +2,15 @@ import type { BadgeTier, CalendarDateType, LikeStyle, PostCategory, RejectionRea
 
 export const SITE_NAME = "Leaks";
 export const SITE_DESCRIPTION =
-    "Notícias do hotel feitas pela comunidade: raros, eventos, polêmicas e leaks antes de todo mundo. Publique com perfil ou anônimo.";
+    "Notícias do Habbug feitas pela comunidade: raros, eventos, polêmicas e leaks antes de todo mundo. Publique com perfil ou anônimo.";
 export const OFFICIAL_ACCOUNT = "Leaks";
 /** E-mail oficial da equipe: contato, pedidos de privacidade (LGPD) e revisão de punições. */
 export const CONTACT_EMAIL = "leaksfs@gmail.com";
 
-export const FANSITE_DISCLAIMER = "Leaks é um fansite feito por fãs, sem ligação oficial com o hotel.";
-export const SITE_TAGLINE = "O que rola no hotel, antes de todo mundo.";
+export const FANSITE_DISCLAIMER = "Leaks é o fansite oficial do Hotel Habbug, feito pela comunidade.";
+/** Endereço do site do Hotel Habbug para o link do rodapé; vazio = o nome aparece sem link até a URL ser definida. */
+export const HABBUG_URL = "";
+export const SITE_TAGLINE = "O que rola no Habbug, antes de todo mundo.";
 
 export const SOCIAL_LINKS: { network: "discord" | "instagram" | "tiktok"; label: string; href: string }[] = [
     { network: "discord", label: "Discord", href: "" },
