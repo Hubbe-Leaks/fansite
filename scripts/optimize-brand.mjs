@@ -57,16 +57,9 @@ for (const size of [192, 512]) {
 await sharp(icon).resize(64, 64, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toFile(path.join(appDir, "icon.png"));
 await sharp(circle).resize(180, 180).flatten({ background: "#002B5E" }).png().toFile(path.join(appDir, "apple-icon.png"));
 
-await sharp({
-    create: { width: 1200, height: 630, channels: 4, background: "#002B5E" },
-})
-    .composite([
-        {
-            input: await sharp(logo).resize({ width: 960, height: 500, fit: "inside" }).toBuffer(),
-            gravity: "center",
-        },
-    ])
-    .jpeg({ quality: 82 })
+await sharp(path.join(sourceDir, "previa.jpeg"))
+    .resize(1200, 630, { fit: "cover" })
+    .jpeg({ quality: 82, mozjpeg: true })
     .toFile(path.join(appDir, "opengraph-image.jpg"));
 
 console.log("Marca otimizada em", brandDir);
