@@ -1,3 +1,7 @@
+.faq {
+    cursor: var(--cursor-floor);
+}
+
 .faq::before {
     content: "";
     position: fixed;
@@ -21,6 +25,7 @@
 }
 
 .faq__heading {
+    cursor: auto;
     display: flex;
     align-items: center;
     min-height: 140px;
@@ -65,6 +70,7 @@
 }
 
 .faq__card {
+    cursor: auto;
     display: flex;
     flex-direction: column;
     gap: var(--space-6);

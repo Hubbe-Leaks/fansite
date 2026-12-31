@@ -1,3 +1,7 @@
+.calendar-page {
+    cursor: var(--cursor-floor);
+}
+
 .calendar-page::before {
     content: "";
     position: fixed;
@@ -36,6 +40,7 @@
 }
 
 .calendar-page__board {
+    cursor: auto;
     display: flex;
     min-width: 0;
     flex-direction: column;

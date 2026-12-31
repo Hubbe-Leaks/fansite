@@ -78,6 +78,11 @@ select {
     color: inherit;
 }
 
+input:not([type="checkbox"], [type="radio"], [type="color"], [type="range"], [type="file"]),
+textarea {
+    cursor: text;
+}
+
 select {
     appearance: none;
     background-image: var(--select-arrow);

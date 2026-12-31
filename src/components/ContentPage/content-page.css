@@ -1,3 +1,7 @@
+.content-page--floor {
+    cursor: var(--cursor-floor);
+}
+
 .content-page--floor::before {
     content: "";
     position: fixed;

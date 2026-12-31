@@ -35,6 +35,7 @@
     --color-divider: #333333;
     --color-border-input: #999999;
     --color-scrollbar: color-mix(in srgb, var(--color-border-input) 45%, transparent);
+    --cursor-floor: image-set(url("/cursors/duck-28.png") 1x, url("/cursors/duck-56.png") 2x) 1 11, auto;
     --color-accent: #6fa8ff;
     --color-accent-hover: #b3d1ff;
     --color-selected: var(--color-accent);
@@ -233,6 +234,7 @@
     --pixel-icon-filter: none;
     --color-wall-lobby: #000000;
     --wall-lobby-image: none;
+    --cursor-floor: auto;
     --color-window-bar: #000000;
     --color-window-bar-text: var(--color-white);
     --color-window-border: var(--color-white);

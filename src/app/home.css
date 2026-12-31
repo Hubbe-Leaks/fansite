@@ -1,3 +1,7 @@
+.feed {
+    cursor: var(--cursor-floor);
+}
+
 .feed::before {
     content: "";
     position: fixed;
@@ -24,6 +28,7 @@
 }
 
 .feed__sidebar {
+    cursor: auto;
     grid-area: sidebar;
     display: flex;
     flex-direction: column;
@@ -65,6 +70,7 @@
 }
 
 .feed__panel {
+    cursor: auto;
     display: flex;
     flex-direction: column;
     border: var(--border-width) solid var(--color-divider);
@@ -73,6 +79,7 @@
 }
 
 .feed__posts {
+    cursor: auto;
     display: flex;
     flex-direction: column;
     border: var(--border-width) solid var(--color-divider);
@@ -137,6 +144,7 @@
 }
 
 .feed__welcome {
+    cursor: auto;
     padding: var(--space-3) var(--space-4);
     background-color: var(--color-tertiary);
     color: var(--color-on-tertiary);
